@@ -1154,6 +1154,9 @@ const FB_URL=m=>'https://www.gstatic.com/firebasejs/12.4.0/firebase-'+m+'.js';
 function cleanGone(v){const o={};if(v&&typeof v==='object')for(const [k,t] of Object.entries(v))if(/^[bc]:[a-z0-9-]{1,80}$/.test(k)&&+t>0)o[k]=+t;return o}
 let gone=(()=>{try{return cleanGone(JSON.parse(localStorage.getItem('bb-note-del')))}catch(_){return {}}})();
 function saveGone(){try{localStorage.setItem('bb-note-del',JSON.stringify(gone))}catch(_){}}
+// 이 기기 노트의 주인 계정(bb-note-uid). 다른 계정 노트가 섞이지 않게 한다: 주인 없는 노트만 처음 로그인한 계정에 합친다.
+const noteOwner={get(){try{return localStorage.getItem('bb-note-uid')||''}catch(_){return ''}},set(v){try{v?localStorage.setItem('bb-note-uid',v):localStorage.removeItem('bb-note-uid')}catch(_){}}};
+function clearLocalNotes(){notes={};gone={};saveGone();try{localStorage.setItem('bb-note',JSON.stringify(notes))}catch(_){}renderNoteBtn()}
 function deleteNote(key){delete notes[key];gone[key]=Date.now();saveGone();saveNotes()}
 const SY={fb:null,user:null,ready:false,state:'',t:0,last:null};
 const UA=navigator.userAgent,inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(UA);
@@ -1161,7 +1164,8 @@ const hadSync=()=>{try{return !!localStorage.getItem('bb-sync')}catch(_){return 
 const canon=()=>JSON.stringify([Object.keys(notes).sort().map(k=>[k,notes[k]]),Object.keys(gone).sort().map(k=>[k,gone[k]])]);
 function syncLoad(){if(SY.fb)return SY.fb;
   SY.fb=Promise.all(['app','auth','firestore'].map(m=>import(FB_URL(m)))).then(([A,U,Fs])=>{const app=A.initializeApp(FB_CFG);const api={U,F:Fs,auth:U.getAuth(app),db:Fs.getFirestore(app)};
-    U.onAuthStateChanged(api.auth,u=>{SY.user=u;SY.ready=true;SY.last=null;try{u?localStorage.setItem('bb-sync','1'):localStorage.removeItem('bb-sync')}catch(_){}
+    U.onAuthStateChanged(api.auth,u=>{SY.user=u;SY.ready=true;SY.last=null;clearTimeout(SY.t);
+      if(u){const own=noteOwner.get();if(own&&own!==u.uid)clearLocalNotes();noteOwner.set(u.uid)}try{u?localStorage.setItem('bb-sync','1'):localStorage.removeItem('bb-sync')}catch(_){}
       if(u)syncPull();else{SY.state='';syncUI();refreshNote()}dashOnAuth()});return api}).catch(e=>{SY.fb=null;throw e});
   return SY.fb}
 async function syncPull(){if(!SY.user)return;const {F,db}=await syncLoad();SY.state='load';syncUI();
@@ -1184,14 +1188,17 @@ async function syncPush(){clearTimeout(SY.t);if(!SY.user||SY.last===null)return;
 async function syncLogin(){nmsg('');try{const {U,auth}=await syncLoad();const gp=new U.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});await U.signInWithPopup(auth,gp)}
   catch(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
     nmsg(c==='auth/popup-blocked'?'팝업이 막혔습니다. 한 번 더 눌러 주세요.':c==='auth/unauthorized-domain'?'이 주소에서는 로그인할 수 없습니다.':c==='auth/network-request-failed'||!c?'연결이 불안정합니다. 잠시 뒤 다시 눌러 주세요.':'로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
-async function syncLogout(){await syncPush();const {U,auth}=await syncLoad();await U.signOut(auth)}
+async function syncLogout(){if(!SY.user)return;if(SY.last===null)await syncPull();else await syncPush();
+  if(SY.state!=='ok'){const m='서버에 아직 저장하지 못한 노트가 있어 로그아웃을 멈췄습니다. 연결을 확인한 뒤 다시 눌러 주세요.';nmsg(m);if(document.getElementById('dashbody'))alert(m);return}
+  const {U,auth}=await syncLoad();await U.signOut(auth);clearLocalNotes();noteOwner.set('');
+  if(location.hash==='#notes'){noteMsg='로그아웃했습니다. 노트는 계정에 저장되어 있어 다시 로그인하면 돌아옵니다.';openNotes(false)}else{refreshNote();refreshNoteActs()}}
 async function syncWipe(){if(!SY.user||!confirm('서버에 저장된 내 노트와 로그인 기록을 지울까요? 이 기기의 노트는 그대로 남습니다.'))return;
   const {U,F,auth,db}=await syncLoad();
-  try{await F.deleteDoc(F.doc(db,'notes',SY.user.uid));try{await U.deleteUser(SY.user)}catch(_){await U.signOut(auth)}noteMsg='서버의 노트를 지웠습니다.';openNotes(false)}
+  try{await F.deleteDoc(F.doc(db,'notes',SY.user.uid));try{await U.deleteUser(SY.user)}catch(_){await U.signOut(auth)}noteOwner.set('');noteMsg='서버의 노트를 지웠습니다.';openNotes(false)}
   catch(e){nmsg('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
 function syncSec(){const u=SY.user;const H='<div class="sec" id="nsync"><h3>Sync <span>기기 동기화</span></h3>';
   if(u){const st={load:'서버의 노트를 불러오는 중…',wait:'저장 대기 중…',save:'저장 중…',ok:'다른 기기와 맞춰져 있습니다.',err:'서버에 저장하지 못했습니다. 연결을 확인해 주세요.'}[SY.state]||'';
-    return H+`<p>${esc(u.email||'구글 계정')}로 로그인되어 있습니다. 노트를 적으면 이 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 이어집니다.</p><p class="nmsg" role="status">${st}</p><div class="acts"><button class="act" data-nout>로그아웃</button><button class="act" data-nwipe>서버 노트 지우기</button></div></div>`}
+    return H+`<p>${esc(u.email||'구글 계정')}로 로그인되어 있습니다. 노트를 적으면 이 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 이어집니다. 로그아웃하면 이 기기에서는 노트가 사라지고, 다시 로그인하면 돌아옵니다.</p><p class="nmsg" role="status">${st}</p><div class="acts"><button class="act" data-nout>로그아웃</button><button class="act" data-nwipe>서버 노트 지우기</button></div></div>`}
   if(!SY.ready&&hadSync())return H+'<p>로그인 확인 중…</p></div>';
   if(inApp)return H+`<p>이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다. 크롬이나 사파리로 열면 로그인할 수 있습니다.</p>${/KAKAOTALK/i.test(UA)?`<div class="acts"><a class="act go" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">다른 브라우저로 열기</a></div>`:''}</div>`;
   return H+'<p>구글로 로그인하면 휴대폰과 컴퓨터에서 같은 노트를 봅니다. 서버에는 노트만 저장하고, 바 사장님을 포함해 다른 사람에게는 보이지 않습니다. <a href="privacy.html">개인정보 처리방침</a></p><div class="acts"><button class="act go" data-nlogin>구글로 로그인</button></div></div>'}
