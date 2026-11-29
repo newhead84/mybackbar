@@ -411,6 +411,7 @@ html.barmode #bands{display:none}
 .ckarr{align-self:center;color:var(--ink-3);font-size:14px}
 .ckwhy{margin-top:10px;font-size:13px;color:var(--ink-3);line-height:1.6;word-break:keep-all}
 .cktag{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;color:var(--amber);border:1px solid var(--amber)}
+.role+.role{margin-top:14px}.role-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12.5px;color:var(--ink-3);line-height:1.5;word-break:keep-all}.role-h b{color:var(--amber);font-size:13px;font-weight:700}
 .krd{margin-top:8px;font-size:13px;color:var(--ink-3);line-height:1.6}.krd b{display:block;color:var(--ink-2);font-weight:600;font-size:12px;margin-bottom:2px}
 .barfail{margin-top:14px;padding:12px 14px;border:1px solid var(--amber);border-radius:12px;background:var(--panel-2);font-size:13.5px;color:var(--ink-2);word-break:keep-all}.barfail p{margin:0 0 10px}.barfail b{color:var(--amber)}
 .barflag{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--amber);border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;word-break:keep-all}
@@ -1415,7 +1416,7 @@ function openCocktail(id,push){
   if(!c){ if(location.hash.startsWith('#c-')){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}} closeDetail(true); return; }
   const pinned=c.bottles.map(i=>B.find(o=>o.id===i)).filter(Boolean);
   const byBase=B.filter(o=>!pinned.includes(o)&&(isSpirit(o)?(!['liqueur','aperitif'].includes(o.cat)&&spiritFits(c,o)):WHISKY_BASE(o).some(b=>c.base.includes(b)&&b!=='any-whisky')));
-  const show=pinned.concat(byBase).slice(0,8);
+  const show=pinned.concat(byBase.slice(0,Math.max(0,8-pinned.length)));
   openSheet(`<div class="sheet-in">${CLOSE_BTN}
     <div class="ck-hero">${ckPic(c,true)}<div><div class="d-kicker">Cocktail</div><h2 id="d-name">${esc(c.n)}</h2><div class="d-en">${esc(c.e)}</div>
       <div class="pills">${c.base.map(b=>`<span class="pill">${esc(BASE_KO[b]||b)} 베이스</span>`).join('')}<span class="pill" title="대표 레시피로 계산한 만든 직후 추정 도수">${esc(ckAbv(c))}</span>${glassOf(c.id)?`<span class="pill">이 바 ${esc(glassTxt(glassOf(c.id)))}</span>`:''}${BAR&&BAR.pick.has(c.id)?'<span class="pill">바 추천</span>':''}</div>
@@ -1425,7 +1426,7 @@ function openCocktail(id,push){
     <div class="sec"><h3>Story <span>알아 두면 좋은 이야기</span></h3><p>${esc(c.fact)}</p></div>
     ${orderSec(c,true)}
     ${noteSec('c:'+c.id)}
-    ${show.length?`<div class="sec"><h3>Bottles <span>이 선반에서 쓰는 병</span></h3><div class="sim">${show.map(o=>btn(o,c.bottles.includes(o.id)?'자주 쓰는 병':(isSpirit(o)?SP_CAT[o.cat]:'같은 갈래'))).join('')}</div></div>`:''}
+    ${show.length?`<div class="sec"><h3>Bottles <span>이 선반에서 쓰는 병</span></h3>${roleSec(c,show)}</div>`:''}
     <p class="foot">재료는 대표적인 구성이고 바마다 다릅니다. 도수는 대표 레시피로 계산한 만든 직후의 추정치로, 바의 레시피·얼음·잔 크기에 따라 달라집니다.</p>
   </div>`,'#c-'+id,push);
 }
@@ -1504,6 +1505,23 @@ function spiritBody(o){
     <div class="sec"><h3>Bottle <span>병 디자인</span></h3><p>${esc(o.design)}</p>${KRD[o.id]?`<p class="krd"><b>그림과 실제 병</b>${esc(KRD[o.id])}</p>`:''}</div>
     <div class="sec"><h3>Story <span>알아 두면 좋은 이야기</span></h3><p>${esc(o.fact)}</p></div>`;
 }
+// 칵테일 속 병 역할: 병 종류(o.t)로 정한다. 기주가 없는 칵테일은 처음 적힌 병이 중심 술.
+const CK_ROLES=[['base','중심 술','칵테일의 뼈대. 양이 가장 많고 맛의 방향을 정합니다.'],
+ ['sweet','단맛·향','리큐르로 단맛과 과일·허브 향을 더합니다.'],
+ ['wine','와인 계열','베르무트·셰리처럼 와인으로 만든 술로 향과 부드러운 단맛을 더합니다.'],
+ ['bitter','쓴맛','쌉쌀한 맛으로 단맛을 잡고 뒷맛을 길게 합니다.'],
+ ['dash','몇 방울','비터스·압생트처럼 몇 방울이나 잔 헹굼으로 향을 마무리합니다.'],
+ ['fizz','탄산','위에 채워 거품과 산뜻함을 더합니다.']];
+function roleKind(o){if(!isSpirit(o)||!['liqueur','aperitif'].includes(o.cat))return 'base';const t=o.t;
+  if(/비터스|압생트|파스티스|아니스/.test(t))return 'dash';if(/스파클링/.test(t))return 'fizz';
+  if(/비터 아페리티보|아마로|용담/.test(t))return 'bitter';if(/베르무트|셰리|와인/.test(t))return 'wine';return 'sweet'}
+const ROLE_FIX={'midori-sour':{midori:'base'},'kir':{'dekuyper-cassis':'sweet'}};
+function roleIn(c,o){const fx=ROLE_FIX[c.id];if(fx&&fx[o.id])return fx[o.id];const k=roleKind(o);if(k==='base')return 'base';
+  const pins=c.bottles.map(i=>B.find(x=>x.id===i)).filter(Boolean);
+  if(!pins.some(x=>roleKind(x)==='base')&&pins[0]&&roleKind(pins[0])===k&&k!=='dash')return 'base';return k}
+const roleName=k=>CK_ROLES.find(r=>r[0]===k)[1];
+function roleSec(c,list){const by=new Map();for(const o of list){const k=roleIn(c,o);if(!by.has(k))by.set(k,[]);by.get(k).push(o)}
+  return CK_ROLES.filter(r=>by.has(r[0])).map(([k,n,why])=>`<div class="role"><div class="role-h"><b>${n}</b><span>${why}</span></div><div class="sim">${by.get(k).map(o=>btn(o,c.bottles.includes(o.id)?o.t:'같은 갈래')).join('')}</div></div>`).join('')}
 // 이 병으로 만드는 칵테일: 병을 콕 집은 것 먼저, 그다음 같은 갈래(진·버번 등)
 const WHISKY_BASE=o=>{const b=['any-whisky'];if(o.row==='bourbon'||o.row==='tennessee')b.push('bourbon');if(o.row==='rye')b.push('rye');if(o.nat==='스코틀랜드')b.push('scotch');if(o.nat==='아일랜드')b.push('irish');if(o.nat==='일본')b.push('japanese-whisky');return b};
 const GENERIC=new Set(['진','보드카','럼','데킬라','코냑','브랜디']);
@@ -1519,7 +1537,7 @@ function cocktailsFor(o){
   return pin.concat(by);
 }
 function ckSec(o){const l=cocktailsFor(o);if(!l.length)return '';
-  return `<div class="sec"><h3>Cocktails <span>이 술로 만드는 칵테일</span></h3><div class="ckchips">${l.slice(0,10).map(c=>`<button class="ckchip" data-ck="${c.id}">${esc(c.n)}<small>${esc(c.taste)}</small></button>`).join('')}</div></div>`}
+  return `<div class="sec"><h3>Cocktails <span>이 술로 만드는 칵테일</span></h3><div class="ckchips">${l.slice(0,10).map(c=>`<button class="ckchip" data-ck="${c.id}">${esc(c.n)}<small>${esc(roleName(roleIn(c,o)))} · ${esc(c.taste)}</small></button>`).join('')}</div></div>`}
 function priceFact(o){
   if(BAR){const g=glassOf(o.id);return `<div class="fact"><b class="ko">${g?esc(glassTxt(g)):'메뉴판'}</b><span>${g?'한 잔'+(g[1]?' '+esc(g[1]):''):'한 잔 가격'}</span></div>`}
   return `<div class="fact"><b class="ko">${priceOf(o)?esc(priceText(o).replace('약 ','').replace(' 원','')):'확인 중'}</b><span>병 소매가</span></div>`}
