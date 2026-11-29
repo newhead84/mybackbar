@@ -57,6 +57,66 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 키핑 장부: keeps/{바}/items/{임의 ID} = 손님도 보는 칸(병·남은 양·날짜·상태·연결).
+    // 사장 전용 칸(별칭·메모·연결 코드)은 keeps/{바}/priv/{같은 ID}에 따로 둬서 연결한 손님도 못 읽는다.
+    // 손님은 cust·jc 두 칸만 바꾼다: 연결('' → 내 uid, jc = 지금 코드), 끊기(내 uid → '', jc = '').
+    // 연결할 때 jc가 priv의 지금 코드와 같아야 하므로, 사장이 코드를 새로 만들면 앞 손님은 장부 ID를 알아도 다시 못 붙는다.
+    function okItem(d) {
+      return d.keys().hasOnly(['b', 'lv', 'since', 'until', 'st', 'cust', 'jc', 'u'])
+        && d.b is string && d.b.size() > 0 && d.b.size() <= 80
+        && d.lv is int && d.lv >= 0 && d.lv <= 4
+        && d.since is string && d.since.size() <= 10
+        && d.until is string && d.until.size() <= 10
+        && d.cust is string && d.jc is string
+        && d.st in ['keep', 'done']
+        && d.u == request.time;
+    }
+    function okPriv(d) {
+      return d.keys().hasOnly(['who', 'memo', 'code'])
+        && d.who is string && d.who.size() <= 20
+        && d.memo is string && d.memo.size() <= 80
+        && d.code is string && d.code.matches('^[A-HJKMNP-Z2-9]{6}$');
+    }
+    match /keeps/{slug}/items/{kid} {
+      allow list: if isAdmin() || isOwner(slug);
+      allow get: if isAdmin() || isOwner(slug) || (signedIn() && resource.data.cust == request.auth.uid);
+      allow create: if (isAdmin() || isOwner(slug)) && okItem(request.resource.data)
+        && request.resource.data.cust == '' && request.resource.data.jc == '';
+      allow update: if ((isAdmin() || isOwner(slug)) && okItem(request.resource.data)
+          && ((request.resource.data.cust == resource.data.cust && request.resource.data.jc == resource.data.jc)
+            || (request.resource.data.cust == '' && request.resource.data.jc == '')))
+        || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cust', 'jc'])
+          && ((resource.data.cust == '' && request.resource.data.cust == request.auth.uid
+              && request.resource.data.jc == get(/databases/$(database)/documents/keeps/$(slug)/priv/$(kid)).data.code)
+            || (resource.data.cust == request.auth.uid && request.resource.data.cust == '' && request.resource.data.jc == '')));
+      allow delete: if isAdmin() || isOwner(slug);
+    }
+    match /keeps/{slug}/priv/{kid} {
+      allow read, delete: if isAdmin() || isOwner(slug);
+      allow create, update: if (isAdmin() || isOwner(slug)) && okPriv(request.resource.data);
+    }
+
+    // 키핑 연결 코드: keepcodes/{코드} = {s: 바, k: 장부 ID}. 코드를 아는 사람만 그 한 건을 읽는다(목록 조회 금지).
+    // 장부와 한 번에 저장하므로 getAfter로 같은 묶음 안의 priv 코드를 확인한다.
+    match /keepcodes/{code} {
+      allow get: if signedIn();
+      allow create: if code.matches('^[A-HJKMNP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['s', 'k'])
+        && request.resource.data.s is string && request.resource.data.k is string
+        && (isAdmin() || isOwner(request.resource.data.s))
+        && getAfter(/databases/$(database)/documents/keeps/$(request.resource.data.s)/priv/$(request.resource.data.k)).data.code == code;
+      allow delete: if isAdmin() || isOwner(resource.data.s);
+    }
+
+    // 내 키핑 목록: mykeeps/{uid} = {l: ['바/장부ID']}. 본인만.
+    match /mykeeps/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['l'])
+        && request.resource.data.l is list
+        && request.resource.data.l.size() <= 50;
+    }
+
     // 운영자 표시: 본인 것만 읽을 수 있고, 앱에서는 쓰지 못한다.
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;

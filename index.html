@@ -404,6 +404,7 @@ header.top .lede,header.top .stats{display:none}
 .nmsg:empty{display:none}
 /* 바 전용 페이지 */
 html.barmode #bands{display:none}
+.barfail{margin-top:14px;padding:12px 14px;border:1px solid var(--amber);border-radius:12px;background:var(--panel-2);font-size:13.5px;color:var(--ink-2);word-break:keep-all}.barfail p{margin:0 0 10px}.barfail b{color:var(--amber)}
 .barflag{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--amber);border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;word-break:keep-all}
 .bt .pickb,.ck-pickb{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--amber);color:#120d09;white-space:nowrap}
 .ck-pickb{align-self:flex-start;margin:0 0 2px}
@@ -479,6 +480,30 @@ html.barmode #bands{display:none}
 .dsave{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;background:var(--panel);border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);z-index:2}
 .dsave .act{height:38px;padding:0 20px}
 .dadmin{border-top:1px dashed var(--line-2);padding-top:16px}
+/* 키핑: 사장 장부(#dkeep)와 손님 내 키핑(#nkeep) */
+.mn-form select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box;color-scheme:dark}
+.mn-form select:focus{outline:none;border-color:var(--amber)}
+.klist{display:grid;gap:8px;margin-top:12px}
+.krow{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"img t" "img lv" "c c";gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.krow .dr-img{grid-area:img}
+.kr-t{grid-area:t;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kr-t b{font-size:14px;word-break:keep-all}
+.kr-t small{font-size:12px;color:var(--ink-3);word-break:keep-all}
+.kr-t small.kwarn{color:var(--amber)}
+.kr-lv{grid-area:lv;display:flex;flex-wrap:wrap;gap:6px}
+.kr-c{grid-area:c;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--ink-3)}
+.kr-c code{font-size:13px;letter-spacing:2px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
+.klv{display:inline-flex;gap:2px;vertical-align:-1px;margin-right:4px}
+.klv i{width:7px;height:11px;border-radius:2px;background:var(--line-2)}
+.klv i.on{background:var(--amber)}
+.kjoin{display:flex;gap:8px;margin-top:12px}
+.kjoin input{flex:1;min-width:0;font:inherit;font-size:16px;letter-spacing:3px;text-transform:uppercase;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kjoin input:focus{outline:none;border-color:var(--amber)}
+.kjoin input::placeholder{letter-spacing:0;text-transform:none}
+.nrow.kmine{cursor:default;align-items:flex-start}
+.nrow.nr-off{cursor:default;opacity:.72}.nrow.nr-off:hover{border-color:var(--line)}.nr-x{flex:none;font-size:11px;color:var(--ink-3);margin-left:auto;align-self:center}
+.nrow.kmine:hover{border-color:var(--line)}
+.kmine .tg{margin-left:auto;flex:none}
 /* 모션 */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fill{from{transform:scaleX(0)}to{transform:none}}
@@ -1052,7 +1077,8 @@ function cleanNotes(v){const o={};for(const [k,n] of Object.entries(v||{})){if(!
   o[k]={r:Math.max(0,Math.min(5,parseInt(n.r)||0)),d:/^\d{4}-\d{2}-\d{2}$/.test(n.d)?n.d:'',w:String(n.w||'').slice(0,40),m:String(n.m||'').slice(0,500),u:+n.u||0}}return o}
 function saveNotes(){try{localStorage.setItem('bb-note',JSON.stringify(notes))}catch(_){}renderNoteBtn();syncSoon()}
 function renderNoteBtn(){const n=noteItems().length;const b=document.getElementById('ncount');if(b)b.textContent=n||''}
-function noteItems(){return Object.entries(notes).map(([key,n])=>{const k=key[0],id=key.slice(2);const o=k==='b'?B.find(x=>x.id===id):CK.find(x=>x.id===id);return o?{key,k,id,o,n}:null}).filter(Boolean)}
+// 바 화면에서도 다른 곳에서 쓴 노트가 빠지지 않게 전체 목록에서 찾고, 이 바 메뉴에 있는지(here)만 표시한다
+function noteItems(){return Object.entries(notes).map(([key,n])=>{const k=key[0],id=key.slice(2);const o=k==='b'?FULL_B.find(x=>x.id===id):FULL_CK.find(x=>x.id===id);if(!o)return null;const here=k==='b'?B.includes(o):CK.includes(o);return {key,k,id,o,n,here}}).filter(Boolean)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function setNote(key,patch){notes[key]=Object.assign({r:0,d:today(),w:BAR?BAR.name.slice(0,40):'',m:''},notes[key],patch,{u:Date.now()});saveNotes()}
 const starTxt=r=>r?'<i>'+'★'.repeat(r)+'</i>':'별점 없음';
@@ -1126,12 +1152,14 @@ function openNotes(push){
   const l=noteItems();
   l.sort(noteSort==='r'?(a,b)=>b.n.r-a.n.r||b.n.u-a.n.u:(a,b)=>(b.n.d||'').localeCompare(a.n.d||'')||b.n.u-a.n.u);
   const pic=x=>{const p=x.k==='b'?PH[x.id]:CKPH[x.id];return p?`<img src="${p.f}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">`:''};
-  const row=x=>`<button class="nrow" data-${x.k==='b'?'open':'ck'}="${x.id}"><span class="nr-img">${pic(x)}</span><span class="nr-t"><b>${esc(x.o.n)}</b><span class="nr-s">${starTxt(x.n.r)}${x.n.d?' · '+esc(x.n.d.replace(/-/g,'.')):''}${x.n.w?' · '+esc(x.n.w):''}</span>${x.n.m?`<span class="nr-m">${esc(x.n.m)}</span>`:''}</span></button>`;
+  const row=x=>x.here?`<button class="nrow" data-${x.k==='b'?'open':'ck'}="${x.id}">${rowIn(x)}</button>`:`<div class="nrow nr-off">${rowIn(x)}<span class="nr-x">이 바 메뉴에 없음</span></div>`;
+  const rowIn=x=>`<span class="nr-img">${pic(x)}</span><span class="nr-t"><b>${esc(x.o.n)}</b><span class="nr-s">${starTxt(x.n.r)}${x.n.d?' · '+esc(x.n.d.replace(/-/g,'.')):''}${x.n.w?' · '+esc(x.n.w):''}</span>${x.n.m?`<span class="nr-m">${esc(x.n.m)}</span>`:''}</span>`;
   const nb=l.filter(x=>x.k==='b').length;
   openSheet(`<div class="sheet-in">${CLOSE_BTN}
     <div><div class="d-kicker">My notes</div><h2 id="d-name">내 노트</h2><div class="d-en">${l.length?`병 ${nb}개 · 칵테일 ${l.length-nb}잔`:'아직 적은 노트가 없습니다'}</div></div>
     ${l.length?`<div class="nsort" role="group" aria-label="정렬"><button class="chip" data-nsort="d" aria-pressed="${noteSort==='d'}">최근 마신 순</button><button class="chip" data-nsort="r" aria-pressed="${noteSort==='r'}">별점 높은 순</button></div>
     <div class="nlist">${l.map(row).join('')}</div>${nextPicks().length?`<div class="sec"><h3>Next <span>다음에 마셔 볼 병</span></h3><div class="sim">${nextPicks().map(o=>btn(o,'별점 높은 병과 비슷')).join('')}</div></div>`:''}`:`<p class="nempty">병이나 칵테일을 열고 '마셔 봤어요'나 별점을 누르면 여기에 모입니다.</p>`}
+    ${keepMineSec()}
     ${syncSec()}
     <div class="sec"><h3>Backup <span>백업</span></h3>
       <p>로그인하지 않으면 노트는 이 기기 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 사라지니 가끔 파일로 저장해 두세요. 저장한 파일을 다른 기기에서 불러오면 옮겨집니다.</p>
@@ -1166,6 +1194,7 @@ function syncLoad(){if(SY.fb)return SY.fb;
   SY.fb=Promise.all(['app','auth','firestore'].map(m=>import(FB_URL(m)))).then(([A,U,Fs])=>{const app=A.initializeApp(FB_CFG);const api={U,F:Fs,auth:U.getAuth(app),db:Fs.getFirestore(app)};
     U.onAuthStateChanged(api.auth,u=>{SY.user=u;SY.ready=true;SY.last=null;clearTimeout(SY.t);
       if(u){const own=noteOwner.get();if(own&&own!==u.uid)clearLocalNotes();noteOwner.set(u.uid)}try{u?localStorage.setItem('bb-sync','1'):localStorage.removeItem('bb-sync')}catch(_){}
+      if(!u||MK.uid!==u.uid)Object.assign(MK,{uid:null,items:null,msg:''});mkPaint();
       if(u)syncPull();else{SY.state='';syncUI();refreshNote()}dashOnAuth()});return api}).catch(e=>{SY.fb=null;throw e});
   return SY.fb}
 async function syncPull(){if(!SY.user)return;const {F,db}=await syncLoad();SY.state='load';syncUI();
@@ -1192,9 +1221,9 @@ async function syncLogout(){if(!SY.user)return;if(SY.last===null)await syncPull(
   if(SY.state!=='ok'){const m='서버에 아직 저장하지 못한 노트가 있어 로그아웃을 멈췄습니다. 연결을 확인한 뒤 다시 눌러 주세요.';nmsg(m);if(document.getElementById('dashbody'))alert(m);return}
   const {U,auth}=await syncLoad();await U.signOut(auth);clearLocalNotes();noteOwner.set('');
   if(location.hash==='#notes'){noteMsg='로그아웃했습니다. 노트는 계정에 저장되어 있어 다시 로그인하면 돌아옵니다.';openNotes(false)}else{refreshNote();refreshNoteActs()}}
-async function syncWipe(){if(!SY.user||!confirm('서버에 저장된 내 노트와 로그인 기록을 지울까요? 이 기기의 노트는 그대로 남습니다.'))return;
+async function syncWipe(){if(!SY.user||!confirm('서버에 저장된 내 노트와 로그인 기록을 지울까요? 연결한 키핑도 모두 풀립니다. 이 기기의 노트는 그대로 남습니다.'))return;
   const {U,F,auth,db}=await syncLoad();
-  try{await F.deleteDoc(F.doc(db,'notes',SY.user.uid));try{await U.deleteUser(SY.user)}catch(_){await U.signOut(auth)}noteOwner.set('');noteMsg='서버의 노트를 지웠습니다.';openNotes(false)}
+  try{await mkWipe(F,db,SY.user.uid);await F.deleteDoc(F.doc(db,'notes',SY.user.uid));try{await U.deleteUser(SY.user)}catch(_){await U.signOut(auth)}noteOwner.set('');noteMsg='서버의 노트를 지웠습니다.';openNotes(false)}
   catch(e){nmsg('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
 function syncSec(){const u=SY.user;const H='<div class="sec" id="nsync"><h3>Sync <span>기기 동기화</span></h3>';
   if(u){const st={load:'서버의 노트를 불러오는 중…',wait:'저장 대기 중…',save:'저장 중…',ok:'다른 기기와 맞춰져 있습니다.',err:'서버에 저장하지 못했습니다. 연결을 확인해 주세요.'}[SY.state]||'';
@@ -1554,6 +1583,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-nlogin]')){syncLogin();return}
   if(e.target.closest('[data-nout]')){syncLogout().catch(()=>nmsg('로그아웃하지 못했습니다.'));return}
   if(e.target.closest('[data-nwipe]')){syncWipe();return}
+  if(e.target.closest('[data-kjoin]')){mkJoin();return}
+  if(e.target.closest('[data-kreload]')){MK.uid=null;MK.items=null;MK.msg='';mkPaint();return}
+  const kl=e.target.closest('[data-kleave]'); if(kl){mkLeave(kl.dataset.kleave);return}
   if(e.target.closest('[data-nimport]')){document.getElementById('nfile')?.click();return}
   const ck=e.target.closest('[data-ck]'); if(ck){openCocktail(ck.dataset.ck);return}
   const vw=e.target.closest('[data-view]'); if(vw){const v=vw.dataset.view;state.style=v==='whisky'?(viewOf(state.style)==='whisky'?state.style:'all'):v;fitFiltersToView();renderControls();renderShelves();try{sessionStorage.setItem('bb-style',state.style)}catch(_){};toListTop();return}
@@ -1628,7 +1660,7 @@ const itemOf=id=>{const o=FULL_B.find(x=>x.id===id);if(o)return {k:'b',o};const 
 function dmsg(t){DASH.msg=t;const el=document.getElementById('dmsg');if(el)el.textContent=t}
 function dstate(){const el=document.getElementById('dstate');if(el)el.textContent=DASH.dirty?'저장하지 않은 변경이 있습니다.':'저장된 상태입니다.';const b=document.querySelector('[data-dsave]');if(b)b.disabled=!DASH.dirty}
 function dirty(){DASH.dirty=true;dstate()}
-function dashReset(){Object.assign(DASH,{who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:''})}
+function dashReset(){Object.assign(DASH,{who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:'',keeps:null,kview:'keep',kmsg:''})}
 function openDash(push){
   const head=`<div class="sheet-in dash">${CLOSE_BTN}<div><div class="d-kicker">For bars</div><h2 id="d-name">바 사장님 관리</h2><div class="d-en">손님이 보는 진열과 한 잔 가격을 직접 고칩니다</div></div>`;
   if(HOBBY){openSheet(head+`<div class="sec"><p>이 주소는 개인 학습용 페이지라 바 관리를 쓸 수 없습니다. 바 관리는 <a href="https://mybackbar.vercel.app/#dash">mybackbar.vercel.app</a>에서 열어 주세요.</p></div></div>`,'#dash',push);return}
@@ -1644,7 +1676,7 @@ async function dashUser(){const {F,db}=await syncLoad();const uid=SY.user.uid;da
   DASH.loading=false;dashPaint()}
 async function dashOpenBar(slug,quiet){if(DASH.dirty&&!quiet&&!confirm('저장하지 않은 변경이 있습니다. 저장하지 않고 다른 바로 넘어갈까요?'))return;
   const {F,db}=await syncLoad();
-  try{const s=await F.getDoc(F.doc(db,'bars',slug));DASH.slug=slug;DASH.d=barData(s.exists()?s.data():{name:slug});DASH.dirty=false;DASH.msg=''}
+  try{const s=await F.getDoc(F.doc(db,'bars',slug));DASH.slug=slug;DASH.d=barData(s.exists()?s.data():{name:slug});DASH.dirty=false;DASH.msg='';dashKeeps()}
   catch(e){DASH.msg='바 정보를 불러오지 못했습니다.'}
   if(!quiet)dashPaint()}
 const barURL=slug=>'https://mybackbar.vercel.app/?bar='+slug;
@@ -1679,6 +1711,7 @@ function dashPaint(){const el=document.getElementById('dashbody');if(!el)return;
       <div class="sec"><h3>Share <span>손님에게 보여 주기</span></h3><p>손님 화면 주소입니다. 테이블 QR 카드를 내려받아 인쇄해 두면 손님이 휴대폰 카메라로 바로 들어옵니다.</p>
         <p class="durl"><a href="${barURL(DASH.slug)}" target="_blank" rel="noopener">${barURL(DASH.slug)}</a></p>
         <div class="acts"><button class="act" data-dcopy="${barURL(DASH.slug)}">주소 복사</button><button class="act go" data-dqr>QR 카드 내려받기</button></div></div>
+      <div class="sec" id="dkeep">${keepSec()}</div>
       <div class="dsave"><span id="dstate"></span><button class="act go" data-dsave>저장</button></div>`}
   if(DASH.admin)h+=`<div class="sec dadmin"><h3>Operator <span>운영자</span></h3>
       <p>새 바를 만들고 사장님을 연결합니다. 주소 이름은 손님 화면 주소 끝에 붙는 영문 이름입니다(영문 소문자, 숫자, 하이픈).</p>
@@ -1746,6 +1779,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(b=by('[data-dall]')){const on=b.dataset.dall==='1';[...document.querySelectorAll('#dshelf [data-dpick]')].forEach(x=>dashToggle(x.dataset.dpick,on));dirty();dashRefresh();return}
   if(b=by('[data-dbase]')){dashBase();return}
   if(b=by('[data-dclear]')){const d=DASH.d;if(!(d.bottles.length+d.cocktails.length)||!confirm('진열한 병과 칵테일을 모두 뺄까요? 저장하기 전까지는 손님 화면에 반영되지 않습니다.'))return;d.bottles=[];d.cocktails=[];d.pick=[];d.soldout=[];d.new=[];dirty();dashRefresh();return}
+  if(b=by('[data-knew]')){keepNew();return}
+  if(b=by('[data-kview]')){DASH.kview=b.dataset.kview;kPaint();return}
+  if(b=by('[data-kid]')){keepAct(b.dataset.kid,t);return}
   const row=by('[data-did]');if(!row)return;const id=row.dataset.did,d=DASH.d;
   if(b=by('[data-dtog]')){const k=b.dataset.dtog,a=d[k],i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);b.setAttribute('aria-pressed',i<0);dirty();return}
   if(by('[data-ddel]')){dashToggle(id,false);delete d.glass[id];dirty();dashRefresh();return}});
@@ -1756,6 +1792,117 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest
   if('dprice' in t.dataset){const v=t.value.replace(/[^0-9]/g,'').slice(0,7);if(v!==t.value)t.value=v;g[0]=+v||0}
   if('dvol' in t.dataset)g[1]=t.value.slice(0,12);
   d.glass[id]=g;dirty()});
+
+// 키핑(보관 관리). 장부 keeps/{바}/items/{임의 ID}: {b 병,who 별칭,lv 남은 양 0~4,since 맡긴 날,until 기한,memo,code 연결 코드,cust 연결한 손님 uid,st 'keep'|'done',u}
+// keepcodes/{코드}={s 바,k 장부 ID}: 코드를 아는 사람만 그 한 건을 읽는다. mykeeps/{손님 uid}={l:['바/장부ID']}: 본인만.
+// 전화번호·실명은 받지 않는다. 장부는 그 바 사장·운영자와, 연결한 손님(자기 줄만)만 읽는다.
+const KLV=['조금','1/4','반','3/4','가득'];
+const KCODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KCODE_RE=/^[A-HJKMNP-Z2-9]{6}$/;
+const addDays=(d,n)=>{const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dday=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const ddTxt=d=>{const n=dday(d);return n===null?'기한 없음':n<0?'기한 '+(-n)+'일 지남':n===0?'오늘까지':'D-'+n};
+const dotDate=d=>d?d.replace(/-/g,'.'):'';
+function kcodeNew(){const a=new Uint32Array(6);crypto.getRandomValues(a);return [...a].map(x=>KCODE_CH[x%KCODE_CH.length]).join('')}
+function klvBar(lv){return '<span class="klv" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(i<=lv?'on':'')+'"></i>').join('')+'</span>'}
+const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+function keepData(r){r=r||{};return {b:String(r.b||''),who:String(r.who||'').slice(0,20),lv:Math.max(0,Math.min(4,parseInt(r.lv)||0)),since:okDate(r.since),until:okDate(r.until),memo:String(r.memo||'').slice(0,80),code:String(r.code||''),cust:String(r.cust||''),st:r.st==='done'?'done':'keep'}}
+const bottleOf=id=>FULL_B.find(o=>o.id===id);
+// 사장 장부
+function kmsg(t){DASH.kmsg=t;const el=document.getElementById('kmsg');if(el)el.textContent=t}
+function kPaint(){const el=document.getElementById('dkeep');if(el)el.innerHTML=keepSec()}
+async function dashKeeps(){const slug=DASH.slug;DASH.keeps=null;DASH.kmsg='';kPaint();
+  try{const {F,db}=await syncLoad();const [qs,ps]=await Promise.all([F.getDocs(F.collection(db,'keeps',slug,'items')),F.getDocs(F.collection(db,'keeps',slug,'priv'))]);if(DASH.slug!==slug)return;
+    const pv={};ps.docs.forEach(x=>{pv[x.id]=x.data()});DASH.keeps=qs.docs.map(x=>Object.assign({id:x.id},keepData(Object.assign({},x.data(),pv[x.id]))))}
+  catch(e){if(DASH.slug!==slug)return;DASH.keeps=[];DASH.kmsg='키핑 장부를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'}kPaint()}
+function keepSec(){const d=DASH.d;if(!d)return '';const ks=DASH.keeps;
+  const opts=d.bottles.map(bottleOf).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+  let h=`<h3>Keep <span>키핑 장부</span></h3><p>손님이 맡긴 병을 적어 둡니다. 등록하면 6자리 연결 코드가 생기고, 손님이 이 코드를 넣으면 손님 휴대폰에서도 남은 양과 기한을 봅니다. 키핑은 누르는 즉시 저장됩니다.</p>
+    <div class="mn-form dform"><label class="mn-memo">병<select id="kn-b">${opts.length?'<option value="">진열 중인 병에서 고르기</option>'+opts.map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join(''):'<option value="">먼저 진열에 병을 넣고 저장해 주세요</option>'}</select></label>
+      <label>손님 별칭<input id="kn-who" maxlength="20" placeholder="예: 창가 김 님"></label>
+      <label>남은 양<select id="kn-lv">${KLV.map((t,i)=>`<option value="${i}"${i===4?' selected':''}>${t}</option>`).join('')}</select></label>
+      <label>맡긴 날<input type="date" id="kn-since" value="${today()}"></label>
+      <label>기한<input type="date" id="kn-until" value="${addDays(today(),90)}"></label>
+      <label class="mn-memo">메모<input id="kn-memo" maxlength="80" placeholder="예: 병목 태그 12번"></label></div>
+    <p class="dsmall">전화번호 같은 연락처와 실명은 적지 마세요. 별칭과 메모는 사장님 화면에만 보입니다.</p>
+    <div class="acts"><button class="act go" data-knew>키핑 등록</button></div>`;
+  if(ks===null)h+='<p class="dsmall">장부를 불러오고 있습니다…</p>';
+  else{const keep=ks.filter(k=>k.st==='keep').sort((a,b)=>(a.until||'9')<(b.until||'9')?-1:1),done=ks.filter(k=>k.st==='done').sort((a,b)=>a.since<b.since?1:-1);const v=DASH.kview==='done'?done:keep;
+    h+=`<div class="nsort" role="group" aria-label="키핑 보기"><button class="chip" data-kview="keep" aria-pressed="${DASH.kview!=='done'}">보관 중 ${keep.length}</button><button class="chip" data-kview="done" aria-pressed="${DASH.kview==='done'}">찾아간 것 ${done.length}</button></div>`;
+    h+=v.length?`<div class="klist">${v.map(keepRow).join('')}</div>`:`<p class="nempty">${DASH.kview==='done'?'찾아간 키핑이 없습니다.':'보관 중인 키핑이 없습니다.'}</p>`}
+  return h+`<p class="nmsg" id="kmsg" role="status">${esc(DASH.kmsg||'')}</p>`}
+function keepRow(k){const o=bottleOf(k.b),p=PH[k.b],n=dday(k.until),warn=k.st==='keep'&&n!==null&&n<=30;
+  return `<div class="krow" data-kid="${k.id}"><span class="dr-img">${p?`<img src="${p.f}" alt="" loading="lazy" decoding="async">`:''}</span>
+    <span class="kr-t"><b>${esc(o?o.n:k.b)}</b><small>${esc(k.who||'별칭 없음')} · 맡긴 날 ${dotDate(k.since)||'-'}</small><small${warn?' class="kwarn"':''}>${k.until?'기한 '+dotDate(k.until)+' · ':''}${ddTxt(k.until)}</small>${k.memo?`<small>${esc(k.memo)}</small>`:''}</span>
+    <span class="kr-lv" role="group" aria-label="남은 양">${KLV.map((t,i)=>`<button class="tg" data-klv="${i}" aria-pressed="${k.lv===i}">${t}</button>`).join('')}</span>
+    <span class="kr-c"><code aria-label="연결 코드">${esc(k.code)}</code><span>${k.cust?'손님 연결됨':'연결 전'}</span><button class="tg" data-kcode>코드 새로</button>${k.st==='keep'?'<button class="tg" data-kdone>찾아감</button>':'<button class="tg" data-kback>다시 보관</button>'}<button class="tg dr-x" data-kdel>지우기</button></span></div>`}
+async function kWrite(fn,ok){if(DASH.kbusy)return;DASH.kbusy=true;kmsg('저장하는 중…');document.querySelectorAll('#dkeep button').forEach(b=>b.disabled=true);
+  try{const {F,db}=await syncLoad();await fn(F,db);DASH.kmsg=ok}catch(e){DASH.kmsg='저장하지 못했습니다. 이 바를 고칠 권한과 인터넷 연결을 확인해 주세요.'}DASH.kbusy=false;kPaint()}
+async function kFreeCode(F,db){for(let i=0;i<5;i++){const c=kcodeNew();if(!(await F.getDoc(F.doc(db,'keepcodes',c))).exists())return c}throw new Error('code')}
+const PHONE_RE=/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\d{2,3}[-\s.]\d{3,4}[-\s.]\d{4}/;
+async function keepNew(){const g=id=>document.getElementById(id).value;const b=g('kn-b'),who=g('kn-who').trim(),lv=+g('kn-lv'),since=okDate(g('kn-since')),until=okDate(g('kn-until')),memo=g('kn-memo').trim();
+  if(!b||!bottleOf(b))return kmsg('맡긴 병을 골라 주세요.');if(since&&until&&until<since)return kmsg('기한이 맡긴 날보다 앞섭니다.');
+  if(PHONE_RE.test(who+' '+memo))return kmsg('전화번호처럼 보이는 숫자가 있습니다. 연락처는 적지 말아 주세요.');
+  const slug=DASH.slug;
+  await kWrite(async(F,db)=>{const code=await kFreeCode(F,db);const ref=F.doc(F.collection(db,'keeps',slug,'items'));const v={b,who,lv,since,until,memo,code,cust:'',st:'keep'};
+    // 장부·사장 전용 칸·코드를 한 번에 저장(중간에 끊겨 코드 없는 장부가 남지 않게)
+    const wb=F.writeBatch(db);wb.set(ref,{b,lv,since,until,st:'keep',cust:'',jc:'',u:F.serverTimestamp()});wb.set(F.doc(db,'keeps',slug,'priv',ref.id),{who,memo,code});wb.set(F.doc(db,'keepcodes',code),{s:slug,k:ref.id});await wb.commit();
+    if(DASH.slug===slug&&DASH.keeps)DASH.keeps.push(Object.assign({id:ref.id},v));DASH.kview='keep'},'등록했습니다. 연결 코드를 손님께 알려 주세요(병목 태그에 적어 두어도 됩니다).')}
+async function keepAct(kid,t){const k=(DASH.keeps||[]).find(x=>x.id===kid);if(!k)return;const by=s=>t.closest(s);let b;const slug=DASH.slug;
+  const go=(fn,ok)=>kWrite(async(F,db)=>fn(F,db,F.doc(db,'keeps',slug,'items',kid),F.serverTimestamp()),ok);
+  if(b=by('[data-klv]')){const lv=+b.dataset.klv;if(lv===k.lv)return;return go(async(F,db,ref,u)=>{await F.updateDoc(ref,{lv,u});k.lv=lv},'남은 양을 고쳤습니다.')}
+  if(by('[data-kdone]'))return go(async(F,db,ref,u)=>{await F.updateDoc(ref,{st:'done',u});k.st='done'},'찾아간 키핑으로 옮겼습니다.');
+  if(by('[data-kback]'))return go(async(F,db,ref,u)=>{await F.updateDoc(ref,{st:'keep',u});k.st='keep'},'보관 중으로 되돌렸습니다.');
+  if(by('[data-kcode]')){if(!confirm(k.cust?'새 코드를 만들면 지금 연결된 손님의 연결이 풀립니다. 만들까요?':'연결 코드를 새로 만들까요?'))return;
+    return go(async(F,db,ref,u)=>{const code=await kFreeCode(F,db),old=k.code;const wb=F.writeBatch(db);
+      wb.update(ref,{cust:'',jc:'',u});wb.set(F.doc(db,'keeps',slug,'priv',kid),{who:k.who,memo:k.memo,code});wb.set(F.doc(db,'keepcodes',code),{s:slug,k:kid});if(KCODE_RE.test(old))wb.delete(F.doc(db,'keepcodes',old));await wb.commit();k.code=code;k.cust=''},'새 연결 코드를 만들었습니다. 앞 코드는 이제 쓸 수 없습니다.')}
+  if(by('[data-kdel]')){if(!confirm('이 키핑을 장부에서 지울까요? 되돌릴 수 없습니다.'))return;
+    return go(async(F,db,ref)=>{const wb=F.writeBatch(db);wb.delete(ref);wb.delete(F.doc(db,'keeps',slug,'priv',kid));if(KCODE_RE.test(k.code))wb.delete(F.doc(db,'keepcodes',k.code));await wb.commit();DASH.keeps=DASH.keeps.filter(x=>x!==k)},'장부에서 지웠습니다.')}}
+// 손님: 내 키핑(내 노트 화면)
+const MK={uid:null,items:null,msg:''};
+const MKREF_RE=/^[a-z0-9-]{2,40}\/[A-Za-z0-9]{10,40}$/;
+function mkMsg(t){MK.msg=t;const el=document.getElementById('kjmsg');if(el)el.textContent=t}
+function mkPaint(){const el=document.getElementById('nkeep');if(el)el.outerHTML=keepMineSec()}
+function keepMineSec(){if(HOBBY)return '';const H='<div class="sec" id="nkeep"><h3>Keep <span>내 키핑</span></h3>';
+  if(!SY.user)return H+'<p>바에 병을 맡겼다면, 아래에서 로그인한 뒤 사장님께 받은 6자리 연결 코드를 넣어 남은 양과 기한을 볼 수 있습니다.</p></div>';
+  if(MK.uid!==SY.user.uid)setTimeout(mkLoad,0);
+  let h=H;const l=MK.items;
+  if(!l)h+='<p class="dsmall">불러오고 있습니다…</p>';else if(!l.length)h+='<p class="dsmall">아직 연결한 키핑이 없습니다. 바에 병을 맡길 때 연결 코드를 받아 넣어 보세요.</p>';else h+=`<div class="nlist">${l.map(mkRow).join('')}</div>`;
+  return h+`<div class="kjoin"><input id="kcode" maxlength="6" placeholder="연결 코드 6자리" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="키핑 연결 코드"><button class="act go" data-kjoin>연결</button></div><p class="nmsg" id="kjmsg" role="status">${esc(MK.msg)}</p></div>`}
+function mkRow(x){if(x.err)return `<div class="nrow kmine"><span class="nr-t"><b>불러오지 못한 키핑</b><span class="nr-s">인터넷 연결이 불안정합니다. 연결은 그대로 있습니다.</span></span><button class="tg" data-kreload>다시 불러오기</button></div>`;
+  if(x.gone)return `<div class="nrow kmine"><span class="nr-t"><b>연결이 풀린 키핑</b><span class="nr-s">바에서 장부를 지웠거나 연결 코드를 새로 만들었습니다.</span></span><button class="tg" data-kleave="${esc(x.ref)}">목록에서 빼기</button></div>`;
+  const o=bottleOf(x.b),p=PH[x.b],n=dday(x.until);
+  return `<div class="nrow kmine"><span class="nr-img">${p?`<img src="${p.f}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">`:''}</span><span class="nr-t"><b>${esc(o?o.n:x.b)}</b><span class="nr-s">${esc(x.bar)} · 맡긴 날 ${dotDate(x.since)||'-'}</span>
+    <span class="nr-s">${klvBar(x.lv)}남은 양 ${KLV[x.lv]}</span><span class="nr-s"${x.st==='keep'&&n!==null&&n<=30?' style="color:var(--amber)"':''}>${x.st==='done'?'찾아간 병':(x.until?'기한 '+dotDate(x.until)+' · ':'')+ddTxt(x.until)}</span></span><button class="tg" data-kleave="${esc(x.ref)}">연결 끊기</button></div>`}
+async function mkRefs(F,db,uid){const s=await F.getDoc(F.doc(db,'mykeeps',uid));return s.exists()&&Array.isArray(s.data().l)?s.data().l.filter(x=>typeof x==='string'&&MKREF_RE.test(x)):[]}
+async function mkLoad(){if(!SY.user||HOBBY)return;const uid=SY.user.uid;MK.uid=uid;MK.items=null;
+  try{const {F,db}=await syncLoad();const refs=await mkRefs(F,db,uid);
+    // 권한 없음·없는 문서만 '풀림'으로, 통신 실패는 '불러오지 못함'으로 나눈다(매장 와이파이가 잠깐 끊겨도 풀림으로 보이지 않게)
+    const items=await Promise.all(refs.map(async ref=>{const [slug,kid]=ref.split('/');try{const d=await F.getDoc(F.doc(db,'keeps',slug,'items',kid));const k=d.exists()?keepData(d.data()):null;return k&&k.cust===uid?Object.assign({ref,slug,bar:slug},k):{ref,gone:true}}catch(e){return e&&e.code==='permission-denied'?{ref,gone:true}:{ref,err:true}}}));
+    const names={};await Promise.all([...new Set(items.filter(x=>!x.gone).map(x=>x.slug))].map(async sl=>{try{const b=await F.getDoc(F.doc(db,'bars',sl));if(b.exists())names[sl]=String(b.data().name||sl)}catch(_){}}));
+    items.forEach(x=>{if(names[x.slug])x.bar=names[x.slug]});const rank=x=>x.gone?3:x.err?2:x.st==='done'?1:0;items.sort((a,b)=>rank(a)-rank(b)||(a.until||'9').localeCompare(b.until||'9'));if(MK.uid!==uid)return;MK.items=items}
+  catch(e){if(MK.uid!==uid)return;MK.items=[{ref:'',err:true}];MK.msg=''}mkPaint()}
+async function mkJoin(){if(!SY.user)return;const c=(document.getElementById('kcode')?.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!KCODE_RE.test(c))return mkMsg('연결 코드 6자리를 그대로 넣어 주세요(영문 대문자와 숫자, 0·1·O·I·L은 쓰지 않습니다).');
+  const uid=SY.user.uid;mkMsg('연결하는 중…');
+  try{const {F,db}=await syncLoad();const s=await F.getDoc(F.doc(db,'keepcodes',c));if(!s.exists())return mkMsg('없는 코드입니다. 사장님께 코드를 다시 확인해 주세요.');
+    const kc=s.data(),ref=kc.s+'/'+kc.k;if(!MKREF_RE.test(ref))return mkMsg('없는 코드입니다. 사장님께 코드를 다시 확인해 주세요.');
+    const refs=await mkRefs(F,db,uid),item=F.doc(db,'keeps',kc.s,'items',kc.k);
+    // 연결할 때 지금 코드(jc)를 함께 보내고, 서버 규칙이 사장 장부의 코드와 맞는지 확인한다(코드를 새로 만들면 앞 손님은 다시 못 붙음)
+    try{await F.updateDoc(item,{cust:uid,jc:c})}catch(e){
+      let mine=false;try{const d=await F.getDoc(item);mine=d.exists()&&d.data().cust===uid}catch(_){}
+      if(!mine)return mkMsg('이미 다른 계정에 연결된 키핑입니다. 사장님께 코드를 새로 받아 주세요.');
+      if(refs.includes(ref))return mkMsg('이미 연결한 키핑입니다.')}
+    await F.setDoc(F.doc(db,'mykeeps',uid),{l:refs.filter(x=>x!==ref).concat(ref).slice(-50)});MK.msg='연결했습니다.';MK.uid=null;mkPaint()}
+  catch(e){mkMsg('연결하지 못했습니다. 인터넷 연결을 확인해 주세요.')}}
+async function mkLeave(ref){if(!SY.user||!MKREF_RE.test(ref))return;const x=(MK.items||[]).find(i=>i.ref===ref);
+  if(x&&!x.gone&&!confirm('이 키핑 연결을 끊을까요? 바의 장부에는 그대로 남고, 같은 코드로 다시 연결할 수 있습니다.'))return;
+  const uid=SY.user.uid;
+  try{const {F,db}=await syncLoad();const [slug,kid]=ref.split('/');if(x&&!x.gone){try{await F.updateDoc(F.doc(db,'keeps',slug,'items',kid),{cust:'',jc:''})}catch(_){}}
+    const refs=await mkRefs(F,db,uid);await F.setDoc(F.doc(db,'mykeeps',uid),{l:refs.filter(r=>r!==ref)});MK.msg=x&&x.gone?'목록에서 뺐습니다.':'연결을 끊었습니다.';MK.uid=null;mkPaint()}
+  catch(e){mkMsg('처리하지 못했습니다. 인터넷 연결을 확인해 주세요.')}}
+async function mkWipe(F,db,uid){const refs=await mkRefs(F,db,uid);
+  for(const ref of refs){const [slug,kid]=ref.split('/');try{await F.updateDoc(F.doc(db,'keeps',slug,'items',kid),{cust:'',jc:''})}catch(_){}}
+  if(refs.length)await F.deleteDoc(F.doc(db,'mykeeps',uid))}
 
 function applyBar(b){
   const keep=new Set(b.bottles||[]),kc=new Set(b.cocktails||[]);
@@ -1775,7 +1922,11 @@ function fsVal(v){if(!v||typeof v!=='object')return null;if('stringValue' in v)r
 function loadBar(id){if(id==='demo')return fetch('bars/demo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject());
   return fetch('https://firestore.googleapis.com/v1/projects/'+FB_CFG.projectId+'/databases/(default)/documents/bars/'+id+'?key='+FB_CFG.apiKey,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>fsVal({mapValue:d}))}
 const BAR_ID=HOBBY?'':(new URLSearchParams(location.search).get('bar')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
-if(BAR_ID)loadBar(BAR_ID).then(applyBar).catch(()=>{}).finally(start);else start();
+// 바 메뉴를 못 불러오면 전체 목록이 그 바 메뉴처럼 보이지 않게 위에 알리고 다시 시도 단추를 둔다
+function barLoadFail(){const top=document.querySelector('header.top');if(!top)return;const f=document.createElement('div');f.className='barfail';f.setAttribute('role','alert');
+  f.innerHTML='<p><b>이 바의 메뉴를 불러오지 못했습니다.</b> 지금 보이는 목록은 이 바의 진열·가격이 아닌 전체 목록입니다. 주문 전에 바에 확인해 주세요.</p><button class="act go" type="button">다시 시도</button>';
+  f.querySelector('button').onclick=()=>location.reload();top.querySelector('.lede').after(f)}
+if(BAR_ID)loadBar(BAR_ID).then(applyBar).catch(()=>{if(!HOBBY)barLoadFail()}).finally(start);else start();
 
 // 휴대폰·태블릿: 아래로 내리면 위 막대 숨김, 위로 올리면 보임. 검색 입력 중·막대 위쪽에서는 늘 보인다
 (function(){const bar=document.querySelector('.bar'),wide=matchMedia('(min-width:1024px)');let last=scrollY;
