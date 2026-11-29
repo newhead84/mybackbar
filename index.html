@@ -35,7 +35,7 @@
   --amber:#f2aa4c;         /* 백라이트·강조 */
   --amber-soft:rgba(242,170,76,.16);
   --smoke:#9fb8ad;         /* 피트 표시 */
-  --fam-smoke:#7d8a96; --fam-sherry:#9b3b2e; --fam-fruit:#e0a84a; --fam-light:#c9d27a; --fam-vanilla:#b8743a; /* 맛부터 고르기 카드 */
+  --fam-smoke:#7d8a96; --fam-sherry:#9b3b2e; --fam-fruit:#e0a84a; --fam-light:#c9d27a; --fam-vanilla:#b8743a; --fam-clean:#a9bcc6; --fam-herb:#6f9a63; --fam-citrus:#e08a4a; --fam-bitter:#b8403a; /* 맛부터 고르기 카드 */
   --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-latin:'Space Grotesk','Pretendard',sans-serif;
   --H:176px;               /* 선반 위 병 높이(모두 같게) */
@@ -1101,7 +1101,7 @@ const FLAVS = [
 ];
 const flavsFor=v=>FLAVS.filter(x=>v==='whisky'||!x.w);
 // 보기를 바꿀 때 그 보기에 없는 조건은 풀기
-function fitFiltersToView(){const v=viewOf(state.style);if(v!=='whisky')state.fam='';if(v==='cocktails')return;const ok=new Set(flavsFor(v).map(x=>x.id));for(const id of [...state.flav])if(!ok.has(id))state.flav.delete(id);const nl=v==='spirits'?SP_NATIONS:NATIONS;if(state.nat!=='all'&&!nl.includes(state.nat))state.nat='all'}
+function fitFiltersToView(){const v=viewOf(state.style);if(state.fam&&(v==='cocktails'||!!famBy(state.fam).sp!==(v==='spirits')))state.fam='';if(v==='cocktails')return;const ok=new Set(flavsFor(v).map(x=>x.id));for(const id of [...state.flav])if(!ok.has(id))state.flav.delete(id);const nl=v==='spirits'?SP_NATIONS:NATIONS;if(state.nat!=='all'&&!nl.includes(state.nat))state.nat='all'}
 // ── 국내 판매 가격(소매, 병 하나) ─────────────────
 // [최저, 최고(원), 조사 신뢰도 h·m·l, 출처, 가격을 본 시기, 메모]. 바에서 마시는 한 잔 값이 아님.
 const PRICE_ASOF = '2026년 11월';
@@ -1365,7 +1365,7 @@ function emptyBox(msg){
   return `<div class="empty"><p>${msg}</p>${tips.length?`<p class="empty-tip">"${esc(state.q)}"(으)로 다른 곳에서 찾았습니다.</p><div class="empty-go">${tips.join('')}</div>`:''}<button class="chip${tips.length?'':' go'}" data-reset>필터 초기화</button></div>`}
 function matches(o,skipFam){
   if(state.favOnly&&!fav.has(o.id))return false;
-  if(state.fam&&!skipFam&&!isSpirit(o)&&!famBy(state.fam).f(o))return false;
+  if(state.fam&&!skipFam){const f=famBy(state.fam);if(!!f.sp===isSpirit(o)&&!f.f(o))return false}
   if(state.band!=='all'&&bandOf(o)!==state.band)return false;
   if(state.nat!=='all'&&o.nat!==state.nat)return false;
   if(state.q){const q=norm(state.q);if(q&&!hayOf(o).includes(q))return false}
@@ -1384,17 +1384,29 @@ const FAM=[
   {id:'fruit',n:'과일·꿀',d:'사과, 배, 꿀, 몰트',c:'--fam-fruit',f:o=>o.p<2&&o.sy<2&&!isAmerican(o)&&o.b===3,pick:['glenfiddich-12','balvenie-12','nikka-ftb']},
   {id:'light',n:'가볍고 산뜻',d:'꽃, 풀, 시트러스',c:'--fam-light',f:o=>o.p<2&&o.sy<2&&!isAmerican(o)&&o.b<=2,pick:['glenkinchie-12','hakushu-dr','jameson']},
   {id:'vanilla',n:'바닐라·오크',d:'캐러멜, 바닐라, 나무',c:'--fam-vanilla',f:o=>o.p<2&&o.sy<2&&(isAmerican(o)||o.b>=4),pick:['makers-mark','buffalo-trace','wild-turkey-101']}];
-const famBy=id=>FAM.find(x=>x.id===id);
+/* 칵테일 술 맛 카드: 위에서부터 처음 맞는 칸에 들어간다(모든 술이 한 칸에만) */
+const SFAM=[{id:'clean',n:'깨끗·담백',d:'보드카, 화이트 럼, 블랑코 데킬라',c:'--fam-clean',pick:['absolut','bacardi-carta-blanca','patron-silver']},
+ {id:'herb',n:'주니퍼·허브',d:'진, 허브 리큐르, 아니스',c:'--fam-herb',pick:['tanqueray','hendricks','chartreuse-green']},
+ {id:'citrus',n:'과일·꽃 단맛',d:'오렌지, 베리, 엘더플라워',c:'--fam-citrus',pick:['cointreau','st-germain','chambord']},
+ {id:'bitter',n:'쌉쌀한 맛',d:'캄파리, 아마로, 베르무트, 비터스',c:'--fam-bitter',pick:['campari','aperol','angostura']},
+ {id:'rich',n:'숙성·진한 단맛',d:'숙성 럼, 코냑, 커피·크림',c:'--fam-vanilla',pick:['diplomatico-reserva','hennessy-vsop','kahlua']}];
+const spFam=o=>o.cat==='gin'||/허브 리큐르|허브·|민트|압생트|파스티스|아니스|드라이 베르무트/.test(o.t)?'herb'
+ :o.cat==='vodka'||/화이트|블랑코|실버|플라타|카샤사|피스코|스파클링|드라이 셰리/.test(o.t)?'clean'
+ :o.bitter>=2&&o.cat!=='liqueur'?'bitter'
+ :/rum|tequila|brandy/.test(o.cat)||/커피|카카오|크림|헤이즐넛|아마레토|허니/.test(o.t)?'rich':'citrus';
+SFAM.forEach(x=>{x.sp=1;x.f=o=>spFam(o)===x.id});
+const famBy=id=>FAM.find(x=>x.id===id)||SFAM.find(x=>x.id===id);
 function famHTML(){
-  if(state.fam){const f=famBy(state.fam);const n=B.filter(o=>!isSpirit(o)&&(state.style==='all'||o.st===state.style)&&matches(o)).length;
-    return `<div class="famnow" role="status"><span><b>${f.n}</b> ${n}병을 지역·종류별로 보는 중</span><button data-fam="">다른 맛 보기</button></div>`}
-  const pool=B.filter(o=>!isSpirit(o)&&(state.style==='all'||o.st===state.style)&&matches(o,true));
-  const cards=FAM.map(f=>{const hit=pool.filter(f.f);if(!hit.length)return '';
+  const sv=state.style==='spirits';const inView=o=>sv?isSpirit(o):!isSpirit(o)&&(state.style==='all'||o.st===state.style);
+  if(state.fam){const f=famBy(state.fam);const n=B.filter(o=>inView(o)&&matches(o)).length;
+    return `<div class="famnow" role="status"><span><b>${f.n}</b> ${n}병을 ${sv?'종류별로':'지역·종류별로'} 보는 중</span><button data-fam="">다른 맛 보기</button></div>`}
+  const pool=B.filter(o=>inView(o)&&matches(o,true));
+  const cards=(sv?SFAM:FAM).map(f=>{const hit=pool.filter(f.f);if(!hit.length)return '';
     const ids=f.pick.filter(id=>hit.some(o=>o.id===id));for(const o of hit){if(ids.length>=3)break;if(!ids.includes(o.id)&&PH[o.id])ids.push(o.id)}
     const imgs=ids.slice(0,3).map(id=>PH[id]?`<img src="${PH[id].f}" alt="" loading="lazy">`:'').join('');
     return {html:`<button class="fcard" data-fam="${f.id}" style="--c:var(${f.c})"><span class="fi" aria-hidden="true">${imgs}</span><b>${f.n}</b><small>${f.d}</small><em>${hit.length}병</em></button>`}}).filter(Boolean);
   if(cards.length<2)return '';
-  return `<div class="fam" role="group" aria-label="맛부터 고르기"><div class="fam-h"><b>어떤 맛부터 볼까요?</b><small>지역을 몰라도 괜찮아요</small></div><div class="fam-g">${cards.map((c,i)=>i===0&&cards.length%2?c.html.replace('class="fcard"','class="fcard wide"'):c.html).join('')}</div></div>`}
+  return `<div class="fam" role="group" aria-label="맛부터 고르기"><div class="fam-h"><b>어떤 맛부터 볼까요?</b><small>${sv?'술 이름을 몰라도 괜찮아요':'지역을 몰라도 괜찮아요'}</small></div><div class="fam-g">${cards.map((c,i)=>i===0&&cards.length%2?c.html.replace('class="fcard"','class="fcard wide"'):c.html).join('')}</div></div>`}
 function helperHTML(){return `<div class="helper" role="group" aria-label="고르기 도우미"><button class="hbtn" data-quizopen><b>취향 찾기</b><small>세 가지만 고르면 세 병 추천</small></button><button class="hbtn" data-flightopen><b>비교 3잔</b><small>결이 다른 세 잔 묶음</small></button><button class="hbtn" data-mapopen><b>맛 지도</b><small>피트와 단맛으로 한눈에</small></button></div>`}
 function renderShelves0(){
   const el=document.getElementById('shelves');
@@ -1414,7 +1426,7 @@ function renderShelves0(){
     if(!rows)continue;
     html+=`<section class="style" id="s-${s.id}" aria-label="${s.n} 진열장" style="--k:${no%4}"><div class="style-head"><div class="style-no">${String(no).padStart(2,'0')}</div><div class="style-en">${s.en}</div><h2>${s.n}</h2><p>${s.d}</p></div><div class="cabinet"><div class="track">${rows}</div></div></section>`;
   }
-  el.innerHTML=(state.style!=='spirits'&&!state.q?famHTML()+helperHTML():'')+(html||emptyBox('조건에 맞는 병이 없습니다.'));
+  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):'')+(html||emptyBox('조건에 맞는 병이 없습니다.'));
   document.getElementById('count').textContent=`${shown} / ${B.filter(o=>state.style==='spirits'?isSpirit(o):!isSpirit(o)).length}`;
 }
 function renderFoot(){
