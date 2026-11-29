@@ -35,6 +35,7 @@
   --amber:#f2aa4c;         /* 백라이트·강조 */
   --amber-soft:rgba(242,170,76,.16);
   --smoke:#9fb8ad;         /* 피트 표시 */
+  --fam-smoke:#7d8a96; --fam-sherry:#9b3b2e; --fam-fruit:#e0a84a; --fam-light:#c9d27a; --fam-vanilla:#b8743a; /* 맛부터 고르기 카드 */
   --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-latin:'Space Grotesk','Pretendard',sans-serif;
   --H:176px;               /* 선반 위 병 높이(모두 같게) */
@@ -418,6 +419,18 @@ html.barmode #bands{display:none}
 .bt .pickb,.ck-pickb{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--amber);color:#120d09;white-space:nowrap}
 .ck-pickb{align-self:flex-start;margin:0 0 2px}
 .barnote{color:var(--ink-2);margin:0 0 14px}
+/* 맛부터 고르기 */
+.fam{margin-top:26px}.fam-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}
+.fam-h b{font-size:16px;color:var(--ink)}.fam-h small{font-size:12px;color:var(--ink-3)}
+.fam-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fcard{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 12px 10px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,transparent),var(--panel-2));color:var(--ink);cursor:pointer;word-break:keep-all;overflow:hidden;min-height:150px;font:inherit;transition:border-color .2s,transform .2s}
+.fcard:hover,.fcard:focus-visible{border-color:var(--amber);transform:translateY(-2px)}
+.fcard .fi{display:flex;align-items:flex-end;height:64px;margin-bottom:6px}.fcard .fi img{height:64px;width:auto;margin-right:-6px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.fcard b{font-size:15px}.fcard small{font-size:12px;color:var(--ink-3)}.fcard em{font-style:normal;font-size:12px;color:var(--amber);margin-top:2px}
+.famnow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding:12px 14px;border-radius:12px;border:1px solid var(--amber);background:var(--panel-2);font-size:13.5px;color:var(--ink-2);word-break:keep-all}
+.famnow b{color:var(--amber)}.famnow button{flex:none;border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.famnow button:hover,.famnow button:focus-visible{border-color:var(--amber)}
+@media (max-width:900px){.fam-g{grid-template-columns:repeat(2,minmax(0,1fr))}.fcard.wide{grid-column:span 2;min-height:0}.fcard.wide .fi{position:absolute;right:12px;top:12px;margin:0}}
 /* 고르기 도우미 */
 .helper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:26px}
 .hbtn{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(242,170,76,.08),rgba(255,236,210,.02));color:var(--ink);cursor:pointer;word-break:keep-all;transition:border-color .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -518,7 +531,7 @@ html.barmode #bands{display:none}
 @keyframes fill{from{transform:scaleX(0)}to{transform:none}}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.38)}100%{transform:scale(1)}}
 @keyframes sweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(230%)}}
-#shelves.enter .bt,#shelves.enter .plate,#shelves.enter .ck,#shelves.enter .hbtn{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
+#shelves.enter .bt,#shelves.enter .plate,#shelves.enter .ck,#shelves.enter .hbtn,#shelves.enter .fcard{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 .cabinet::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;z-index:2;background:linear-gradient(100deg,transparent,rgba(255,226,180,.05) 40%,rgba(255,236,210,.11) 50%,rgba(255,226,180,.05) 60%,transparent);transform:translateX(-130%);animation:sweep 12s ease-in-out infinite;animation-delay:calc(var(--k,0) * 1.9s)}
 .bt .stand::after{content:"";position:absolute;left:8%;right:8%;bottom:2%;height:60%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,170,76,.32),transparent);opacity:0;transform:scale(.8);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .bt img,.bt .svgb{position:relative;z-index:1}
@@ -530,7 +543,7 @@ html.barmode #bands{display:none}
 .sheet.fresh .sheet-in>:nth-child(2){animation-delay:.04s}.sheet.fresh .sheet-in>:nth-child(3){animation-delay:.08s}.sheet.fresh .sheet-in>:nth-child(4){animation-delay:.12s}.sheet.fresh .sheet-in>:nth-child(5){animation-delay:.16s}.sheet.fresh .sheet-in>:nth-child(n+6){animation-delay:.2s}
 .sheet.fresh .bar-fill{transform-origin:left;animation:fill .9s cubic-bezier(.2,.8,.2,1) .25s both}
 .nstars.pop .nstar[aria-pressed="true"]{animation:pop .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n) * 45ms)}
-@media (prefers-reduced-motion:reduce){#shelves.enter .bt,#shelves.enter .plate,#shelves.enter .ck,#shelves.enter .hbtn,.sheet.fresh .sheet-in>*,.sheet.fresh .bar-fill,.nstars.pop .nstar{animation:none}.cabinet::after{display:none}.hbtn,.ck,.bt .stand::after{transition:none}}
+@media (prefers-reduced-motion:reduce){#shelves.enter .bt,#shelves.enter .plate,#shelves.enter .ck,#shelves.enter .hbtn,#shelves.enter .fcard,.sheet.fresh .sheet-in>*,.sheet.fresh .bar-fill,.nstars.pop .nstar{animation:none}.cabinet::after{display:none}.hbtn,.ck,.bt .stand::after{transition:none}}
 @media (prefers-reduced-motion:reduce){.bt img,.bt .svgb,.sheet,.scrim,.bt .stand::before{transition:none}}
 </style>
 </head>
@@ -1088,7 +1101,7 @@ const FLAVS = [
 ];
 const flavsFor=v=>FLAVS.filter(x=>v==='whisky'||!x.w);
 // 보기를 바꿀 때 그 보기에 없는 조건은 풀기
-function fitFiltersToView(){const v=viewOf(state.style);if(v==='cocktails')return;const ok=new Set(flavsFor(v).map(x=>x.id));for(const id of [...state.flav])if(!ok.has(id))state.flav.delete(id);const nl=v==='spirits'?SP_NATIONS:NATIONS;if(state.nat!=='all'&&!nl.includes(state.nat))state.nat='all'}
+function fitFiltersToView(){const v=viewOf(state.style);if(v!=='whisky')state.fam='';if(v==='cocktails')return;const ok=new Set(flavsFor(v).map(x=>x.id));for(const id of [...state.flav])if(!ok.has(id))state.flav.delete(id);const nl=v==='spirits'?SP_NATIONS:NATIONS;if(state.nat!=='all'&&!nl.includes(state.nat))state.nat='all'}
 // ── 국내 판매 가격(소매, 병 하나) ─────────────────
 // [최저, 최고(원), 조사 신뢰도 h·m·l, 출처, 가격을 본 시기, 메모]. 바에서 마시는 한 잔 값이 아님.
 const PRICE_ASOF = '2026년 11월';
@@ -1107,7 +1120,7 @@ function won(v){if(v>=10000){const m=v/10000;return (m>=10?Math.round(m):Math.ro
 function priceText(o){const p=priceOf(o);if(!p)return '';const lo=won(p[0]),hi=won(p[1]);return lo===hi?`약 ${lo} 원`:`약 ${lo}~${hi} 원`}
 // 실제 바처럼 병 높이를 조금씩 다르게(모양 기준)
 const SH_K = {std:1, tall:1.07, round:.94, square:.97, tri:1, flask:.9, block:.8, deca:.92, jug:.9};
-const state={style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,band:'all'};
+const state={style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,band:'all',fam:''};
 // 내 관심(★)·비교 목록: 이 기기 브라우저에만 저장
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const valid=a=>a.filter(id=>B.some(o=>o.id===id));
@@ -1329,11 +1342,11 @@ function renderControls(){
   restoreFocus(fk);
 }
 // 걸려 있는 필터를 한 줄로(휴대폰에서 필터를 접어도 보이게) + 초기화
-function activeList(){const a=[];if(viewOf(state.style)==='cocktails'){if(state.q)a.push(['q','"'+state.q+'"']);return a}if(state.nat!=='all')a.push(['nat',state.nat]);for(const id of state.flav)a.push(['flav:'+id,FLAVS.find(x=>x.id===id).n]);if(state.band!=='all')a.push(['band',BANDS.find(b=>b.id===state.band).n]);if(state.favOnly)a.push(['fav','★ 내 관심']);if(state.q)a.push(['q','"'+state.q+'"']);return a}
+function activeList(){const a=[];if(viewOf(state.style)==='cocktails'){if(state.q)a.push(['q','"'+state.q+'"']);return a}if(state.fam&&state.q)a.push(['fam',famBy(state.fam).n]);if(state.nat!=='all')a.push(['nat',state.nat]);for(const id of state.flav)a.push(['flav:'+id,FLAVS.find(x=>x.id===id).n]);if(state.band!=='all')a.push(['band',BANDS.find(b=>b.id===state.band).n]);if(state.favOnly)a.push(['fav','★ 내 관심']);if(state.q)a.push(['q','"'+state.q+'"']);return a}
 function renderActive(){const el=document.getElementById('active');const a=activeList();if(!a.length){el.hidden=true;el.innerHTML='';return}
   el.hidden=false;el.innerHTML=a.map(([k,n])=>`<button class="achip" data-unset="${esc(k)}" aria-label="${esc(n)} 조건 빼기">${esc(n)} <span aria-hidden="true">×</span></button>`).join('')+`<button class="areset" data-reset>필터 초기화</button>`}
-function unsetFilter(k){if(k==='nat')state.nat='all';else if(k==='band')state.band='all';else if(k==='fav')state.favOnly=false;else if(k==='q'){state.q='';document.getElementById('q').value=''}else if(k.startsWith('flav:'))state.flav.delete(k.slice(5));renderControls();renderShelves()}
-function resetFilters(){state.nat='all';state.band='all';state.favOnly=false;state.flav.clear();state.q='';document.getElementById('q').value='';renderControls();renderShelves();document.getElementById('q').focus({preventScroll:true})}
+function unsetFilter(k){if(k==='fam')state.fam='';else if(k==='nat')state.nat='all';else if(k==='band')state.band='all';else if(k==='fav')state.favOnly=false;else if(k==='q'){state.q='';document.getElementById('q').value=''}else if(k.startsWith('flav:'))state.flav.delete(k.slice(5));renderControls();renderShelves()}
+function resetFilters(){state.fam='';state.nat='all';state.band='all';state.favOnly=false;state.flav.clear();state.q='';document.getElementById('q').value='';renderControls();renderShelves();document.getElementById('q').focus({preventScroll:true})}
 // 메뉴판 이름 그대로 찾기: 대소문자·띄어쓰기·기호 무시, 흔한 줄임말
 const norm=t=>String(t).toLowerCase().normalize('NFKC').replace(/[\s·\-'’.,()&*!/]/g,'');
 const ALIAS={'jw':'조니워커 johnniewalker','jd':'잭다니엘','bt':'버팔로트레이스','wt':'와일드터키','gm':'','sb':'스몰배치'};
@@ -1350,8 +1363,9 @@ function emptyBox(msg){
     if(v!=='spirits'&&nS)tips.push(`<button class="chip go" data-view="spirits">칵테일 술에서 ${nS}개</button>`);
     if(v!=='cocktails'&&nC)tips.push(`<button class="chip go" data-view="cocktails">칵테일에서 ${nC}개</button>`);}
   return `<div class="empty"><p>${msg}</p>${tips.length?`<p class="empty-tip">"${esc(state.q)}"(으)로 다른 곳에서 찾았습니다.</p><div class="empty-go">${tips.join('')}</div>`:''}<button class="chip${tips.length?'':' go'}" data-reset>필터 초기화</button></div>`}
-function matches(o){
+function matches(o,skipFam){
   if(state.favOnly&&!fav.has(o.id))return false;
+  if(state.fam&&!skipFam&&!isSpirit(o)&&!famBy(state.fam).f(o))return false;
   if(state.band!=='all'&&bandOf(o)!==state.band)return false;
   if(state.nat!=='all'&&o.nat!==state.nat)return false;
   if(state.q){const q=norm(state.q);if(q&&!hayOf(o).includes(q))return false}
@@ -1361,7 +1375,26 @@ function matches(o){
 function renderShelves(){renderShelves0();stagger(document.getElementById('shelves'))}
 // 다시 그릴 때마다 화면 안쪽 항목부터 차례로 떠오르게(동작 줄이기 설정이면 CSS에서 끔)
 function stagger(el){el.classList.remove('enter');void el.offsetWidth;let i=0;const lim=innerHeight*1.2;
-  el.querySelectorAll('.hbtn,.plate,.bt,.ck').forEach(b=>{const t=b.getBoundingClientRect().top;b.style.setProperty('--i',t<lim?Math.min(i++,22):0)});el.classList.add('enter')}
+  el.querySelectorAll('.fcard,.hbtn,.plate,.bt,.ck').forEach(b=>{const t=b.getBoundingClientRect().top;b.style.setProperty('--i',t<lim?Math.min(i++,22):0)});el.classList.add('enter')}
+// 맛부터 고르기: 위스키를 피트·셰리·무게 점수로 겹치지 않게 다섯 묶음으로 나눈다(모든 병이 한 묶음에만 들어감)
+const isAmerican=o=>classify(o)[0]==='american';
+const FAM=[
+  {id:'smoke',n:'연기·피트',d:'모닥불, 요오드, 바다 내음',c:'--fam-smoke',f:o=>o.p>=2,pick:['laphroaig-10','ardbeg-10','talisker-10']},
+  {id:'sherry',n:'말린 과일·셰리',d:'건포도, 초콜릿, 견과',c:'--fam-sherry',f:o=>o.p<2&&o.sy>=2,pick:['macallan-12-sherry','glendronach-12','aberlour-abunadh']},
+  {id:'fruit',n:'과일·꿀',d:'사과, 배, 꿀, 몰트',c:'--fam-fruit',f:o=>o.p<2&&o.sy<2&&!isAmerican(o)&&o.b===3,pick:['glenfiddich-12','balvenie-12','nikka-ftb']},
+  {id:'light',n:'가볍고 산뜻',d:'꽃, 풀, 시트러스',c:'--fam-light',f:o=>o.p<2&&o.sy<2&&!isAmerican(o)&&o.b<=2,pick:['glenkinchie-12','hakushu-dr','jameson']},
+  {id:'vanilla',n:'바닐라·오크',d:'캐러멜, 바닐라, 나무',c:'--fam-vanilla',f:o=>o.p<2&&o.sy<2&&(isAmerican(o)||o.b>=4),pick:['makers-mark','buffalo-trace','wild-turkey-101']}];
+const famBy=id=>FAM.find(x=>x.id===id);
+function famHTML(){
+  if(state.fam){const f=famBy(state.fam);const n=B.filter(o=>!isSpirit(o)&&(state.style==='all'||o.st===state.style)&&matches(o)).length;
+    return `<div class="famnow" role="status"><span><b>${f.n}</b> ${n}병을 지역·종류별로 보는 중</span><button data-fam="">다른 맛 보기</button></div>`}
+  const pool=B.filter(o=>!isSpirit(o)&&(state.style==='all'||o.st===state.style)&&matches(o,true));
+  const cards=FAM.map(f=>{const hit=pool.filter(f.f);if(!hit.length)return '';
+    const ids=f.pick.filter(id=>hit.some(o=>o.id===id));for(const o of hit){if(ids.length>=3)break;if(!ids.includes(o.id)&&PH[o.id])ids.push(o.id)}
+    const imgs=ids.slice(0,3).map(id=>PH[id]?`<img src="${PH[id].f}" alt="" loading="lazy">`:'').join('');
+    return {html:`<button class="fcard" data-fam="${f.id}" style="--c:var(${f.c})"><span class="fi" aria-hidden="true">${imgs}</span><b>${f.n}</b><small>${f.d}</small><em>${hit.length}병</em></button>`}}).filter(Boolean);
+  if(cards.length<2)return '';
+  return `<div class="fam" role="group" aria-label="맛부터 고르기"><div class="fam-h"><b>어떤 맛부터 볼까요?</b><small>지역을 몰라도 괜찮아요</small></div><div class="fam-g">${cards.map((c,i)=>i===0&&cards.length%2?c.html.replace('class="fcard"','class="fcard wide"'):c.html).join('')}</div></div>`}
 function helperHTML(){return `<div class="helper" role="group" aria-label="고르기 도우미"><button class="hbtn" data-quizopen><b>취향 찾기</b><small>세 가지만 고르면 세 병 추천</small></button><button class="hbtn" data-flightopen><b>비교 3잔</b><small>결이 다른 세 잔 묶음</small></button><button class="hbtn" data-mapopen><b>맛 지도</b><small>피트와 단맛으로 한눈에</small></button></div>`}
 function renderShelves0(){
   const el=document.getElementById('shelves');
@@ -1381,7 +1414,7 @@ function renderShelves0(){
     if(!rows)continue;
     html+=`<section class="style" id="s-${s.id}" aria-label="${s.n} 진열장" style="--k:${no%4}"><div class="style-head"><div class="style-no">${String(no).padStart(2,'0')}</div><div class="style-en">${s.en}</div><h2>${s.n}</h2><p>${s.d}</p></div><div class="cabinet"><div class="track">${rows}</div></div></section>`;
   }
-  el.innerHTML=(state.style!=='spirits'&&!state.q?helperHTML():'')+(html||emptyBox('조건에 맞는 병이 없습니다.'));
+  el.innerHTML=(state.style!=='spirits'&&!state.q?famHTML()+helperHTML():'')+(html||emptyBox('조건에 맞는 병이 없습니다.'));
   document.getElementById('count').textContent=`${shown} / ${B.filter(o=>state.style==='spirits'?isSpirit(o):!isSpirit(o)).length}`;
 }
 function renderFoot(){
@@ -1635,6 +1668,7 @@ function route(){
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-notes]')){openNotes();return}
+  const fm=e.target.closest('[data-fam]');if(fm){state.fam=fm.dataset.fam;renderControls();renderShelves();if(!state.fam){const g=document.querySelector('.fam');if(g)g.scrollIntoView({block:'nearest'})}return}
   if(e.target.closest('[data-quizopen]')){openQuiz();return}
   if(e.target.closest('[data-flightopen]')){openFlights();return}
   if(e.target.closest('[data-mapopen]')){openMap();return}
