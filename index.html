@@ -35,7 +35,7 @@
   --amber:#f2aa4c;         /* 백라이트·강조 */
   --amber-soft:rgba(242,170,76,.16);
   --smoke:#9fb8ad;         /* 피트 표시 */
-  --fam-smoke:#7d8a96; --fam-sherry:#9b3b2e; --fam-fruit:#e0a84a; --fam-light:#c9d27a; --fam-vanilla:#b8743a; --fam-clean:#a9bcc6; --fam-herb:#6f9a63; --fam-citrus:#e08a4a; --fam-bitter:#b8403a; /* 맛부터 고르기 카드 */
+  --fam-smoke:#7d8a96; --fam-sherry:#9b3b2e; --fam-fruit:#e0a84a; --fam-light:#c9d27a; --fam-vanilla:#b8743a; --fam-clean:#a9bcc6; --fam-herb:#6f9a63; --fam-citrus:#e08a4a; --fam-bitter:#b8403a; --lim:#c3aee0; /* 한정판 표시 */ /* 맛부터 고르기 카드 */
   --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-latin:'Space Grotesk','Pretendard',sans-serif;
   --H:176px;               /* 선반 위 병 높이(모두 같게) */
@@ -453,6 +453,8 @@ html.barmode #bands{display:none}
 /* 바: 품절·새로 입고·이벤트 */
 .bt.out img,.bt.out .svgb{opacity:.38;filter:grayscale(.7)}
 .bt .pickb.outb{background:var(--line-2);color:var(--ink-2)}
+.bt .pickb.limb{background:transparent;color:var(--lim);box-shadow:inset 0 0 0 1px var(--lim);font-weight:600}
+.pill.lim{color:var(--lim);border-color:var(--lim)}
 .bt .pickb.newb{background:transparent;color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
 .barevent{margin-top:8px;font-size:13px;color:var(--ink-2);word-break:keep-all}
 .barevent b{color:var(--amber);margin-right:6px}
@@ -1111,6 +1113,7 @@ const FLAVS = [
   {id:'sweet',n:'달콤',f:o=>o.s>=4},
   {id:'light',n:'가벼움',f:o=>o.b<=2},
   {id:'strong',n:'고도수',f:o=>(typeof o.abv==='number'?o.abv:parseFloat((String(o.abv).match(/\d+(\.\d+)?/)||[0])[0]))>=48},
+  {id:'limited',n:'한정판',f:o=>isLim(o)},
   {id:'highball',n:'하이볼',f:o=>/하이볼/.test(o.drink),w:1},
   {id:'sherrycask',n:'셰리 통 숙성',f:o=>!isSpirit(o)&&caskOf(o).sh==='full',w:1},
   {id:'sherryfin',n:'셰리 피니시',f:o=>!isSpirit(o)&&caskOf(o).sh==='fin',w:1},
@@ -1147,7 +1150,10 @@ const CMP_MAX=3;
 // 바 전용 페이지(?bar=)일 때만 채워짐
 let BAR=null;
 const soldOut=id=>!!(BAR&&BAR.out.has(id)),isNew=id=>!!(BAR&&BAR.fresh.has(id));
-function badge(o){return soldOut(o.id)?'<span class="pickb outb">오늘 없음</span>':isNew(o.id)?'<span class="pickb newb">새로 입고</span>':BAR&&BAR.pick.has(o.id)?'<span class="pickb">바 추천</span>':''}
+/* 한정판: 수량·판매처·시기가 정해진 병(설명에 자세히). 값은 상세에 붙는 짧은 메모 */
+const LIM={'glenfarclas-15-cs':'한국 전용','glenburgie-16-sb2':'한국 단독','bunnahabhain-21-cs':'세계 2,568병','glen-scotia-cmf-2026':'팝업 단독','loch-lomond-open-2026':'팝업 단독','russells-13-2026':'국내 한정','woodford-bs-rye':'국내 한정','woodford-sweet-oak':'국내 한정','hibiki-harmony-2026':'국내 2,026병','kimchangsoo-gimpo-2026':'이마트24 단독','old-taylor':'마지막 물량','hibiki-blossom':'봄마다 한정','cragganmore-de':'해마다 한정','jw-blue-ghost':'한정 시리즈','hendricks-flora-adora':'한정판','hendricks-grand-cabaret':'한정판'};
+const isLim=o=>!!LIM[o.id];
+function badge(o){return soldOut(o.id)?'<span class="pickb outb">오늘 없음</span>':isNew(o.id)?'<span class="pickb newb">새로 입고</span>':BAR&&BAR.pick.has(o.id)?'<span class="pickb">바 추천</span>':isLim(o)?'<span class="pickb limb">한정판</span>':''}
 const glassOf=id=>BAR&&Array.isArray(BAR.glass[id])&&+BAR.glass[id][0]>0?BAR.glass[id]:null;
 const glassTxt=g=>Number(g[0]).toLocaleString('ko-KR')+'원';
 
@@ -1525,7 +1531,7 @@ function openDetail(id,push){
     <button class="close" id="close" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="d-hero"><div class="d-stage">${face(o,true)}</div>
       <div><div class="d-kicker">${esc(s.en)}</div><h2 id="d-name">${esc(o.n)}</h2><div class="d-en">${esc(o.e)}</div>
-      <div class="pills">${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}<span class="pill">${esc(o.t)}</span><span class="pill">${esc(o.r)}</span>${row&&o.st==='single'?'':`<span class="pill">${esc(row?row[1]:'')}</span>`}</div>
+      <div class="pills">${isLim(o)?`<span class="pill lim">한정판${LIM[o.id]!=='한정판'?' · '+esc(LIM[o.id]):''}</span>`:''}${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}<span class="pill">${esc(o.t)}</span><span class="pill">${esc(o.r)}</span>${row&&o.st==='single'?'':`<span class="pill">${esc(row?row[1]:'')}</span>`}</div>
       <div class="acts">${actBtns(o.id)}</div></div></div>
     ${isSpirit(o)?spiritBody(o):`<div class="d-key"><b>${esc(o.nose.split(', ').slice(0,3).join(' · '))}</b><span>마시는 법 ${esc(o.drink)} · ${level(o)}(${levelWhy(o)})</span></div>
     <div class="facts">
