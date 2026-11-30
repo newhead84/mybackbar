@@ -455,6 +455,9 @@ html.barmode #bands{display:none}
 .bt .pickb.outb{background:var(--line-2);color:var(--ink-2)}
 .bt .pickb.limb{background:transparent;color:var(--lim);box-shadow:inset 0 0 0 1px var(--lim);font-weight:600}
 .pill.lim{color:var(--lim);border-color:var(--lim)}
+.bt .pickb.discb{background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-2);font-weight:600}
+.bt .pickb.keepb{background:transparent;color:var(--amber);box-shadow:inset 0 0 0 1px var(--line-2);font-weight:600}
+.pill.disc{color:var(--ink-3);border-style:dashed}
 .bt .pickb.newb{background:transparent;color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
 .barevent{margin-top:8px;font-size:13px;color:var(--ink-2);word-break:keep-all}
 .barevent b{color:var(--amber);margin-right:6px}
@@ -748,8 +751,8 @@ const B = [
 {id:'talisker-10',c:'islands',n:'탈리스커 10',e:'Talisker 10',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'10년',cask:'버번 통',p:2,b:3,s:2,sy:0,nose:'바다, 후추, 연기',pal:'후추, 말린 과일, 소금',fin:'길고 매콤함',drink:'니트, 하이볼(후추 한 꼬집)',design:'파란 마개와 섬 지도가 그려진 라벨.',fact:'스카이섬에서 가장 오래된 증류소입니다. \'바다 냄새와 후추\'로 알려진 피트 몰트입니다.',sh:'std',g:'clear',l:'#efe6cf',cap:'#1d3b63',lb:'10'},
 {id:'talisker-storm',c:'islands',n:'탈리스커 스톰',e:'Talisker Storm',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'표기 없음',cask:'리필 오크 통과 다시 깎고 태운 리필 오크 통',p:3,b:4,s:3,sy:0,nose:'바다 소금, 연기, 후추',pal:'짭짤한 연기, 향신료, 꿀',fin:'길고 매콤함',drink:'니트, 하이볼',design:'10년과 같은 병에 짙은 파란 라벨.',fact:'10년보다 연기와 후추 맛을 더 세게 만든 숙성 연수 표기 없는 제품입니다.',sh:'std',g:'clear',l:'#1a2a3a',cap:'#1a1a1a',lb:'ST'},
 {id:'talisker-18',c:'islands',n:'탈리스커 18',e:'Talisker 18',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'18년',cask:'버번·셰리 통',p:2,b:4,s:4,sy:1,nose:'말린 과일, 부드러운 연기, 소금',pal:'토피, 후추, 오크',fin:'아주 길고 따뜻함',drink:'니트',design:'같은 병에 짙은 금빛 라벨.',fact:'오래 숙성해 탈리스커의 연기와 후추가 부드럽게 풀렸습니다.',sh:'std',g:'clear',l:'#3a2a1a',cap:'#1a1a1a',lb:'18'},
-{id:'highland-park-12',c:'islands',n:'하이랜드 파크 12',e:'Highland Park 12 Viking Honour',t:'싱글 몰트',r:'스코틀랜드 · 오크니섬',abv:40,age:'12년',cask:'셰리 시즈닝 통',p:1,b:3,s:3,sy:2,nose:'꿀, 헤더, 은은한 연기',pal:'꿀, 말린 과일, 부드러운 피트',fin:'중간',drink:'니트',design:'구형은 바이킹 매듭 양각, 신형은 간결한 병에 헤더 조각을 넣은 라벨.',fact:'헤더가 섞인 오크니 피트로 보리를 말려 은은한 꽃 향과 연기가 납니다.',sh:'std',g:'clear',l:'#2b2522',cap:'#2b2522',lb:'12'},
-{id:'highland-park-18',c:'islands',n:'하이랜드 파크 18 바이킹 프라이드',e:'Highland Park 18 Viking Pride',t:'싱글 몰트',r:'스코틀랜드 · 오크니섬',abv:43,age:'18년',cask:'셰리 시즈닝 오크',p:1,b:4,s:4,sy:2,nose:'꿀, 헤더 꽃, 은은한 연기',pal:'말린 과일, 토피, 피트',fin:'길고 부드러움',drink:'니트',design:'구형은 바이킹 문양 병, 신형은 간결한 병에 헤더 조각을 넣은 라벨.',fact:'오크니섬의 향기로운 피트로 말린 보리를 써서 꽃 같은 연기 향이 납니다.',sh:'std',g:'clear',l:'#2a1a12',cap:'#2a1a12',lb:'18'},
+{id:'highland-park-12',c:'islands',n:'하이랜드 파크 12',e:'Highland Park 12 Year Old',t:'싱글 몰트',r:'스코틀랜드 · 오크니섬',abv:40,age:'12년',cask:'셰리 시즈닝 통',p:1,b:3,s:3,sy:2,nose:'꿀, 헤더, 은은한 연기',pal:'꿀, 말린 과일, 부드러운 피트',fin:'중간',drink:'니트',design:'구형은 바이킹 매듭 양각, 신형은 간결한 병에 헤더 조각을 넣은 라벨.',fact:'헤더가 섞인 오크니 피트로 보리를 말려 은은한 꽃 향과 연기가 납니다.',sh:'std',g:'clear',l:'#2b2522',cap:'#2b2522',lb:'12'},
+{id:'highland-park-18',c:'islands',n:'하이랜드 파크 18',e:'Highland Park 18 Year Old',t:'싱글 몰트',r:'스코틀랜드 · 오크니섬',abv:43,age:'18년',cask:'셰리 시즈닝 오크',p:1,b:4,s:4,sy:2,nose:'꿀, 헤더 꽃, 은은한 연기',pal:'말린 과일, 토피, 피트',fin:'길고 부드러움',drink:'니트',design:'구형은 바이킹 문양 병, 신형은 간결한 병에 헤더 조각을 넣은 라벨.',fact:'오크니섬의 향기로운 피트로 말린 보리를 써서 꽃 같은 연기 향이 납니다.',sh:'std',g:'clear',l:'#2a1a12',cap:'#2a1a12',lb:'18'},
 {id:'arran-10',c:'islands',n:'아란 10',e:'Arran 10',t:'싱글 몰트',r:'스코틀랜드 · 아란섬',abv:46,age:'10년',cask:'버번 통 숙성 뒤 첫 사용 올로로소 셰리 통 피니시',p:0,b:2,s:4,sy:1,nose:'사과, 시트러스, 바닐라',pal:'과일, 몰트',fin:'산뜻함',drink:'니트, 하이볼',design:'산뜻한 색 라벨의 투명 병.',fact:'1995년에 세운 비교적 젊은 증류소입니다. 섬 위스키지만 피트가 거의 없습니다.',sh:'std',g:'clear',l:'#d8e2e6',cap:'#2a3a44',lb:'10'},
 {id:'arran-18',c:'islands',n:'아란 18',e:'Arran 18',t:'싱글 몰트',r:'스코틀랜드 · 아란섬',abv:46,age:'18년',cask:'셰리 통',p:0,b:4,s:4,sy:2,nose:'사과, 꿀, 말린 과일',pal:'토피, 시트러스, 향신료',fin:'길고 부드러움',drink:'니트',design:'10년과 같은 병에 짙은 라벨.',fact:'1995년 문을 연 증류소의 고숙성 제품으로, 2025년에 단종됐습니다.',sh:'std',g:'clear',l:'#2a1a12',cap:'#2a1a12',lb:'18'},
 {id:'arran-bodega',c:'islands',n:'아란 셰리 캐스크 더 보데가',e:'Arran Sherry Cask The Bodega',t:'싱글 몰트 · 캐스크 스트렝스',r:'스코틀랜드 · 아란섬',abv:55.8,age:'표기 없음',cask:'셰리 혹스헤드',p:0,b:4,s:4,sy:3,nose:'건포도, 다크 초콜릿, 오렌지',pal:'말린 과일, 생강, 토피',fin:'길고 진함',drink:'니트, 물 몇 방울',design:'아란 병에 크림색 라벨, 원통 상자.',fact:'셰리 통에서만 숙성해 물을 타지 않고 병에 담은 진한 셰리 몰트입니다.',sh:'std',g:'clear',l:'#5a3a22',cap:'#2a1a12',lb:'SC'},
@@ -810,7 +813,7 @@ const B = [
 {id:'jw-blue-ghost',c:'blend',n:'조니워커 블루 라벨 고스트 앤 레어',e:'Johnnie Walker Blue Label Ghost and Rare',t:'블렌디드 스카치',r:'스코틀랜드',abv:43.8,age:'표기 없음',cask:'판마다 다름',p:1,b:4,s:4,sy:1,nose:'말린 과일, 꿀, 은은한 연기',pal:'토피, 향신료, 오크',fin:'길고 부드러움',drink:'니트',design:'블루 라벨 병에 흰빛 라벨, 해마다 다른 그림.',fact:'문을 닫은 증류소의 원액을 넣어 판마다 다른 블렌드로 내놓은 한정 시리즈입니다.',sh:'square',g:'clear',l:'#e8e4dc',cap:'#1a2a5a',lb:'GR'},
 {id:'ballantines-17',c:'blend',n:'발렌타인 17',e:"Ballantine's 17",t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'17년',cask:'여러 통',p:1,b:3,s:4,sy:1,nose:'꿀, 바닐라, 꽃',pal:'부드러움, 오크',fin:'중간',drink:'니트, 온더록',design:'갈색 사각 병에 문장 라벨.',fact:'국내에서 \'발렌타인 17\'은 명절 선물로 특히 유명합니다. 파인스트·21·30년으로 나란히 있습니다.',sh:'square',g:'brown',l:'#efe5cf',cap:'#7a1f1f',lb:'17'},
 {id:'ballantines-finest',c:'blend',n:'발렌타인 파인스트',e:"Ballantine's Finest",t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'표기 없음',cask:'여러 통',p:0,b:2,s:3,sy:0,nose:'꿀, 사과, 바닐라',pal:'가볍고 부드러움',fin:'짧음',drink:'하이볼, 온더록',design:'문장이 있는 크림색 라벨의 사각 병.',fact:'발렌타인의 기본 제품입니다. 세계에서 많이 팔리는 블렌디드 스카치 중 하나입니다.',sh:'square',g:'brown',l:'#efe6d0',cap:'#7a1f1f',lb:'F'},
-{id:'ballantines-7',c:'blend',n:'발렌타인 7 아메리칸 배럴',e:'Ballantine\'s 7 Bourbon Finish',t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'7년',cask:'버번 통 피니시',p:0,b:2,s:4,sy:0,nose:'바닐라, 꿀, 사과',pal:'캐러멜, 버터, 가벼운 오크',fin:'짧고 달콤함',drink:'하이볼',design:'발렌타인 사각 병에 갈색 라벨.',fact:'버번 통에서 마무리해 바닐라 단맛을 키웠습니다.',sh:'square',g:'clear',l:'#5a3a1a',cap:'#1a1a1a',lb:'7'},
+{id:'ballantines-7',c:'blend',n:'발렌타인 7 아메리칸 배럴',e:'Ballantine\'s 7 American Barrel',t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'7년',cask:'버번 통 피니시',p:0,b:2,s:4,sy:0,nose:'바닐라, 꿀, 사과',pal:'캐러멜, 버터, 가벼운 오크',fin:'짧고 달콤함',drink:'하이볼',design:'발렌타인 사각 병에 갈색 라벨.',fact:'버번 통에서 마무리해 바닐라 단맛을 키웠습니다.',sh:'square',g:'clear',l:'#5a3a1a',cap:'#1a1a1a',lb:'7'},
 {id:'ballantines-10',c:'blend',n:'발렌타인 10',e:'Ballantine\'s 10',t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'10년',cask:'아메리칸 화이트 오크통',p:0,b:3,s:4,sy:1,nose:'꿀, 오렌지, 바닐라',pal:'토피, 사과, 향신료',fin:'중간 길이',drink:'하이볼, 니트',design:'발렌타인 사각 병에 짙은 파란 라벨.',fact:'국내에서 12년 제품을 대신해 나온 10년 숙성 제품입니다. 하이볼용으로 선보였습니다.',sh:'square',g:'clear',l:'#1a2a5a',cap:'#1a2a5a',lb:'10'},
 {id:'ballantines-21',c:'blend',n:'발렌타인 21',e:'Ballantine\'s 21',t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'21년',cask:'여러 오크',p:0,b:3,s:4,sy:1,nose:'꿀, 꽃',pal:'향신료, 과일',fin:'부드럽고 길게',drink:'니트',design:'짙은 색 병에 문장 라벨.',fact:'한국에서 명절 선물로 많이 찾는 블렌디드다. 여러 증류소 21년 이상 원액을 섞는다.',sh:'square',g:'green',l:'#efe6d0',cap:'#7a1f1f',lb:'21'},
 {id:'ballantines-30',c:'blend',n:'발렌타인 30',e:'Ballantine\'s 30',t:'블렌디드 스카치',r:'스코틀랜드',abv:40,age:'30년',cask:'여러 오크',p:0,b:4,s:4,sy:1,nose:'꿀, 말린 과일',pal:'오크, 향신료',fin:'길고 깊게',drink:'니트',design:'묵직한 병에 금색 문장.',fact:'발렌타인 정규 제품 중 가장 오래 숙성한 축이다. 30년 이상 된 원액만 쓴다.',sh:'square',g:'dark',l:'#1a1a1a',cap:'#c9a46a',lb:'30'},
@@ -1114,6 +1117,7 @@ const FLAVS = [
   {id:'light',n:'가벼움',f:o=>o.b<=2},
   {id:'strong',n:'고도수',f:o=>(typeof o.abv==='number'?o.abv:parseFloat((String(o.abv).match(/\d+(\.\d+)?/)||[0])[0]))>=48},
   {id:'limited',n:'한정판',f:o=>isLim(o)},
+  {id:'disc',n:'단종',f:o=>isDisc(o),w:1},
   {id:'highball',n:'하이볼',f:o=>/하이볼/.test(o.drink),w:1},
   {id:'sherrycask',n:'셰리 통 숙성',f:o=>!isSpirit(o)&&caskOf(o).sh==='full',w:1},
   {id:'sherryfin',n:'셰리 피니시',f:o=>!isSpirit(o)&&caskOf(o).sh==='fin',w:1},
@@ -1153,7 +1157,10 @@ const soldOut=id=>!!(BAR&&BAR.out.has(id)),isNew=id=>!!(BAR&&BAR.fresh.has(id));
 /* 한정판: 수량·판매처·시기가 정해진 병(설명에 자세히). 값은 상세에 붙는 짧은 메모 */
 const LIM={'glenfarclas-15-cs':'한국 전용','glenburgie-16-sb2':'한국 단독','bunnahabhain-21-cs':'세계 2,568병','glen-scotia-cmf-2026':'팝업 단독','loch-lomond-open-2026':'팝업 단독','russells-13-2026':'국내 한정','woodford-bs-rye':'국내 한정','woodford-sweet-oak':'국내 한정','hibiki-harmony-2026':'국내 2,026병','kimchangsoo-gimpo-2026':'이마트24 단독','old-taylor':'마지막 물량','hibiki-blossom':'봄마다 한정','cragganmore-de':'해마다 한정','jw-blue-ghost':'한정 시리즈','hendricks-flora-adora':'한정판','hendricks-grand-cabaret':'한정판'};
 const isLim=o=>!!LIM[o.id];
-function badge(o){return soldOut(o.id)?'<span class="pickb outb">오늘 없음</span>':isNew(o.id)?'<span class="pickb newb">새로 입고</span>':BAR&&BAR.pick.has(o.id)?'<span class="pickb">바 추천</span>':isLim(o)?'<span class="pickb limb">한정판</span>':''}
+/* 단종(생산 종료): 제품 상태. 바 화면에서는 그 바에 남아 있으면 '남은 병'으로 보인다(오늘 없음은 따로) */
+const DISC={'glenfiddich-fire-cane':'2025년 단종(익스페리멘탈 시리즈 마지막 출시)','balvenie-17-dw':'단종','arran-18':'2025년 단종','hibiki-17':'2018년부터 판매 중단','glenmorangie-lasanta':'단종 · 2025년 라산타 15로 바뀜','glenmorangie-nectar':'단종 · 넥타 16으로 바뀜'};
+const isDisc=o=>!!DISC[o.id];
+function badge(o){return soldOut(o.id)?'<span class="pickb outb">오늘 없음</span>':isNew(o.id)?'<span class="pickb newb">새로 입고</span>':BAR&&BAR.pick.has(o.id)?'<span class="pickb">바 추천</span>':isDisc(o)?(BAR?'<span class="pickb keepb">남은 병</span>':`<span class="pickb discb">${/판매 중단/.test(DISC[o.id])?'판매 중단':'단종'}</span>`):isLim(o)?'<span class="pickb limb">한정판</span>':''}
 const glassOf=id=>BAR&&Array.isArray(BAR.glass[id])&&+BAR.glass[id][0]>0?BAR.glass[id]:null;
 const glassTxt=g=>Number(g[0]).toLocaleString('ko-KR')+'원';
 
@@ -1531,7 +1538,7 @@ function openDetail(id,push){
     <button class="close" id="close" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="d-hero"><div class="d-stage">${face(o,true)}</div>
       <div><div class="d-kicker">${esc(s.en)}</div><h2 id="d-name">${esc(o.n)}</h2><div class="d-en">${esc(o.e)}</div>
-      <div class="pills">${isLim(o)?`<span class="pill lim">한정판${LIM[o.id]!=='한정판'?' · '+esc(LIM[o.id]):''}</span>`:''}${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}<span class="pill">${esc(o.t)}</span><span class="pill">${esc(o.r)}</span>${row&&o.st==='single'?'':`<span class="pill">${esc(row?row[1]:'')}</span>`}</div>
+      <div class="pills">${isDisc(o)?`<span class="pill disc">${esc(DISC[o.id])}${BAR&&!soldOut(o.id)?' · 이 바에 남은 병':''}</span>`:''}${isLim(o)?`<span class="pill lim">한정판${LIM[o.id]!=='한정판'?' · '+esc(LIM[o.id]):''}</span>`:''}${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}<span class="pill">${esc(o.t)}</span><span class="pill">${esc(o.r)}</span>${row&&o.st==='single'?'':`<span class="pill">${esc(row?row[1]:'')}</span>`}</div>
       <div class="acts">${actBtns(o.id)}</div></div></div>
     ${isSpirit(o)?spiritBody(o):`<div class="d-key"><b>${esc(o.nose.split(', ').slice(0,3).join(' · '))}</b><span>마시는 법 ${esc(o.drink)} · ${level(o)}(${levelWhy(o)})</span></div>
     <div class="facts">
