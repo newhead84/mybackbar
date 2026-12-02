@@ -117,6 +117,29 @@ service cloud.firestore {
         && request.resource.data.l.size() <= 50;
     }
 
+    // 익명 인기 통계: stats/{바}/m/{월_술id} = {b: 술 id, m: 연월 숫자(UTC, 예 202612), n: 연 횟수}.
+    // 로그인 없이 바 화면에서 1씩만 올린다. 그 바 진열에 있는 술, 이번 달 칸만. 누가 열었는지는 남기지 않는다.
+    // 읽기는 그 바 사장과 운영자만.
+    function thisMonth() { return request.time.year() * 100 + request.time.month(); }
+    function onShelf(slug, id) {
+      let bar = get(/databases/$(database)/documents/bars/$(slug)).data;
+      return id in bar.bottles || id in bar.cocktails;
+    }
+    match /stats/{slug}/m/{key} {
+      allow read: if isAdmin() || isOwner(slug);
+      allow create: if request.resource.data.keys().hasOnly(['b', 'm', 'n'])
+        && request.resource.data.b is string && request.resource.data.b.size() <= 80
+        && request.resource.data.m == thisMonth()
+        && request.resource.data.n == 1
+        && key == string(request.resource.data.m) + '_' + request.resource.data.b
+        && exists(/databases/$(database)/documents/bars/$(slug))
+        && onShelf(slug, request.resource.data.b);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1
+        && resource.data.m == thisMonth();
+      allow delete: if isAdmin() || isOwner(slug);
+    }
+
     // 운영자 표시: 본인 것만 읽을 수 있고, 앱에서는 쓰지 못한다.
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
