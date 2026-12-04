@@ -135,9 +135,9 @@ h1 em{font-style:normal;color:var(--amber)}
   box-shadow:inset 0 0 0 1px rgba(255,236,210,.06), inset 0 -40px 60px rgba(0,0,0,.45)}
 .cabinet::before{content:"";position:absolute;left:4%;right:4%;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--amber) 15%,#ffd9a0 50%,var(--amber) 85%,transparent);box-shadow:0 0 18px 2px rgba(242,170,76,.55);z-index:1;pointer-events:none}
 /* 한 종류 안의 칸들: 병이 적은 칸은 옆으로 나란히, 많은 칸은 여러 층으로 접힘(가로 스크롤 없음) */
-.track{--gx:clamp(6px,1.4vw,14px);--gy:22px;--px:clamp(12px,2.4vw,26px);--L:calc(var(--H) + 54px + var(--gy));
+.track{--gx:clamp(6px,1.4vw,14px);--gy:28px;--px:clamp(12px,2.4vw,26px);--L:calc(var(--H) + 54px + var(--gy));
   display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--slot),1fr));justify-items:center;column-gap:var(--gx);row-gap:var(--gy);
-  padding:34px var(--px) 12px;position:relative;
+  padding:34px var(--px) 32px;position:relative;
   /* 층마다 유리판: 병 높이 바로 아래에 9px 판, 한 층(L)마다 반복 */
   background:linear-gradient(180deg,transparent var(--H),rgba(255,248,236,.55) var(--H),rgba(255,244,228,.30) calc(var(--H) + 1px),rgba(255,244,228,.06) calc(var(--H) + 5px),rgba(255,244,228,.12) calc(var(--H) + 9px),transparent calc(var(--H) + 9px)) 0 34px / 100% var(--L) repeat-y}
 .bt{width:var(--slot);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -418,6 +418,9 @@ html.barmode #bands{display:none}
 .barfail{margin-top:14px;padding:12px 14px;border:1px solid var(--amber);border-radius:12px;background:var(--panel-2);font-size:13.5px;color:var(--ink-2);word-break:keep-all}.barfail p{margin:0 0 10px}.barfail b{color:var(--amber)}
 .barflag{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--amber);border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;word-break:keep-all}
 .bt .pickb,.ck-pickb{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--amber);color:#120d09;white-space:nowrap}
+/* 표(한정판·단종·바 추천 등)는 줄 높이에 넣지 않는다: 줄마다 높이가 같아야 층마다 반복하는 유리판(--L)과 병 바닥이 맞는다 */
+.bt{position:relative}
+.bt .pickb{position:absolute;top:100%;left:50%;transform:translateX(-50%);max-width:calc(100% + var(--gx));overflow:hidden;text-overflow:ellipsis}
 .ck-pickb{align-self:flex-start;margin:0 0 2px}
 .barnote{color:var(--ink-2);margin:0 0 14px}
 /* 맛부터 고르기 */
