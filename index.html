@@ -637,6 +637,38 @@ html:lang(ja) *{word-break:normal!important;line-break:strict}
 .mp-foot p{margin:0}
 .mp-qr{display:flex;align-items:center;gap:8px;flex:none}
 .mp-qr svg{width:64px;height:64px;display:block}
+/* ── 여백 정리 (2026-12-05): 묶음 사이는 넓게, 묶음 안은 그대로. 누르는 것은 휴대폰에서 40px 가깝게 ── */
+.track{--gy:38px}
+.style{padding-top:64px}
+.style-head p{margin-top:12px}
+.cabinet{margin-top:24px}
+.fam{margin-top:30px}.fam-h{margin-bottom:12px}.fam-g{gap:10px}
+.helper{gap:10px;margin-top:30px}
+.ck-group{margin-top:32px}.ck-gh{margin-bottom:12px}.ckgrid{gap:12px}
+.sheet-in{gap:28px;padding-bottom:44px}
+.pills{gap:8px}
+.acts{gap:8px;margin-top:14px}
+.act{min-height:38px;padding:0 14px}
+.sec h3{margin-bottom:12px}
+.price-note{margin-top:10px !important;line-height:1.7}
+.d-key{gap:4px;padding:14px 16px}
+.fact{padding:14px 14px 12px}
+.ckchips{gap:10px}
+footer.site{line-height:1.8}
+@media (max-width:1023.98px){
+  header.top{padding:18px 0 10px}
+  header.top h1{margin-top:10px}
+  .seg{gap:6px;padding:12px 0 6px}
+  .segb{min-height:40px}
+  .tabs{row-gap:2px;padding-top:6px}
+  .filters{padding:12px 0 14px}
+}
+@media (max-width:640px){
+  .track{--gy:34px}
+  .style{padding-top:52px}
+  .sheet-in{padding-inline:20px}
+  .d-hero{align-items:start}
+}
 .mp-qr svg rect[fill="#ffffff"],.mp-qr svg rect[fill="white"]{fill:var(--paper)}
 @media print{
   @page{size:A4;margin:12mm}
