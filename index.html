@@ -16,6 +16,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ADS:START (애드센스 승인 뒤 게시자 스크립트를 이 사이에 넣는다. 취미용 Pages 빌드는 이 구간을 지운다) -->
+<meta name="google-adsense-account" content="ca-pub-7347508502047156">
 <!-- ADS:END -->
 <link rel="canonical" href="https://whiskybackbar.com/">
 <link rel="alternate" hreflang="ko" href="https://whiskybackbar.com/">
@@ -67,7 +68,7 @@ h1,h2,h3,p,li,.lede{word-break:keep-all;overflow-wrap:break-word}
 /* 머리 */
 header.top{padding:clamp(40px,8vw,88px) 0 26px}
 .eyebrow{font-family:var(--f-latin);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:10px}
-.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.eyebrow::before{content:"";flex:none;width:22px;height:22px;background:url(icons/logo-48.png) center/contain no-repeat;background-image:image-set(url(icons/logo-24.webp) 1x,url(icons/logo-48.webp) 2x,url(icons/logo-72.webp) 3x)}
 h1{font-weight:800;font-size:clamp(34px,6.4vw,68px);line-height:1.08;letter-spacing:-.035em;margin:16px 0 14px;text-wrap:balance}
 h1 em{font-style:normal;color:var(--amber)}
 .lede{color:var(--ink-2);max-width:60ch;margin:0;font-size:16px;text-wrap:pretty}
@@ -586,6 +587,8 @@ header.top .langs button{min-height:22px;padding:0 7px}
 header.top .eyebrow{max-width:calc(100% - 196px);white-space:nowrap;overflow:hidden}
 @media (min-width:1024px){header.top .eyebrow{max-width:none}}
 @media (max-width:400px),(min-width:1024px){.eb-x{display:none}}
+/* 좁은 휴대폰: 로고가 들어간 만큼 글자 사이를 좁혀 'BACK BAR'가 잘리지 않게 */
+@media (max-width:359px){header.top .eyebrow{letter-spacing:.1em;gap:6px}}
 .langs{display:flex;gap:2px}
 .langs button{min-height:26px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:600 11.5px var(--f-latin);cursor:pointer}
 .langs button[aria-pressed="true"]{color:var(--amber);background:var(--amber-soft)}
@@ -1610,7 +1613,7 @@ function famHTML(){
 function helperHTML(){return `<div class="helper" role="group" aria-label="고르기 도우미"><button class="hbtn" data-quizopen><b>취향 찾기</b><small>세 가지만 고르면 세 병 추천</small></button><button class="hbtn" data-flightopen><b>비교 3잔</b><small>결이 다른 세 잔 묶음</small></button><button class="hbtn" data-mapopen><b>맛 지도</b><small>피트와 단맛으로 한눈에</small></button></div>`}
 /* 광고 자리(2026-12-04 애드센스 준비): 위스키·칵테일 술 목록의 두 번째 선반 뒤, 푸터 바로 위. 상세·19세 창·노트·바 화면·대시보드·메뉴판·취미용에는 넣지 않는다.
    ADS_CLIENT(ca-pub-…)와 슬롯 번호를 넣기 전에는 아무것도 그리지 않는다. */
-const ADS_CLIENT='',ADS_SLOT={shelf:'',foot:'',dash:''};
+const ADS_CLIENT='ca-pub-7347508502047156',ADS_SLOT={shelf:'',foot:'',dash:''};
 // 손님 바 화면(BAR)은 광고 없이 둔다(2026-12-04 사용자 결정). 사장님 관리 화면은 맨 아래 1개, 그 바가 광고 안 보기 기간이면 끈다.
 // 광고 안 보기(바 단위 기간권): bars/{slug}.adFreeUntil = 'YYYY-MM-DD'(그날까지). 운영자만 쓴다(firestore.rules). 결제 연동은 아직 없다.
 const adFree=until=>typeof until==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(until)&&until>=today();
