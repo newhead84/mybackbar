@@ -6,6 +6,7 @@
 
 ## 1. 프로젝트
 - 국내 위스키바에서 자주 보는 위스키를 종류별 선반에 진열하고, 병을 누르면 맛·도수·통·병 디자인을 보여 주는 정적 페이지.
+- **범위는 세계 기준(2026-12-05 사용자 결정)**: 국내 바에서 자주 보는 병에서 시작했지만, 일본과 그 밖 나라(호주·웨일스·이스라엘 등) 위스키도 넣는다. 싱글 몰트 선반의 world 줄 이름표는 '세계 여러 나라'. 국내 판매처를 못 찾은 병은 가격을 null('확인 중')로 둔다(4-1장 그대로).
 - 공개 주소: https://whiskybackbar.com/ (Vercel Pro 팀 프로젝트 mybackbar, main 푸시 시 자동 배포, 빌드 없음 정적). 2026-11-24 GitHub Pages에서 옮김(Pages 약관상 상업 이용 불가).
 - **도메인(2026-12-04 사용자 결정)**: 대표 whiskybackbar.com. www와 whiskeybackbar.com(www 포함)은 버셀 도메인 설정에서 대표로 308. 옛 주소 mybackbar.vercel.app는 `vercel.json` 호스트 조건으로 통째로 308(기기 노트 옮기기는 만들지 않음, 사용자 결정). 주소가 박힌 곳: og·canonical·hreflang(`?lang=`)·`barURL`·`sitemap.xml`·`robots.txt`. 바 화면(`?bar=`)은 noindex. Firebase 승인된 도메인에 새 주소가 있어야 구글 로그인이 된다.
 - 저장소: github.com/newhead84/mybackbar (공개, 브랜치는 main 하나)
