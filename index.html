@@ -406,6 +406,7 @@ header.top .lede,header.top .stats{display:none}
 .sec p.mn-tip{margin-top:8px;font-size:12.5px;color:var(--ink-3)}
 .nsort{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .nlist{display:grid;gap:8px;margin-top:12px}
+.nsort.nkind+.nsort{margin-top:8px}.pills.nsum{margin-top:0}
 .nrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);cursor:pointer}
 .nrow:hover,.nrow:focus-visible{border-color:var(--amber)}
 .nr-img{flex:none;width:44px;height:64px;display:flex;align-items:flex-end;justify-content:center}
@@ -1390,18 +1391,24 @@ function orderSec(o,ck){const t=[];
   if(ck){t.push(`${o.n} 한 잔 주세요.`);if(/달|꿀|시럽/.test(o.taste+o.ing.join(' ')))t.push('조금 덜 달게 만들어 주실 수 있을까요?');t.push('도수를 조금 낮춰 주실 수 있을까요?')}
   else{t.push(`${o.n}, 니트로 한 잔 주세요.`);if(isStrong(o)||o.p>=3)t.push('물 몇 방울 따로 주실 수 있을까요?');if(/하이볼/.test(o.drink))t.push(`${o.n} 하이볼 가능할까요?`);t.push('이거랑 비슷한데 조금 더 가벼운 것도 있을까요?')}
   return `<div class="sec"><h3>Order <span>바에서 이렇게 말해 보세요</span></h3><div class="order">${t.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`}
-let noteSort='d',noteMsg='';
+let noteSort='d',noteKind='all',noteMsg='';
+/* 내 취향 요약(2026-12-05): 별점 4개 이상 준 위스키가 2병 이상일 때, 가장 많이 나온 맛 칸·피트 평균·나라를 보여 준다.
+   마신 양을 세거나 보상하는 것이 아니라 고른 맛의 결만 알려 준다. */
+function tasteSum(){const L=noteItems().filter(x=>x.k==='b'&&x.n.r>=4&&!isSpirit(x.o)).map(x=>x.o);if(L.length<2)return '';
+  const top=f=>{const m=new Map();for(const o of L){const k=f(o);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])[0]};
+  const fam=top(o=>(FAM.find(x=>x.f(o))||{}).n),nat=top(o=>o.nat),pt=PEAT[Math.round(L.reduce((a,o)=>a+o.p,0)/L.length)];
+  return `<div class="sec"><h3>Taste <span>내 취향 요약</span></h3><div class="pills nsum">${fam?`<span class="pill">${esc(fam[0])}</span>`:''}<span class="pill">피트 ${pt}</span>${nat?`<span class="pill">${esc(nat[0])}</span>`:''}</div><p class="mn-tip">별점 4개 이상 준 위스키에서 가장 많이 나온 맛·피트·나라입니다.</p><div class="acts"><button class="act" data-nmap>맛 지도에서 보기</button></div></div>`}
 function openNotes(push){
-  const l=noteItems();
-  l.sort(noteSort==='r'?(a,b)=>b.n.r-a.n.r||b.n.u-a.n.u:(a,b)=>(b.n.d||'').localeCompare(a.n.d||'')||b.n.u-a.n.u);
+  const all=noteItems();const nb=all.filter(x=>x.k==='b').length,nc=all.length-nb;if(!nb||!nc)noteKind='all';
+  const l=noteKind==='all'?all:all.filter(x=>x.k===noteKind);
+  l.sort(noteSort==='n'?(a,b)=>a.o.n.localeCompare(b.o.n,'ko'):noteSort==='r'?(a,b)=>b.n.r-a.n.r||b.n.u-a.n.u:(a,b)=>(b.n.d||'').localeCompare(a.n.d||'')||b.n.u-a.n.u);
   const pic=x=>{const p=x.k==='b'?PH[x.id]:CKPH[x.id];return p?`<img src="${p.f}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">`:''};
   const row=x=>x.here?`<button class="nrow" data-${x.k==='b'?'open':'ck'}="${x.id}">${rowIn(x)}</button>`:`<div class="nrow nr-off">${rowIn(x)}<span class="nr-x">이 바 메뉴에 없음</span></div>`;
-  const rowIn=x=>`<span class="nr-img">${pic(x)}</span><span class="nr-t"><b>${esc(x.o.n)}</b><span class="nr-s">${starTxt(x.n.r)}${x.n.d?' · '+esc(x.n.d.replace(/-/g,'.')):''}${x.n.w?' · '+esc(x.n.w):''}</span>${x.n.m?`<span class="nr-m" data-noi18n>${esc(x.n.m)}</span>`:''}</span>`;
-  const nb=l.filter(x=>x.k==='b').length;
+  const rowIn=x=>`<span class="nr-img">${pic(x)}</span><span class="nr-t"><b>${esc(x.o.n)}</b><span class="nr-s">${starTxt(x.n.r)}${x.n.d?' · '+esc(x.n.d.replace(/-/g,'.')):''}${x.n.w?' · <span data-noi18n>'+esc(x.n.w)+'</span>':''}</span>${x.n.m?`<span class="nr-m" data-noi18n>${esc(x.n.m)}</span>`:''}</span>`;
   openSheet(`<div class="sheet-in">${CLOSE_BTN}
-    <div><div class="d-kicker">My notes</div><h2 id="d-name">내 노트</h2><div class="d-en">${l.length?`병 ${nb}개 · 칵테일 ${l.length-nb}잔`:'아직 적은 노트가 없습니다'}</div></div>
-    ${l.length?`<div class="nsort" role="group" aria-label="정렬"><button class="chip" data-nsort="d" aria-pressed="${noteSort==='d'}">최근 마신 순</button><button class="chip" data-nsort="r" aria-pressed="${noteSort==='r'}">별점 높은 순</button></div>
-    <div class="nlist">${l.map(row).join('')}</div>${nextPicks().length?`<div class="sec"><h3>Next <span>다음에 마셔 볼 병</span></h3><div class="sim">${nextPicks().map(o=>btn(o,'별점 높은 병과 비슷')).join('')}</div></div>`:''}`:`<p class="nempty">병이나 칵테일을 열고 '마셔 봤어요'나 별점을 누르면 여기에 모입니다.</p>`}
+    <div><div class="d-kicker">My notes</div><h2 id="d-name">내 노트</h2><div class="d-en">${all.length?`병 ${nb}개 · 칵테일 ${nc}잔`:'아직 적은 노트가 없습니다'}</div></div>
+    ${all.length?`${nb&&nc?`<div class="nsort nkind" role="group" aria-label="종류"><button class="chip" data-nkind="all" aria-pressed="${noteKind==='all'}">전체</button><button class="chip" data-nkind="b" aria-pressed="${noteKind==='b'}">병</button><button class="chip" data-nkind="c" aria-pressed="${noteKind==='c'}">칵테일</button></div>`:''}<div class="nsort" role="group" aria-label="정렬"><button class="chip" data-nsort="d" aria-pressed="${noteSort==='d'}">최근 마신 순</button><button class="chip" data-nsort="r" aria-pressed="${noteSort==='r'}">별점 높은 순</button><button class="chip" data-nsort="n" aria-pressed="${noteSort==='n'}">이름순</button></div>
+    <div class="nlist">${l.map(row).join('')}</div>${tasteSum()}${nextPicks().length?`<div class="sec"><h3>Next <span>다음에 마셔 볼 병</span></h3><div class="sim">${nextPicks().map(o=>btn(o,'별점 높은 병과 비슷')).join('')}</div></div>`:''}`:`<p class="nempty">병이나 칵테일을 열고 '마셔 봤어요'나 별점을 누르면 여기에 모입니다.</p>`}
     ${keepMineSec()}
     ${syncSec()}
     <div class="sec"><h3>Backup <span>백업</span></h3>
@@ -1979,6 +1986,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-quizreset]')){for(const k in quiz)delete quiz[k];openQuiz(false);return}
   const qc=e.target.closest('[data-quizcmp]'); if(qc){cmp=qc.dataset.quizcmp.split(',').filter(id=>B.some(o=>o.id===id)).slice(0,CMP_MAX);store.set('bb-cmp',cmp);refreshActs();renderTray();openCompare();return}
   const ns=e.target.closest('[data-nsort]'); if(ns){noteSort=ns.dataset.nsort;openNotes(false);return}
+  const nk=e.target.closest('[data-nkind]'); if(nk){noteKind=nk.dataset.nkind;openNotes(false);return}
+  if(e.target.closest('[data-nmap]')){openMap(true);return}
   if(e.target.closest('[data-ngo]')){const m=document.getElementById('mynote');if(m){m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});m.querySelector('[data-ntried]')?.focus({preventScroll:true})}return}
   const nt=e.target.closest('[data-ntried]'); if(nt){const key=nt.closest('[data-nkey]').dataset.nkey;if(notes[key]){if(notes[key].m&&!confirm('메모가 있는 노트입니다. 지울까요?'))return;deleteNote(key)}else setNote(key,{});refreshNote();refreshNoteActs();return}
   const st=e.target.closest('[data-nstar]'); if(st){const key=st.closest('[data-nkey]').dataset.nkey;const v=+st.dataset.nstar;setNote(key,{r:notes[key]&&notes[key].r===v?0:v});refreshNote();refreshNoteActs();const ns=document.querySelector('#mynote .nstars');if(ns)ns.classList.add('pop');return}
