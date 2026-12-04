@@ -1550,10 +1550,24 @@ Object.assign(SPELL,{'쿠앵트로':'코인트로 꼬앵뜨로 쿠엥트로 꼬�
 // 2026-12-05 위스키 보강 1차
 Object.assign(SPELL,{'헤빌리':'헤비리 헤비 해비 헤블리','킬커란':'킬케란 킬커런 킬커랜','싱글톤':'싱글턴','벤리악':'벤리아크 벤리악흐','토버모리':'토버머리 토베모리','펜더린':'펜데린','아마하간':'아마하겐','야마자쿠라':'야마사쿠라','밀크 앤 허니':'밀크앤허니 밀크 앤 하니'});
 const spellEx=t=>{const n=norm(t);let ex='';for(const [k,v] of Object.entries(SPELL))if(n.includes(norm(k)))ex+=' '+v;return ex};
+/* 가격·도수로 찾기(2026-12-05). 검색 대상 끝에 가격(천 원)·도수(×10)를 글자로 바꾼 표를 붙인다(숫자 검색 '12'에 걸리지 않게 0~9를 a~j로).
+   검색어의 '5만원대·10만원 이하·3만~5만원·50도 이상·46%·under 100k·10万ウォン以下'는 범위로 읽는다. 바 화면은 병 소매가가 없어 가격 표도 없다. */
+const numTok=(p,v)=>' '+p+String(Math.max(0,Math.round(v))).replace(/\d/g,d=>'abcdefghij'[d])+'z';
+const fHit=(x,h)=>{if(typeof x==='string')return h.includes(x);const m=x.re.exec(h);if(!m)return false;const v=+m[1].replace(/[a-j]/g,c=>c.charCodeAt(0)-97);return v>=x.lo&&v<=x.hi};
+const QLO=/^(이상|넘는|초과|부터|위|以上|over|above|more than|from)$/,QHI=/^(이하|까지|이내|안쪽|아래|밑|以下|under|below|less than|up to)$/,QLT=/^(미만|未満)$/;
+const qSpan=(v,n,suf,big)=>{suf=suf||'';if(QLO.test(suf))return [v,1e9];if(QHI.test(suf))return [0,v];if(QLT.test(suf))return [0,v-1];
+  const step=big&&n>=100&&n%100===0?100:n>=10&&n%10===0?10:1;return [v,v+step*(v/n)-1]};
+function qRange(s){const ex=[];const P=/zp([a-j]+)z/,V=/zv([a-j]+)z/;const put=(re,lo,hi)=>{ex.push({re,lo,hi});return ' '};
+  s=s.replace(/(under|below|over|above)\s*(\d+(?:\.\d+)?)\s*(?:%|abv)/g,(m,a,n)=>{const r=qSpan(n*10,+n,a);return put(V,r[0],r[1])})
+   .replace(/(\d+(?:\.\d+)?)\s*(?:만|万)?\s*(?:원|ウォン)?\s*[~〜\-]\s*(\d+(?:\.\d+)?)\s*(?:만|万)\s*(?:원|ウォン)?(?:\s*(?:대|사이|台))?/g,(m,a,b)=>put(P,a*10,b*10))
+   .replace(/(\d+(?:\.\d+)?)\s*(?:만|万)\s*(?:원|ウォン)?\s*(이하|미만|아래|안쪽|이내|까지|밑|이상|넘는|초과|부터|위|대|以下|未満|以上|台)?/g,(m,n,suf)=>{const r=qSpan(n*10,+n,suf,1);return put(P,r[0],r[1])})
+   .replace(/(under|below|less than|up to|over|above|more than)\s*(?:₩|krw)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(k)?\s*(?:won|krw)?/g,(m,a,n,k)=>{n=+n.replace(/,/g,'');const v=!k&&n>=1000?n/1000:n;const r=qSpan(v,v,a);return put(P,r[0],r[1])})
+   .replace(/(\d+(?:\.\d+)?)\s*(?:도|度|%|abv)\s*(이하|미만|아래|이상|넘는|초과|부터|대|以下|未満|以上|台)?/g,(m,n,suf)=>{const r=suf?qSpan(n*10,+n,suf):[n*10,n*10+9];return put(V,r[0],r[1])});
+  return {ex,rest:s.trim()}}
 const HAY=new Map();
 function hayOf(o){let h=HAY.get(o.id);if(h)return h;let ex='';for(const [k,v] of Object.entries(ALIAS))if(v&&(norm(o.n).includes(norm(v.split(' ')[0]))))ex+=' '+k;
   ex+=spellEx(o.n);
-  h=norm([o.n,o.e,o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ex,trHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,o.taste,o.kind==="spirit"?o.fact:""]),enHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.drink,o.taste])].join(' '));HAY.set(o.id,h);return h}
+  h=norm([o.n,o.e,o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ex,trHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,o.taste,o.kind==="spirit"?o.fact:""]),enHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.drink,o.taste])].join(' '))+(o.abv?numTok('zv',o.abv*10):'')+(priceMid(o)!=null?numTok('zp',priceMid(o)/1000):'');HAY.set(o.id,h);return h}
 /* 영어·일본어 화면에서는 보이는 번역 글로도 찾는다(사전이 늦게 오면 i18nStart가 HAY·CKHAY를 비움) */
 function trHay(a){if(typeof I18N==='undefined'||!I18N.d)return '';const out=[];for(const x of a){if(!x)continue;const r=trS(String(x));if(r&&r!==x)out.push(r)}return out.join(' ')}
 /* 검색어 다듬기(2026-12-04). 지금처럼 한 덩어리로 맞는 것은 늘 그대로 찾히고, 아래는 결과를 더하기만 한다.
@@ -1575,12 +1589,13 @@ const SYN=[['아일라','아일레이'],['스페사이드','스페이사이드']
   ['데낄라','데킬라 테킬라'],['테낄라','테킬라 데킬라'],['데킬라','테킬라'],['테킬라','데킬라']];
 const QSTOP=new Set(['들어간','들어가는','넣은','베이스']),QSTOP_END=new Set(['위스키','칵테일','술','종류','추천','whisky','whiskey','cocktail','cocktails']);
 function qForms(t){const f=new Set([t]);const r=spellR(t);if(r!==t)f.add(r);
+  if(LANG==='ja'&&I18N.d&&I18N.d.q){const k0=t.replace(/[・･]/g,'');for(const k in I18N.d.q)if(k0.includes(k))f.add(k0.replace(k,I18N.d.q[k]))}
   for(const x of [...f])if(x.length>=3&&/[한향용]$/.test(x))f.add(x.slice(0,-1));
   for(const x of [...f])for(const [k,v] of SYN)if(x.includes(k))for(const w of v.split(' '))f.add(x.replace(k,w));
   return [...f].filter(Boolean)}
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const choOf=t=>{let s='';for(const ch of String(t)){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)s+=CHO[Math.floor(c/588)]}return s};
-function qTest(P,h,n){if(P.m==='cho')return choOf(n).includes(P.c);if(P.m==='tok')return P.t.every(a=>a.some(x=>h.includes(x)));return P.a.some(x=>h.includes(x))}
+function qTest(P,h,n){if(P.m==='cho')return choOf(n).includes(P.c);if(P.m==='tok')return P.t.every(a=>a.some(x=>fHit(x,h)));return P.a.some(x=>fHit(x,h))}
 const qAny=P=>B.some(o=>qTest(P,hayOf(o),o.n))||CK.some(c=>qTest(P,ckHay(c),c.n));
 // 두 글의 글자 차이(고치기·넣기·빼기 수). lim을 넘으면 일찍 멈춤
 function lev(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;let p=[...Array(b.length+1).keys()];
@@ -1595,7 +1610,12 @@ const QP={k:null,v:null};
 function qMake(raw){const s=String(raw).toLowerCase().replace(/(\d+)\s*(년산|년|yo|years? old|years?)(?![a-z])/g,'$1').trim();
   const c=s.replace(/\s/g,'');if(c.length>=2&&/^[ㄱ-ㅎ]+$/.test(c))return {m:'cho',c};
   let w=s.split(/\s+/).filter(Boolean);const w0=w.slice();w=w.filter(x=>!QSTOP.has(x));while(w.length>1&&QSTOP_END.has(w[w.length-1]))w.pop();if(!w.length)w=w0;
-  const P={m:'full',a:[...new Set([norm(raw),...qForms(norm(w.join(' ')))])].filter(Boolean)};if(!P.a.length||qAny(P))return P;
+  const P={m:'full',a:[...new Set([norm(raw),...qForms(norm(w.join(' ')))])].filter(Boolean)};
+  const R=/\d/.test(s)?qRange(s):{ex:[]};
+  if(R.ex.length){let rw=R.rest.split(/\s+/).filter(x=>x&&!QSTOP.has(x));while(rw.length&&QSTOP_END.has(rw[rw.length-1]))rw.pop();
+    if(!rw.length&&R.ex.length===1){const F={m:'full',a:[...P.a,R.ex[0]]};if(qAny(F))return F}
+    else if(!qAny(P)){const T={m:'tok',t:[...rw.map(x=>qForms(norm(x))).filter(a=>a.length),...R.ex.map(x=>[x])]};if(qAny(T))return T}}
+  if(!P.a.length||qAny(P))return P;
   if(w.length>1){const T={m:'tok',t:w.map(x=>qForms(norm(x))).filter(a=>a.length)};if(T.t.length&&qAny(T))return T}
   const sug=qSuggest(norm(s));if(sug.length){const F={m:'full',a:qForms(norm(sug[0])),fix:sug[0],sug:sug.slice(1)};if(qAny(F))return F}
   return P}
