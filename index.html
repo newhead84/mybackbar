@@ -15,6 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<!-- ADS:START (애드센스 승인 뒤 게시자 스크립트를 이 사이에 넣는다. 취미용 Pages 빌드는 이 구간을 지운다) -->
+<!-- ADS:END -->
 <link rel="canonical" href="https://whiskybackbar.com/">
 <link rel="alternate" hreflang="ko" href="https://whiskybackbar.com/">
 <link rel="alternate" hreflang="en" href="https://whiskybackbar.com/?lang=en">
@@ -572,6 +574,7 @@ header.top .eyebrow{padding-right:112px;white-space:nowrap;overflow:hidden}
 .langs button[aria-pressed="true"]{color:var(--amber);background:var(--amber-soft)}
 .langs button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
 .langnote{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
+.adslot{margin:26px 0;min-height:100px}
 #agegate .langs{position:static;justify-content:center;margin-top:18px}
 html:lang(ja){--f-body:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo','Noto Sans JP','Pretendard',sans-serif}
 html:lang(ja) *{word-break:normal!important;line-break:strict}
@@ -1582,6 +1585,12 @@ function famHTML(){
   if(cards.length<2)return '';
   return `<div class="fam" role="group" aria-label="맛부터 고르기"><div class="fam-h"><b>어떤 맛부터 볼까요?</b><small>${sv?'술 이름을 몰라도 괜찮아요':'지역을 몰라도 괜찮아요'}</small></div><div class="fam-g">${cards.map((c,i)=>i===0&&cards.length%2?c.html.replace('class="fcard"','class="fcard wide"'):c.html).join('')}</div></div>`}
 function helperHTML(){return `<div class="helper" role="group" aria-label="고르기 도우미"><button class="hbtn" data-quizopen><b>취향 찾기</b><small>세 가지만 고르면 세 병 추천</small></button><button class="hbtn" data-flightopen><b>비교 3잔</b><small>결이 다른 세 잔 묶음</small></button><button class="hbtn" data-mapopen><b>맛 지도</b><small>피트와 단맛으로 한눈에</small></button></div>`}
+/* 광고 자리(2026-12-04 애드센스 준비): 위스키·칵테일 술 목록의 두 번째 선반 뒤, 푸터 바로 위. 상세·19세 창·노트·바 화면·대시보드·메뉴판·취미용에는 넣지 않는다.
+   ADS_CLIENT(ca-pub-…)와 슬롯 번호를 넣기 전에는 아무것도 그리지 않는다. */
+const ADS_CLIENT='',ADS_SLOT={shelf:'',foot:''};
+const adsOn=()=>!!ADS_CLIENT&&!HOBBY&&!BAR;
+function adHTML(k){if(!adsOn()||!ADS_SLOT[k])return '';return `<div class="adslot" data-noi18n aria-label="광고"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS_CLIENT}" data-ad-slot="${ADS_SLOT[k]}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`}
+function adFill(root){if(!adsOn())return;root.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}})}
 function renderShelves0(){
   const el=document.getElementById('shelves');
   if(state.style==='cocktails'){renderCocktails(el);return}
@@ -1599,8 +1608,9 @@ function renderShelves0(){
     }
     if(!rows)continue;
     html+=`<section class="style" id="s-${s.id}" aria-label="${s.n} 진열장" style="--k:${no%4}"><div class="style-head"><div class="style-no">${String(no).padStart(2,'0')}</div><div class="style-en">${s.en}</div><h2>${s.n}</h2><p>${s.d}</p></div><div class="cabinet"><div class="track">${rows}</div></div></section>`;
+    if(no===2)html+=adHTML('shelf');
   }
-  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):qFixHTML())+(html||emptyBox('조건에 맞는 병이 없습니다.'));
+  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):qFixHTML())+(html||emptyBox('조건에 맞는 병이 없습니다.'))+(html?adHTML('foot'):'');adFill(el);
   document.getElementById('count').textContent=`${shown} / ${B.filter(o=>state.style==='spirits'?isSpirit(o):!isSpirit(o)).length}`;
 }
 function renderFoot(){
@@ -1608,7 +1618,7 @@ function renderFoot(){
   const cc=B.filter(o=>PH[o.id]&&PH[o.id].u).map(o=>li(o.n,PH[o.id])).concat(CK.filter(c=>CKPH[c.id]&&CKPH[c.id].u).map(c=>li(c.n+'(칵테일)',CKPH[c.id])));const list=cc.join('');
   if(BAR){document.getElementById('site-foot').innerHTML=`<p class="warn">19세 미만 청소년의 음주는 법으로 금지되어 있습니다. 지나친 음주는 건강을 해칩니다.</p><p class="barnote">${esc(BAR.name)}의 진열 안내 페이지입니다. 가격은 이 바의 메뉴 기준이고, 병 설명과 맛 점수는 위스키 백바 자료(일반적으로 알려진 내용을 줄인 것)입니다. <a href="./">위스키 백바 전체 보기</a> · <a href="privacy.html">개인정보 처리방침</a></p>병 이미지는 실제 병 사진을 참고해 AI로 다시 그린 것이라 라벨 글자가 실제와 조금 다를 수 있습니다.
   <details><summary>사진 출처 (${cc.length})</summary><ul>${list}</ul></details>`;return}
-  document.getElementById('site-foot').innerHTML=`<p class="warn">19세 미만 청소년의 음주는 법으로 금지되어 있습니다. 지나친 음주는 건강을 해칩니다.<br>광고·협찬 없이 만든 개인 안내 페이지이고, 가격과 설명은 참고용입니다. 상표·이미지 관련 요청은 <a href="https://github.com/newhead84/mybackbar/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주세요.<br><a href="privacy.html">개인정보 처리방침</a>${HOBBY?'':' · <a href="#dash">바 사장님 관리</a>'}</p>병 소매가는 ${esc(PRICE_ASOF)}에 국내 주류 판매처(주로 데일리샷, 일부 대형마트·주류 전문점)에 올라온 가격을 모은 범위이고, 바에서 파는 한 잔 값이 아닙니다. 판매처·환율·행사에 따라 달라집니다.<br>맛 표현과 수치는 일반적으로 알려진 내용을 줄인 것이고, 맛 점수는 병끼리 비교하려고 붙인 대략적인 값입니다. 도수와 라벨은 제품 연도·수입 판에 따라 다를 수 있습니다.<br>병 이미지는 실제 병 사진을 참고해 AI로 정면·투명 배경으로 다시 그린 것이라 라벨 글자가 실제와 조금 다를 수 있습니다. 칵테일 잔 그림도 자유 라이선스 사진을 참고해 같은 방식으로 그렸고, 잔과 가니시는 바마다 다릅니다.
+  document.getElementById('site-foot').innerHTML=`<p class="warn">19세 미만 청소년의 음주는 법으로 금지되어 있습니다. 지나친 음주는 건강을 해칩니다.<br>${HOBBY?'광고·협찬 없이 만든 개인 안내 페이지이고, 가격과 설명은 참고용입니다. 상표·이미지 관련 요청은':'개인이 만든 안내 페이지이고, 가격과 설명은 참고용입니다. 이 페이지에는 Google 광고가 나올 수 있습니다. 광고는 병 선택·순서·설명과 관계없고, 협찬받은 술은 없습니다. 상표·이미지 관련 요청은'} <a href="https://github.com/newhead84/mybackbar/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주세요.<br><a href="privacy.html">개인정보 처리방침</a>${HOBBY?'':' · <a href="#dash">바 사장님 관리</a>'}</p>병 소매가는 ${esc(PRICE_ASOF)}에 국내 주류 판매처(주로 데일리샷, 일부 대형마트·주류 전문점)에 올라온 가격을 모은 범위이고, 바에서 파는 한 잔 값이 아닙니다. 판매처·환율·행사에 따라 달라집니다.<br>맛 표현과 수치는 일반적으로 알려진 내용을 줄인 것이고, 맛 점수는 병끼리 비교하려고 붙인 대략적인 값입니다. 도수와 라벨은 제품 연도·수입 판에 따라 다를 수 있습니다.<br>병 이미지는 실제 병 사진을 참고해 AI로 정면·투명 배경으로 다시 그린 것이라 라벨 글자가 실제와 조금 다를 수 있습니다. 칵테일 잔 그림도 자유 라이선스 사진을 참고해 같은 방식으로 그렸고, 잔과 가니시는 바마다 다릅니다.
   <details><summary>사진 출처 (${cc.length})</summary><ul>${list}</ul></details>`;
 }
 
