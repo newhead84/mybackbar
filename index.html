@@ -92,7 +92,7 @@ h1 em{font-style:normal;color:var(--amber)}
 .search input::placeholder{color:var(--ink-3)}
 .search:focus-within{border-color:var(--amber)}
 .sep{flex:none;width:1px;height:20px;background:var(--line-2);margin:0 4px}
-.chip{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.chip{flex:0 0 auto;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
 .chip:hover{border-color:var(--line-2);color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#120d09;font-weight:600}
 .chip.flav[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
@@ -109,14 +109,14 @@ h1 em{font-style:normal;color:var(--amber)}
   .bar{transition:transform .25s ease}
   .bar.hide{transform:translateY(-102%)}
   .search{height:40px}
-  .chip.ftoggle{height:40px;position:relative}
+  .chip.ftoggle{min-height:40px;position:relative}
   .chip.ftoggle::after{content:"";position:absolute;inset:-2px 0}
 }
 @media (prefers-reduced-motion:reduce){.bar{transition:none}}
 @media (max-width:640px){
   .tab{padding:8px 10px 10px;font-size:14px}
   .tab[aria-pressed="true"]::after{left:10px;right:10px}
-  .chip{height:32px;padding:0 11px;font-size:13px}
+  .chip{min-height:32px;padding:0 11px;font-size:13px}
 }
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
@@ -229,15 +229,15 @@ html.agegate body{overflow:hidden}
 #agegate .k{color:var(--amber);font-size:11px;letter-spacing:.16em}
 #agegate h2{margin:10px 0 8px;font-size:21px}
 #agegate p{margin:0 0 20px;color:var(--ink-2);font-size:14px;line-height:1.65}
-#agegate button{display:block;width:100%;margin-top:8px;padding:13px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink-2)}
-#agegate button.yes{background:var(--amber);border-color:var(--amber);color:#1a120a;font-weight:700}
+#agegate .box>button{display:block;width:100%;margin-top:8px;padding:13px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink-2)}
+#agegate .box>button.yes{background:var(--amber);border-color:var(--amber);color:#1a120a;font-weight:700}
 @media (max-width:640px){footer.site ul{columns:1}}
 /* 내 관심 별 */
 .bt .stand{position:relative}
 .star{position:absolute;top:-4px;right:8%;font-size:13px;line-height:1;color:var(--amber);text-shadow:0 0 8px rgba(242,170,76,.7);pointer-events:none}
 /* 상세 시트 버튼 */
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.act{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;font-size:13px;white-space:nowrap}
+.act{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;font-size:13px;white-space:nowrap}
 .act:hover{color:var(--ink);border-color:var(--ink-3)}
 .act[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
 .act:disabled{opacity:.45;cursor:default}
@@ -306,11 +306,13 @@ body.has-tray footer.site{padding-bottom:120px}
 /* ── 상단 줄이기 + 웹 사이드바 (2026-11-22) ── */
 header.top{padding:16px 0 8px}
 header.top h1{font-size:clamp(18px,2.2vw + 10px,30px);white-space:nowrap;margin:6px 0 0;letter-spacing:-.03em}
+/* 휴대폰에서 글자를 크게 키운 경우에만 줄바꿈(평소에는 한 줄에 들어감) */
+@media (max-width:1023px){header.top h1{white-space:normal}}
 .eyebrow{font-size:10.5px;letter-spacing:.28em}
 header.top .lede,header.top .stats{display:none}
 .side{display:contents}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0 2px}
-.segb{height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.segb{min-height:36px;padding:4px 2px;line-height:1.2;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:14px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .segb[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#120d09}
 .nav-label{display:none}
 .tabs .tab.cb{display:none}
@@ -381,9 +383,7 @@ header.top .lede,header.top .stats{display:none}
 .ckchip:hover,.ckchip:focus-visible{border-color:var(--amber)}
 
 /* 내 노트 */
-.notesbtn b{margin-left:6px;color:var(--amber);font-weight:700}
-.notesbtn b:empty{display:none}
-@media (max-width:900px){.notesbtn{height:40px}.notesbtn .nb-w{display:none}.search{flex-basis:120px}}
+@media (max-width:900px){.search{flex-basis:120px}}
 .mn-head{display:flex;align-items:center;gap:8px}
 .mn-save{margin-left:auto;font-size:12px;color:var(--amber)}
 .mn-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
@@ -497,7 +497,7 @@ html.barmode #bands{display:none}
 .dr-v{grid-area:v}
 .dr-p input:focus,.dr-v:focus{outline:none;border-color:var(--amber)}
 .dr-t{grid-area:t;display:flex;flex-wrap:wrap;gap:6px}
-.tg{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-3);font:inherit;font-size:12px;cursor:pointer}
+.tg{min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-3);font:inherit;font-size:12px;cursor:pointer}
 .tg[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#120d09;font-weight:700}
 .tg.dr-x{margin-left:auto}
 @media (max-width:560px){.drow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"img n n" "img p v" "img t t"}}
@@ -515,10 +515,10 @@ html.barmode #bands{display:none}
 .dpick[aria-pressed="true"]::after{content:'✓';position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#120d09;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .dsub{grid-column:1/-1;margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:4px}
 .dshelf-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)}
-.dshelf-acts .act{height:30px;font-size:12.5px}
+.dshelf-acts .act{min-height:30px;font-size:12.5px}
 .durl{margin-top:8px!important;font-size:13px;word-break:break-all}
 .dsave{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;background:var(--panel);border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);z-index:2}
-.dsave .act{height:38px;padding:0 20px}
+.dsave .act{min-height:38px;padding:0 20px}
 .dadmin{border-top:1px dashed var(--line-2);padding-top:16px}
 /* 키핑: 사장 장부(#dkeep)와 손님 내 키핑(#nkeep) */
 .mn-form select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box;color-scheme:dark}
@@ -565,17 +565,29 @@ html.barmode #bands{display:none}
 @media (prefers-reduced-motion:reduce){.bt img,.bt .svgb,.sheet,.scrim,.bt .stand::before{transition:none}}
 /* 언어 고르기 */
 header.top{position:relative}
-header.top .langs{position:absolute;top:12px;right:0;z-index:2;padding:2px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-2)}
-header.top .langs button{height:22px;padding:0 7px}
-header.top .eyebrow{padding-right:112px;white-space:nowrap;overflow:hidden}
+header.top .topbar{position:absolute;top:12px;right:0;z-index:2;display:flex;align-items:center;gap:8px}
+header.top .langs{padding:2px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg-2)}
+.acct{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 3px;border-radius:999px;border:1px solid rgba(242,170,76,.55);background:var(--amber-soft);color:var(--ink);font:600 12.5px var(--f-body);white-space:nowrap;cursor:pointer}
+.acct .av{width:22px;height:22px;border-radius:50%;background:var(--amber);color:#120d09;display:grid;place-items:center;font:700 11.5px var(--f-latin);text-transform:uppercase}
+.acct b{color:var(--amber);font-weight:700}
+.acct.out{border-color:var(--line-2);background:var(--bg-2);color:var(--ink-2)}
+.acct.out .av{background:none;border:1.5px dashed var(--ink-3)}
+.acct:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (max-width:360px){.acct.has-n .acct-t{display:none}}
+@media (min-width:1024px){header.top .topbar{position:fixed;top:12px;right:18px;z-index:40;padding:4px;border-radius:999px;background:rgba(10,8,7,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}main#shelves{padding-top:34px}}
+header.top .langs button{min-height:22px;padding:0 7px}
+/* 오른쪽 위 언어·계정 단추 자리만큼 비움(넘치는 글은 잘림). 넓은 화면은 단추가 따로 떠 있어 비우지 않는다 */
+header.top .eyebrow{max-width:calc(100% - 196px);white-space:nowrap;overflow:hidden}
+@media (min-width:1024px){header.top .eyebrow{max-width:none}}
 @media (max-width:400px),(min-width:1024px){.eb-x{display:none}}
 .langs{display:flex;gap:2px}
-.langs button{height:26px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:600 11.5px var(--f-latin);cursor:pointer}
+.langs button{min-height:26px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:600 11.5px var(--f-latin);cursor:pointer}
 .langs button[aria-pressed="true"]{color:var(--amber);background:var(--amber-soft)}
 .langs button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
 .langnote{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
 .adslot{margin:26px 0;min-height:100px}
-#agegate .langs{position:static;justify-content:center;margin-top:18px}
+#agegate .langs{position:static;justify-content:center;gap:6px;margin-top:18px}
+#agegate .langs button{min-height:34px;padding:0 14px;font-size:13px;border:1px solid var(--line)}
 html:lang(ja){--f-body:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo','Noto Sans JP','Pretendard',sans-serif}
 html:lang(ja) *{word-break:normal!important;line-break:strict}
 /* 많이 본 술(대시보드) */
@@ -652,7 +664,6 @@ if(document.documentElement.classList.contains('agegate'))y.focus()})();</script
     <div class="filters">
       <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="이름·맛 찾기 (예: 셰리)" aria-label="위스키 찾기"></label>
       <button class="chip ftoggle" id="ftoggle" aria-expanded="false" aria-controls="chipbox">필터<b id="fcount"></b></button>
-      <button class="chip notesbtn" id="notesbtn" data-notes><span class="nb-w">내 </span>노트<b id="ncount"></b></button>
       <span class="count" id="count" role="status" aria-live="polite"></span>
       <div class="active" id="active" hidden></div>
       <div class="chipbox" id="chipbox">
@@ -1247,7 +1258,13 @@ let notes=(()=>{try{const v=JSON.parse(localStorage.getItem('bb-note'));return v
 function cleanNotes(v){const o={};for(const [k,n] of Object.entries(v||{})){if(!/^[bc]:[a-z0-9-]{1,80}$/.test(k)||!n||typeof n!=='object')continue;
   o[k]={r:Math.max(0,Math.min(5,parseInt(n.r)||0)),d:/^\d{4}-\d{2}-\d{2}$/.test(n.d)?n.d:'',w:String(n.w||'').slice(0,40),m:String(n.m||'').slice(0,500),u:+n.u||0}}return o}
 function saveNotes(){try{localStorage.setItem('bb-note',JSON.stringify(notes))}catch(_){}renderNoteBtn();syncSoon()}
-function renderNoteBtn(){const n=noteItems().length;const b=document.getElementById('ncount');if(b)b.textContent=n||''}
+/* 오른쪽 위 계정 단추(2026-12-04 MOON 선택 A안): 로그인 여부 + 내 노트 수를 한곳에. 누르면 내 노트.
+   로그인 도구는 그대로 필요할 때만 받고, 로그인한 기기는 bb-sync와 이름 첫 글자(bb-acct, 이 기기에만)로 바로 그린다. */
+function renderNoteBtn(){const n=noteItems().length;const b=document.getElementById('acct');if(!b)return;
+  const on=SY.ready?!!SY.user:hadSync();let ini='';try{ini=localStorage.getItem('bb-acct')||''}catch(_){}
+  b.classList.toggle('out',!on);b.classList.toggle('has-n',!!n);
+  b.innerHTML=`<span class="av" aria-hidden="true">${on?esc(ini||'✓'):''}</span><span class="acct-t">${on||n?'내 노트':'로그인'}</span>${n?`<b>${n}</b>`:''}`;
+  b.setAttribute('aria-label',on?'내 노트 · 로그인됨':'내 노트 · 로그인 안 됨')}
 // 바 화면에서도 다른 곳에서 쓴 노트가 빠지지 않게 전체 목록에서 찾고, 이 바 메뉴에 있는지(here)만 표시한다
 function noteItems(){return Object.entries(notes).map(([key,n])=>{const k=key[0],id=key.slice(2);const o=k==='b'?FULL_B.find(x=>x.id===id):FULL_CK.find(x=>x.id===id);if(!o)return null;const here=k==='b'?B.includes(o):CK.includes(o);return {key,k,id,o,n,here}}).filter(Boolean)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1262,7 +1279,7 @@ function noteSec(key){const n=notes[key];const r=n?n.r:0;
       <label>장소<input type="text" data-nf="w" maxlength="40" placeholder="예: 동네 바, 집" value="${esc(n.w)}"></label>
       <label class="mn-memo">메모<textarea data-nf="m" maxlength="500" rows="3" placeholder="향과 맛, 같이 먹은 것, 다음에 또 마실지">${esc(n.m)}</textarea></label>
       <button class="mn-del" data-ndel>이 노트 지우기</button></div>`:''}
-    <p class="mn-tip">${SY.user?(n?'적는 대로 저장되고, 로그인한 다른 기기와 이어집니다.':'로그인되어 있어 다른 기기와 이어집니다.'):(n?'적는 대로 이 기기에 저장됩니다. ':'')+"다른 기기와 이으려면 위쪽 '노트' 단추에서 로그인하세요."}</p></div>`}
+    <p class="mn-tip">${SY.user?(n?'적는 대로 저장되고, 로그인한 다른 기기와 이어집니다.':'로그인되어 있어 다른 기기와 이어집니다.'):(n?'적는 대로 이 기기에 저장됩니다. ':'')+"다른 기기와 이으려면 오른쪽 위 '내 노트' 단추에서 로그인하세요."}</p></div>`}
 function refreshNote(){const el=document.getElementById('mynote');if(el){const fk=focusKey();el.outerHTML=noteSec(el.dataset.nkey);restoreFocus(fk)}}
 
 // 취향 찾기: 세 문항 → 지금 선반(바 모드면 그 바)의 위스키에서 세 병
@@ -1364,7 +1381,7 @@ const canon=()=>JSON.stringify([Object.keys(notes).sort().map(k=>[k,notes[k]]),O
 function syncLoad(){if(SY.fb)return SY.fb;
   SY.fb=Promise.all(['app','auth','firestore'].map(m=>import(FB_URL(m)))).then(([A,U,Fs])=>{const app=A.initializeApp(FB_CFG);const api={U,F:Fs,auth:U.getAuth(app),db:Fs.getFirestore(app)};
     U.onAuthStateChanged(api.auth,u=>{SY.user=u;SY.ready=true;SY.last=null;clearTimeout(SY.t);
-      if(u){const own=noteOwner.get();if(own&&own!==u.uid)clearLocalNotes();noteOwner.set(u.uid)}try{u?localStorage.setItem('bb-sync','1'):localStorage.removeItem('bb-sync')}catch(_){}
+      if(u){const own=noteOwner.get();if(own&&own!==u.uid)clearLocalNotes();noteOwner.set(u.uid)}try{u?localStorage.setItem('bb-sync','1'):localStorage.removeItem('bb-sync');const nm=u&&(u.displayName||u.email||'');u?localStorage.setItem('bb-acct',[...nm.trim()][0]||''):localStorage.removeItem('bb-acct')}catch(_){}renderNoteBtn();
       if(!u||MK.uid!==u.uid)Object.assign(MK,{uid:null,items:null,msg:''});mkPaint();
       if(u)syncPull();else{SY.state='';syncUI();refreshNote()}dashOnAuth()});return api}).catch(e=>{SY.fb=null;throw e});
   return SY.fb}
@@ -2312,7 +2329,7 @@ function i18nStart(){if(LANG==='ko')return Promise.resolve();document.documentEl
     .catch(()=>{document.documentElement.lang='ko'})}
 function langHTML(short){const full={ko:'한국어',en:'English',ja:'日本語'};return `<div class="langs" data-noi18n role="group" aria-label="Language · 언어 · 言語">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}" lang="${k}" title="${full[k]}">${short?k.toUpperCase():v}</button>`).join('')}</div>`}
 const LANGNOTE={en:'Korean is the original text. Translations are for reference.',ja:'原文は韓国語です。翻訳は参考用です。'};
-document.querySelector('header.top').insertAdjacentHTML('afterbegin',langHTML(1));
+document.querySelector('header.top').insertAdjacentHTML('afterbegin',`<div class="topbar">${langHTML(1)}<button type="button" class="acct out" id="acct" data-notes></button></div>`);renderNoteBtn();
 document.querySelector('#agegate .box').insertAdjacentHTML('beforeend',langHTML());
 function setLang(l){if(!LANGS[l]||l===LANG)return;try{localStorage.setItem('bb-lang',l)}catch(_){}const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.href)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
