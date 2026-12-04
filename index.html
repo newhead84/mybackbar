@@ -292,6 +292,7 @@ body.has-tray footer.site{padding-bottom:120px}
 .areset{height:28px;padding:0 10px;border:0;background:none;color:var(--ink-2);font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .empty{display:flex;flex-direction:column;align-items:center;gap:12px}
 .empty p{margin:0}
+.qfix{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 8px;color:var(--ink-2);font-size:14px}.qfix p{margin:0;flex-basis:100%}
 .empty .empty-tip{color:var(--ink-2);font-size:14px}
 .empty-go{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 /* ── 상단 줄이기 + 웹 사이드바 (2026-11-22) ── */
@@ -771,8 +772,8 @@ const B = [
 {id:'glen-grant-15',c:'speyside',n:'글렌그란트 15년 배치 스트렝스',e:'The Glen Grant 15 Year Old Batch Strength',t:'싱글 몰트',r:'스코틀랜드 · 스페이사이드 · 로시스',abv:50,age:'15년',cask:'퍼스트필 버번 통',p:0,b:4,s:4,sy:0,nose:'배, 살구, 바닐라',pal:'과일, 아몬드, 오크',fin:'길고 향긋한 향신료',drink:'니트, 물 몇 방울',design:'목이 긴 투명 병에 밝은 라벨.',fact:'처음 사용하는 버번 통에서 숙성한 원액을 50%로 병입합니다.',sh:'tall',g:'clear',l:'#ebe1cf',cap:'#292823',lb:'15'},
 {id:'glenrothes-12',c:'speyside',n:'글렌로티스 12',e:'The Glenrothes 12 Year Old',t:'싱글 몰트',r:'스코틀랜드 · 스페이사이드 · 로시스',abv:40,age:'12년',cask:'셰리를 머금었던 오크 통',p:0,b:3,s:4,sy:2,nose:'바닐라, 생강, 말린 과일',pal:'토피, 오렌지, 향신료',fin:'중간',drink:'니트',design:'둥글고 낮은 병에 작은 흰 라벨.',fact:'셰리를 머금게 한 오크 통을 많이 쓰고, 동그란 병 모양으로 알아보기 쉽습니다.',sh:'round',g:'clear',l:'#efe8d8',cap:'#1a1a1a',lb:'12'},
 {id:'tamnavulin-sherry',c:'speyside',n:'탐나불린 셰리 캐스크 에디션',e:'Tamnavulin Sherry Cask Edition',t:'싱글 몰트',r:'스코틀랜드 · 스페이사이드',abv:40,age:'표기 없음',cask:'아메리칸 오크 숙성 뒤 셰리 통 마무리',p:0,b:3,s:4,sy:2,nose:'건포도, 사과, 바닐라',pal:'토피, 말린 과일, 향신료',fin:'중간, 달콤함',drink:'니트, 하이볼',design:'짙은 라벨에 금색 글씨, 검은 상자.',fact:'버번 통 숙성 뒤 셰리 통에서 마무리한 스페이사이드 싱글 몰트입니다.',sh:'std',g:'clear',l:'#2a1a12',cap:'#b08a3a',lb:'TV'},
-// 하일랜드
 {id:'signatory-100-secret-speyside',c:'speyside',n:'시그나토리 100 프루프 시크릿 스페이사이드 13',e:'Signatory Vintage 100 Proof Edition Secret Speyside 2010 13 Year Old',t:'싱글 몰트 · 캐스크 스트렝스',r:'스코틀랜드 · 스페이사이드',abv:57.1,age:'13년(2010년 증류)',cask:'셰리 통·버번 통 숙성',p:0,b:4,s:4,sy:2,nose:'바닐라, 캐러멜, 말린 과일',pal:'크리미한 캐러멜, 셰리 단맛, 오렌지 껍질',fin:'길고 따뜻함, 마른 오크',drink:'니트 한 모금 뒤 물을 조금씩',design:'투명한 키 큰 병에 검은 마개. 흰 바탕 라벨 가운데 큰 S 문장이 들어갑니다.',fact:'시그나토리 빈티지는 증류소에서 통을 사 와 직접 병에 담는 독립 병입자라, 같은 이름이라도 증류소·숙성 연수·통 번호가 병마다 다릅니다. 증류소 이름을 밝히지 않는 조건으로 사 온 스페이사이드 원액이라 이름에 시크릿이 붙었습니다.',sh:'std',g:'clear',l:'#efe9dc',cap:'#1a1a1a',lb:'100'},
+// 하일랜드
 {id:'glenmorangie-original',c:'highland',n:'글렌모렌지 디 오리지널 12년',e:'Glenmorangie The Original 12 Years Old',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드 · 테인',abv:40,age:'12년',cask:'버번 통',p:0,b:2,s:4,sy:0,nose:'오렌지, 복숭아, 바닐라',pal:'꿀, 크림, 과일',fin:'부드럽고 산뜻함',drink:'니트, 하이볼',design:'목이 긴 투명 병에 주황색 라벨.',fact:'2025년부터 10년이던 디 오리지널을 12년 숙성으로 바꿔 내놓았고, 버번 통에서만 익힙니다.',sh:'tall',g:'clear',l:'#e88738',cap:'#232021',lb:'12'},
 {id:'glenmorangie-lasanta',c:'highland',n:'글렌모렌지 라산타',e:'Glenmorangie Lasanta 12',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드',abv:43,age:'12년',cask:'버번 통 → 셰리 통 마무리',p:0,b:3,s:4,sy:2,nose:'건포도, 오렌지, 초콜릿',pal:'토피, 견과',fin:'중간',drink:'니트',design:'오리지널과 같은 병에 붉은 라벨.',fact:'게일어로 \'따뜻함과 열정\'이라는 뜻입니다. 같은 원액을 통만 바꿔 마무리한 형제 제품(퀸타 루반: 포트 와인 통)이 있습니다. 후속 제품은 15년 숙성한 더 라산타 15년입니다.',sh:'tall',g:'clear',l:'#8a2a24',cap:'#2b2b2b',lb:'12'},
 {id:'glenmorangie-lasanta-15',c:'highland',n:'글렌모렌지 더 라산타 15',e:'Glenmorangie The Lasanta 15 Years Old',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드',abv:43,age:'15년',cask:'버번 통 숙성 뒤 올로로소·페드로 히메네스 셰리 통 피니시',p:0,b:4,s:4,sy:2,nose:'건포도, 오렌지, 토피',pal:'셰리, 꿀, 향신료',fin:'길고 따뜻함',drink:'니트',design:'글렌모렌지의 목이 긴 병에 짙은 붉은 라벨.',fact:'라산타 12년의 후속 제품으로, 셰리 통에서 더 오래 숙성해 마무리했습니다.',sh:'tall',g:'clear',l:'#6a1a1a',cap:'#2a1a12',lb:'15'},
@@ -811,9 +812,9 @@ const B = [
 {id:'ardmore-legacy',c:'highland',n:'아드모어 레거시',e:'Ardmore Legacy',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드',abv:40,age:'표기 없음',cask:'버번 통',p:2,b:2,s:3,sy:0,nose:'부드러운 연기, 바닐라, 꿀',pal:'달콤한 피트, 몰트',fin:'중간, 연기',drink:'하이볼, 니트',design:'어두운 색 라벨.',fact:'하일랜드에서는 드물게 피트를 쓰는 증류소입니다. 아일레이보다 연기가 순합니다.',sh:'std',g:'clear',l:'#1c1c1c',cap:'#111111',lb:'A'},
 {id:'deanston-12',c:'highland',n:'딘스톤 12',e:'Deanston 12 Year Old',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드 · 둔',abv:46.3,age:'12년',cask:'버번 통',p:0,b:3,s:4,sy:0,nose:'꿀, 몰트, 레몬',pal:'토피, 바닐라, 견과',fin:'중간, 부드러움',drink:'니트',design:'흰 라벨에 증류소 건물 그림, 원통 상자.',fact:'옛 면직 공장 건물을 고쳐 만든 증류소입니다. 색소를 넣지 않고 냉각 여과도 하지 않습니다.',sh:'std',g:'clear',l:'#f1ece0',cap:'#1f3a5a',lb:'12'},
 {id:'deanston-virgin-oak',c:'highland',n:'딘스톤 버진 오크',e:'Deanston Virgin Oak',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드 · 둔',abv:46.3,age:'표기 없음',cask:'버번 통 숙성 뒤 새 아메리칸 오크 통 마무리',p:0,b:3,s:4,sy:0,nose:'레몬 껍질, 바닐라, 사과',pal:'꿀, 토피, 향신료',fin:'달콤한 오크와 향신료',drink:'니트, 하이볼',design:'투명한 병에 밝은 라벨과 증류소 그림.',fact:'버번 통에 숙성한 원액을 새 아메리칸 오크 통으로 옮겨 마무리합니다.',sh:'std',g:'clear',l:'#ede4d3',cap:'#634331',lb:'VO'},
-// 섬·아일레이
 {id:'signatory-100-ben-nevis',c:'highland',n:'시그나토리 100 프루프 벤네비스 헤빌리 피티드 5',e:'Signatory Vintage 100 Proof Edition Ben Nevis Heavily Peated 2019 5 Year Old',t:'싱글 몰트 · 캐스크 스트렝스',r:'스코틀랜드 · 하일랜드 · 포트윌리엄',abv:57.1,age:'5년(2019년 증류)',cask:'올로로소 셰리 통 숙성',p:4,b:4,s:3,sy:2,nose:'진한 피트 연기, 시나몬, 말린 과일',pal:'묵직한 연기, 셰리 단맛, 건자두',fin:'길고 스모키, 향신료',drink:'니트 한 모금 뒤 물을 조금씩',design:'투명한 키 큰 병에 검은 마개. 흰 바탕 라벨 가운데 큰 S 문장이 들어갑니다.',fact:'시그나토리 빈티지는 증류소에서 통을 사 와 직접 병에 담는 독립 병입자라, 같은 이름이라도 증류소·숙성 연수·통 번호가 병마다 다릅니다. 100 프루프 에디션은 57.1%로 맞춰 담는 시리즈로, 벤네비스가 피트를 세게 땐 원액을 어린 연수로 낸 병입니다.',sh:'std',g:'clear',l:'#efe9dc',cap:'#1a1a1a',lb:'100'},
 {id:'signatory-unchill-edradour-10',c:'highland',n:'시그나토리 언칠필터드 에드라두어 10',e:'Signatory Vintage Un-Chillfiltered Collection Edradour 2016 10 Year Old Sherry Cask',t:'싱글 몰트',r:'스코틀랜드 · 하일랜드 · 피틀로크리',abv:46,age:'10년(2016년 증류)',cask:'셰리 통 숙성',p:0,b:4,s:4,sy:3,nose:'자두, 건포도, 시나몬',pal:'토피, 캐러멜, 다크초콜릿',fin:'오크, 향신료, 말린 과일',drink:'니트',design:'투명한 키 큰 병에 은색 마개, 연노랑 라벨에 증류소 건물 그림. 검은 원통 상자에 담겨 나옵니다.',fact:'시그나토리 빈티지는 증류소에서 통을 사 와 직접 병에 담는 독립 병입자라, 같은 이름이라도 증류소·숙성 연수·통 번호가 병마다 다릅니다. 언칠필터드 컬렉션은 차갑게 거르지 않고 색소 없이 46%로 담는 시리즈입니다. 시그나토리는 2002년부터 에드라두어 증류소를 함께 운영합니다.',sh:'std',g:'clear',l:'#efe8b8',cap:'#b8b8b8',lb:'10'},
+// 섬·아일레이
 {id:'talisker-10',c:'islands',n:'탈리스커 10',e:'Talisker 10',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'10년',cask:'버번 통',p:2,b:3,s:2,sy:0,nose:'바다, 후추, 연기',pal:'후추, 말린 과일, 소금',fin:'길고 매콤함',drink:'니트, 하이볼(후추 한 꼬집)',design:'파란 마개와 섬 지도가 그려진 라벨.',fact:'스카이섬에서 가장 오래된 증류소입니다. \'바다 냄새와 후추\'로 알려진 피트 몰트입니다.',sh:'std',g:'clear',l:'#efe6cf',cap:'#1d3b63',lb:'10'},
 {id:'talisker-storm',c:'islands',n:'탈리스커 스톰',e:'Talisker Storm',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'표기 없음',cask:'리필 오크 통과 다시 깎고 태운 리필 오크 통',p:3,b:4,s:3,sy:0,nose:'바다 소금, 연기, 후추',pal:'짭짤한 연기, 향신료, 꿀',fin:'길고 매콤함',drink:'니트, 하이볼',design:'10년과 같은 병에 짙은 파란 라벨.',fact:'10년보다 연기와 후추 맛을 더 세게 만든 숙성 연수 표기 없는 제품입니다.',sh:'std',g:'clear',l:'#1a2a3a',cap:'#1a1a1a',lb:'ST'},
 {id:'talisker-18',c:'islands',n:'탈리스커 18',e:'Talisker 18',t:'싱글 몰트',r:'스코틀랜드 · 스카이섬',abv:45.8,age:'18년',cask:'버번·셰리 통',p:2,b:4,s:4,sy:1,nose:'말린 과일, 부드러운 연기, 소금',pal:'토피, 후추, 오크',fin:'아주 길고 따뜻함',drink:'니트',design:'같은 병에 짙은 금빛 라벨.',fact:'오래 숙성해 탈리스커의 연기와 후추가 부드럽게 풀렸습니다.',sh:'std',g:'clear',l:'#3a2a1a',cap:'#1a1a1a',lb:'18'},
@@ -1446,16 +1447,85 @@ function renderActive(){const el=document.getElementById('active');const a=activ
 function unsetFilter(k){if(k==='fam')state.fam='';else if(k==='nat')state.nat='all';else if(k==='band')state.band='all';else if(k==='fav')state.favOnly=false;else if(k==='q'){state.q='';document.getElementById('q').value=''}else if(k.startsWith('flav:'))state.flav.delete(k.slice(5));renderControls();renderShelves()}
 function resetFilters(){state.fam='';state.nat='all';state.band='all';state.favOnly=false;state.flav.clear();state.q='';document.getElementById('q').value='';renderControls();renderShelves();document.getElementById('q').focus({preventScroll:true})}
 // 메뉴판 이름 그대로 찾기: 대소문자·띄어쓰기·기호 무시, 흔한 줄임말
-const norm=t=>String(t).toLowerCase().normalize('NFKC').replace(/[\s·\-'’.,()&*!/]/g,'');
+const norm=t=>String(t).toLowerCase().normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/(^|[^a-z])and(?![a-z])/g,'$1').replace(/[\s·\-'’‘.,()&*!/+:]/g,'')
+  // 흔한 한글 표기 흔들림은 검색어·대상 양쪽에서 같은 꼴로 맞춘다(잉글랜드는 그대로)
+  .replace(/(^|[^잉])글랜/g,'$1글렌').replace(/쉐리/g,'셰리').replace(/버본/g,'버번').replace(/피니쉬/g,'피니시').replace(/스트랭스/g,'스트렝스').replace(/케스크/g,'캐스크');
 const ALIAS={'jw':'조니워커 johnniewalker','jd':'잭다니엘','bt':'버팔로트레이스','wt':'와일드터키','gm':'','sb':'스몰배치'};
+// 메뉴판·손님이 흔히 쓰는 다른 한글 표기(정식 표기가 이름에 들어 있으면 검색 대상에 덧붙임, 화면에는 안 보임)
+const SPELL={'블랜튼':'블랑톤 블랑튼 블란톤','글렌드로낭':'글렌드로낙 글렌드로냑','우가달':'우거다일 우가데일','맥캘란':'맥켈란 맥캘런 맥칼란','글렌모렌지':'글렌모란지',
+  '라프로익':'라프로아그 라프로이그','글렌리벳':'글렌리베트','쿨일라':'쿨라일라','부나하벤':'부나하븐','탈리스커':'탈리스카','클라이넬리시':'클라이넬리쉬',
+  '듀어스':'듀워스','잭다니엘':'잭다니엘즈','카발란':'카바란','글렌파클라스':'글렌파크라스','글렌그란트':'글렌그랜트','글렌피딕':'글렌피디치 글렌피디크','글렌알라키':'글렌알라치','글렌로티스':'글렌로시스','시그나토리':'시그너토리 시그나토리빈티지 signatory','벤네비스':'벤 네비스','에드라두어':'에드라도어 에드라두르','야마자키':'야마사키'};
+// 칵테일 술 브랜드(칵테일 검색은 쓰는 병 이름을 통해 같이 찾힘)
+Object.assign(SPELL,{'쿠앵트로':'코인트로 꼬앵뜨로 쿠엥트로 꼬엥뜨로 쿠앵뜨로 코앵트로','깔루아':'칼루아 깔루와 칼루와','예거마이스터':'예거 예가마이스터 예거마이스타',
+  '탱커레이':'탱커리 탄카레이 탱크레이','바카디':'바카르디 바까디','앱솔루트':'압솔루트 앱솔루드 압솔루뜨','스미노프':'스미르노프 스미노브',
+  '베일리스':'베일리즈 베일리','그랑 마니에르':'그랑마니에 그랑마르니에 그랜드마니에','캄파리':'깜빠리 깜파리 캄빠리','헤네시':'헤네씨 헨네시',
+  '헨드릭스':'핸드릭스 헨드릭','아페롤':'아뻬롤 아페럴','샤르트뢰즈':'샤르트르즈 샤트루즈','생제르맹':'생제르망 상제르망 세인트저메인',
+  '프란젤리코':'프란젤리꼬','드람뷔':'드람부이','샹보르':'샴보르','앙고스투라':'앙고스트라 안고스투라','페이쇼':'페이쇼드 페이샤우드',
+  '레미 마르탱':'레미마틴 레미마르땡 레미마르탕','마르텔':'마텔','호세 쿠엘보':'호세쿠에르보 쿠에르보','패트론':'페트론 파트론',
+  '돈 훌리오':'돈줄리오 돈쥴리오','하바나 클럽':'아바나클럽','캡틴 모건':'캡틴모간','벨베디어':'벨베데레 벨베디아','케텔 원':'케틀원',
+  '디카이퍼':'드카이퍼 데카이퍼','드카이퍼':'디카이퍼 데카이퍼','노일리 프랏':'노와이프라 누아이프라 노일리프라','카르파노':'까르파노',
+  '릴레':'릴렛','페르노':'페르노드','리카르':'리까르','압생트':'앱생트 압상트','마티니 로쏘':'마르티니 로쏘 마티니 로소','마티니 비앙코':'마르티니 비앙코',
+  '마티니 엑스트라':'마르티니 엑스트라','마르티니 프로세코':'마티니 프로세코','루스토':'루스타우','디플로마티코':'디플로마띠코'});
+const spellEx=t=>{const n=norm(t);let ex='';for(const [k,v] of Object.entries(SPELL))if(n.includes(norm(k)))ex+=' '+v;return ex};
 const HAY=new Map();
 function hayOf(o){let h=HAY.get(o.id);if(h)return h;let ex='';for(const [k,v] of Object.entries(ALIAS))if(v&&(norm(o.n).includes(norm(v.split(' ')[0]))))ex+=' '+k;
-  h=norm([o.n,o.e,o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ex].join(' '));HAY.set(o.id,h);return h}
+  ex+=spellEx(o.n);
+  h=norm([o.n,o.e,o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ex,trHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,o.taste,o.kind==="spirit"?o.fact:""]),enHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.drink,o.taste])].join(' '));HAY.set(o.id,h);return h}
+/* 영어·일본어 화면에서는 보이는 번역 글로도 찾는다(사전이 늦게 오면 i18nStart가 HAY·CKHAY를 비움) */
+function trHay(a){if(typeof I18N==='undefined'||!I18N.d)return '';const out=[];for(const x of a){if(!x)continue;const r=trS(String(x));if(r&&r!==x)out.push(r)}return out.join(' ')}
+/* 검색어 다듬기(2026-12-04). 지금처럼 한 덩어리로 맞는 것은 늘 그대로 찾히고, 아래는 결과를 더하기만 한다.
+   숫자+년 → 숫자, 맨 뒤 '위스키·칵테일·술'과 '들어간·넣은'은 뺌, 다른 표기 → 정식 표기(SPELL을 거꾸로), 같은 뜻(SYN),
+   한 덩어리로 아무것도 없으면 띄어 쓴 단어가 모두 맞는 것, 초성만 치면 이름 초성, 그래도 없으면 이름과 한두 글자 다른 것으로 찾고 알린다.
+   한국어 화면에서 영어로 치면 영어 사전(지역·종류·맛·마시는 법)을 받아 함께 찾는다(EN). */
+let EN=null,ENload=false;
+let ENN=null;
+const enOne=t=>{if(!ENN){ENN=new Map();for(const c of FULL_CK)if(c.e)ENN.set(norm(c.n),c.e)}return EN.s[t]||EN.s[t.replace(/\s+/g,'')]||ENN.get(norm(t))||''};
+function enHay(a){if(!EN||LANG==='en')return '';const out=[];for(const x of a){if(!x)continue;const s=String(x);const w=enOne(s);if(w){out.push(w);continue}for(const p of s.split(/ · |, |·| \/ /)){const t=enOne(p.trim());if(t)out.push(t)}}return out.join(' ')}
+function ensureEn(){if(EN||ENload||LANG==='en')return;ENload=true;fetch('i18n/en.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{EN=d;HAY.clear();CKHAY.clear();QP.k=null;if(state.q){renderShelves();renderActive()}}).catch(()=>{ENload=false})}
+const SPELL_R=(()=>{const a=[];for(const [k,v] of Object.entries(SPELL)){if(/\s/.test(k))continue;const nk=norm(k);for(const w of v.split(' ')){const nw=norm(w);if(nw.length>1&&nw!==nk&&!nk.includes(nw))a.push([nw,nk])}}return a.sort((x,y)=>y[0].length-x[0].length)})();
+const spellR=q=>{let out=q;for(const [w,k] of SPELL_R)if(q.includes(w)&&!q.includes(k))out=out.replace(w,k);return out};
+// 같은 뜻·흔한 다른 말(검색어 쪽에서만 늘림). 넓히면 결과가 많아지니 지역·맛·술 종류만 둔다
+const SYN=[['아일라','아일레이'],['스페사이드','스페이사이드'],['하일랜드','하이랜드'],['로랜드','로우랜드'],['캠벨턴','캠벨타운'],
+  ['달달','달콤 단맛'],['스모크','스모키 연기 훈연'],['스모키','스모크 연기 훈연'],['훈연','스모키 연기'],['피티드','피트'],['피티','피트'],
+  ['스카치','스코틀랜드'],['재패니즈','일본'],['아이리시','아일랜드'],['아메리칸','미국'],['타이완','대만'],['싱몰','싱글몰트'],['블렌드','블렌디드'],
+  ['보드까','보드카'],['꼬냑','코냑'],['리큐어','리큐르'],['베르뭇','베르무트'],['버무스','베르무트'],['토닉워터','토닉'],['셰리밤','셰리'],['럼주','럼'],
+  ['데낄라','데킬라 테킬라'],['테낄라','테킬라 데킬라'],['데킬라','테킬라'],['테킬라','데킬라']];
+const QSTOP=new Set(['들어간','들어가는','넣은','베이스']),QSTOP_END=new Set(['위스키','칵테일','술','종류','추천','whisky','whiskey','cocktail','cocktails']);
+function qForms(t){const f=new Set([t]);const r=spellR(t);if(r!==t)f.add(r);
+  for(const x of [...f])if(x.length>=3&&/[한향용]$/.test(x))f.add(x.slice(0,-1));
+  for(const x of [...f])for(const [k,v] of SYN)if(x.includes(k))for(const w of v.split(' '))f.add(x.replace(k,w));
+  return [...f].filter(Boolean)}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=t=>{let s='';for(const ch of String(t)){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)s+=CHO[Math.floor(c/588)]}return s};
+function qTest(P,h,n){if(P.m==='cho')return choOf(n).includes(P.c);if(P.m==='tok')return P.t.every(a=>a.some(x=>h.includes(x)));return P.a.some(x=>h.includes(x))}
+const qAny=P=>B.some(o=>qTest(P,hayOf(o),o.n))||CK.some(c=>qTest(P,ckHay(c),c.n));
+// 두 글의 글자 차이(고치기·넣기·빼기 수). lim을 넘으면 일찍 멈춤
+function lev(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>lim)return lim+1;p=c}return p[b.length]}
+// 결과가 없을 때만: 병·칵테일 이름의 한~세 낱말과 비교해 가까운 이름(최대 3개)
+function qSuggest(q){const lim=q.length<4?0:q.length<6?1:2;if(!lim)return [];const best=new Map();
+  for(const o of B.concat(CK))for(const nm of [o.n,o.e]){if(!nm)continue;const w=String(nm).split(/\s+/);
+    for(let i=0;i<w.length;i++)for(let k=i+1;k<=Math.min(w.length,i+3);k++){const ph=w.slice(i,k).join(' '),np=norm(ph);if(np.length<3||/^\d+$/.test(np))continue;
+      const d=lev(q,np,lim);if(d>lim)continue;const b=best.get(np);if(!b||d<b.d)best.set(np,{t:ph,d,c:(b?b.c:0)+1});else b.c++}}
+  return [...best.values()].sort((x,y)=>x.d-y.d||y.c-x.c).slice(0,3).map(x=>x.t)}
+const QP={k:null,v:null};
+function qMake(raw){const s=String(raw).toLowerCase().replace(/(\d+)\s*(년산|년|yo|years? old|years?)(?![a-z])/g,'$1').trim();
+  const c=s.replace(/\s/g,'');if(c.length>=2&&/^[ㄱ-ㅎ]+$/.test(c))return {m:'cho',c};
+  let w=s.split(/\s+/).filter(Boolean);const w0=w.slice();w=w.filter(x=>!QSTOP.has(x));while(w.length>1&&QSTOP_END.has(w[w.length-1]))w.pop();if(!w.length)w=w0;
+  const P={m:'full',a:[...new Set([norm(raw),...qForms(norm(w.join(' ')))])].filter(Boolean)};if(!P.a.length||qAny(P))return P;
+  if(w.length>1){const T={m:'tok',t:w.map(x=>qForms(norm(x))).filter(a=>a.length)};if(T.t.length&&qAny(T))return T}
+  const sug=qSuggest(norm(s));if(sug.length){const F={m:'full',a:qForms(norm(sug[0])),fix:sug[0],sug:sug.slice(1)};if(qAny(F))return F}
+  return P}
+function qPlan(){const k=state.q+'|'+B.length+'|'+CK.length;if(QP.k!==k){QP.k=k;QP.v=qMake(state.q)}return QP.v}
+const qHit=(h,n)=>!state.q||qTest(qPlan(),h,n);
+// 오타로 바꿔 찾았으면 위에 알리고, 다른 후보를 '혹시 이것?' 단추로
+function qFixHTML(){if(!state.q)return '';const P=qPlan();if(!P.fix)return '';
+  return `<div class="qfix"><p>"${esc(state.q)}"(으)로 찾은 것이 없어 "${esc(P.fix)}"(으)로 찾았습니다.</p>${P.sug.length?`<span>혹시 이것?</span>${P.sug.map(t=>`<button class="chip" data-sq="${esc(t)}">${esc(t)}</button>`).join('')}`:''}</div>`}
 // 검색 결과가 없을 때: 다른 보기·탭에 맞는 게 있으면 그쪽으로 가는 버튼을 보여 준다
 function emptyBox(msg){
   const q=state.q?norm(state.q):'';const tips=[];
   if(q){const v=viewOf(state.style);
-    const nW=B.filter(o=>!isSpirit(o)&&hayOf(o).includes(q)).length,nS=B.filter(o=>isSpirit(o)&&hayOf(o).includes(q)).length,nC=CK.filter(ckMatch).length;
+    const nW=B.filter(o=>!isSpirit(o)&&qHit(hayOf(o),o.n)).length,nS=B.filter(o=>isSpirit(o)&&qHit(hayOf(o),o.n)).length,nC=CK.filter(ckMatch).length;
     if(v==='whisky'&&state.style!=='all'&&nW)tips.push(`<button class="chip go" data-style="all">전체 위스키에서 ${nW}개</button>`);
     if(v!=='whisky'&&nW)tips.push(`<button class="chip go" data-view="whisky">위스키에서 ${nW}개</button>`);
     if(v!=='spirits'&&nS)tips.push(`<button class="chip go" data-view="spirits">칵테일 술에서 ${nS}개</button>`);
@@ -1466,7 +1536,7 @@ function matches(o,skipFam){
   if(state.fam&&!skipFam){const f=famBy(state.fam);if(!!f.sp===isSpirit(o)&&!f.f(o))return false}
   if(state.band!=='all'&&bandOf(o)!==state.band)return false;
   if(state.nat!=='all'&&o.nat!==state.nat)return false;
-  if(state.q){const q=norm(state.q);if(q&&!hayOf(o).includes(q))return false}
+  if(state.q&&!qHit(hayOf(o),o.n))return false;
   for(const f of state.flav){if(!FLAVS.find(x=>x.id===f).f(o))return false}
   return true;
 }
@@ -1524,7 +1594,7 @@ function renderShelves0(){
     if(!rows)continue;
     html+=`<section class="style" id="s-${s.id}" aria-label="${s.n} 진열장" style="--k:${no%4}"><div class="style-head"><div class="style-no">${String(no).padStart(2,'0')}</div><div class="style-en">${s.en}</div><h2>${s.n}</h2><p>${s.d}</p></div><div class="cabinet"><div class="track">${rows}</div></div></section>`;
   }
-  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):'')+(html||emptyBox('조건에 맞는 병이 없습니다.'));
+  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):qFixHTML())+(html||emptyBox('조건에 맞는 병이 없습니다.'));
   document.getElementById('count').textContent=`${shown} / ${B.filter(o=>state.style==='spirits'?isSpirit(o):!isSpirit(o)).length}`;
 }
 function renderFoot(){
@@ -1550,7 +1620,10 @@ const ckAbv=c=>c.abv?`약 ${c.abv[0]}~${c.abv[1]}%`:c.strength;
 // 알레르기 주의 재료: 재료 이름으로 판정
 const ALG=[[/달걀|흰자/,'달걀'],[/^크림$|아이리시 크림|우유/,'우유'],[/오르자|아몬드/,'견과(아몬드)'],[/우스터/,'생선(멸치)'],[/셀러리/,'셀러리']];
 const ckAllergy=c=>ALG.filter(([re])=>c.ing.some(i=>re.test(i))).map(a=>a[1]);
-function ckMatch(c){if(!state.q)return true;const q=norm(state.q);return norm([c.n,c.e,c.taste,c.ing.join(' '),c.base.map(b=>BASE_KO[b]||b).join(' ')].join(' ')).includes(q)}
+const CKHAY=new Map();let BYID=null;
+function ckHay(c){let h=CKHAY.get(c.id);if(h)return h;if(!BYID){BYID=new Map();for(const o of (typeof FULL_B!=='undefined'?FULL_B:B))BYID.set(o.id,o)}
+  h=norm([c.n,c.e,c.aka||'',c.taste,c.ing.join(' '),spellEx(c.ing.join(' ')),c.base.map(b=>(BASE_KO[b]||'')+' '+b).join(' '),(c.bottles||[]).map(id=>{const o=BYID.get(id);return o?o.n+' '+o.e+spellEx(o.n):''}).join(' '),trHay([c.taste,c.fact,c.glass,...c.ing,...c.base.map(b=>BASE_KO[b])]),enHay([c.taste,...c.ing,...c.base.map(b=>BASE_KO[b])])].join(' '));CKHAY.set(c.id,h);return h}
+function ckMatch(c){return qHit(ckHay(c),c.n)}
 function renderCocktails(el){
   const hit=CK.filter(ckMatch);
   const groups=[['진','gin'],['보드카','vodka'],['럼','rum'],['테킬라','tequila'],['위스키','whisky'],['브랜디·리큐르·와인 등','etc']];
@@ -1558,7 +1631,7 @@ function renderCocktails(el){
   let html='';
   for(const [gn,gid] of groups){const l=hit.filter(c=>gOf(c)===gid);if(!l.length)continue;
     html+=`<div class="ck-group"><h3 class="ck-gh">${gn} 베이스 <span>${l.length}</span></h3><div class="ckgrid">${l.map(c=>`<button class="ck" data-ck="${c.id}">${ckPic(c)}${BAR&&BAR.pick.has(c.id)?'<span class="ck-pickb">바 추천</span>':''}<b>${esc(c.n)}</b><small>${esc(c.e)}</small><span class="ck-taste">${esc(c.taste)}</span><span class="ck-meta">${esc(c.base.map(b=>BASE_KO[b]||b).join('·'))} · ${esc(ckAbv(c))}${glassOf(c.id)?' · '+esc(glassTxt(glassOf(c.id))):''}</span></button>`).join('')}</div></div>`}
-  el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
+  el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
   document.getElementById('count').textContent=`${hit.length} / ${CK.length}`;
 }
 function openCocktail(id,push){statHit(id);
@@ -1809,6 +1882,7 @@ document.addEventListener('click',e=>{
   const fv=e.target.closest('[data-fav]'); if(fv){toggleFav(fv.dataset.fav);return}
   const cm=e.target.closest('[data-cmp]'); if(cm){toggleCmp(cm.dataset.cmp);return}
   const cx=e.target.closest('[data-cmpx]'); if(cx){toggleCmp(cx.dataset.cmpx);if(location.hash==='#cmp')openCompare(false);return}
+  const sq=e.target.closest('[data-sq]'); if(sq){const qi=document.getElementById('q');qi.value=sq.dataset.sq;qi.dispatchEvent(new Event('input'));return}
   if(e.target.closest('[data-reset]')){resetFilters();return}
   const ax=e.target.closest('[data-unset]'); if(ax){unsetFilter(ax.dataset.unset);return}
   if(e.target.closest('[data-cmpclear]')){cmp=[];store.set('bb-cmp',cmp);refreshActs();renderTray();if(location.hash==='#cmp')closeDetail();return}
@@ -1831,7 +1905,10 @@ document.addEventListener('input',e=>{const f=e.target.closest('[data-nf]');if(!
   clearTimeout(nTimer);nTimer=setTimeout(()=>{saveNotes();const sv=box.querySelector('.mn-save');if(sv){sv.textContent='저장됨';setTimeout(()=>{sv.textContent=''},1500)}},400)});
 document.addEventListener('change',e=>{if(e.target.id==='nfile'){importFile(e.target.files[0]);e.target.value=''}});
 function refreshNoteActs(){document.querySelectorAll('[data-ngo]').forEach(b=>{const key=document.getElementById('mynote')?.dataset.nkey;if(!key)return;const has=!!notes[key];b.setAttribute('aria-pressed',has);b.textContent=has?'✎ 내 노트 있음':'✎ 내 노트'})}
-document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();renderShelves();renderActive()});
+// 검색은 세부 탭(싱글 몰트 등)에 갇히지 않게 전체 위스키에서 찾는다(탭이 기억돼 있어 버번을 못 찾던 문제)
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();if(/[a-z]/i.test(state.q))ensureEn();
+  if(state.q&&viewOf(state.style)==='whisky'&&state.style!=='all'){state.style='all';try{sessionStorage.setItem('bb-style','all')}catch(_){};renderControls()}
+  renderShelves();renderActive()});
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',route);
 try{const s=sessionStorage.getItem('bb-style');if(s&&(s==='all'||s==='cocktails'||STYLES.some(x=>x.id===s)))state.style=s}catch(_){}
@@ -2211,7 +2288,7 @@ function trNode(n){if(n.nodeType===3){const v=n.nodeValue;if(!HAN.test(v))return
   if(n.closest(I18N_SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())trNode(t)}
 function i18nStart(){if(LANG==='ko')return Promise.resolve();document.documentElement.lang=LANG;
   return fetch('i18n/'+LANG+'.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{I18N.d=d;I18N.pat=(d.p||[]).map(([re,out])=>[new RegExp(re),out]);
-    for(const o of FULL_B.concat(FULL_CK))if(o.n&&o.e)I18N.names.set(o.n,o.e);
+    for(const o of FULL_B.concat(FULL_CK))if(o.n&&o.e)I18N.names.set(o.n,o.e);HAY.clear();CKHAY.clear();QP.k=null;
     for(const k of ['alert','confirm','prompt']){const f=window[k].bind(window);window[k]=(m,...a)=>f(typeof m==='string'?(trS(m)??m):m,...a)}
     trNode(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else trAttrs(m.target)}})
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
