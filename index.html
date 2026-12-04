@@ -9,12 +9,18 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="위스키 백바">
 <meta property="og:description" content="국내 위스키바 선반의 위스키 300여 병과 진·럼·데킬라·리큐르 등 칵테일 술 119종, 대표 칵테일 86종. 맛·도수·병 소매가를 한눈에.">
-<meta property="og:url" content="https://mybackbar.vercel.app/">
-<meta property="og:image" content="https://mybackbar.vercel.app/og.jpg?v=20261129">
+<meta property="og:url" content="https://whiskybackbar.com/">
+<meta property="og:image" content="https://whiskybackbar.com/og.jpg?v=20261129">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://whiskybackbar.com/">
+<link rel="alternate" hreflang="ko" href="https://whiskybackbar.com/">
+<link rel="alternate" hreflang="en" href="https://whiskybackbar.com/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://whiskybackbar.com/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://whiskybackbar.com/">
+<script>/* 영어·일본어 주소는 그 주소가 대표, 바 화면은 검색에 넣지 않음 */(function(){var p=new URLSearchParams(location.search),l=p.get("lang"),c=document.querySelector("link[rel=canonical]");if(c&&(l==="en"||l==="ja"))c.href=c.href.split("?")[0]+"?lang="+l;if(p.has("bar")){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}})();</script>
 <link rel="preload" href="fonts/PretendardVariable-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap">
@@ -1951,7 +1957,7 @@ function dirty(){DASH.dirty=true;dstate()}
 function dashReset(){Object.assign(DASH,{who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:'',keeps:null,kview:'keep',kmsg:''})}
 function openDash(push){
   const head=`<div class="sheet-in dash">${CLOSE_BTN}<div><div class="d-kicker">For bars</div><h2 id="d-name">바 사장님 관리</h2><div class="d-en">손님이 보는 진열과 한 잔 가격을 직접 고칩니다</div></div>`;
-  if(HOBBY){openSheet(head+`<div class="sec"><p>이 주소는 개인 학습용 페이지라 바 관리를 쓸 수 없습니다. 바 관리는 <a href="https://mybackbar.vercel.app/#dash">mybackbar.vercel.app</a>에서 열어 주세요.</p></div></div>`,'#dash',push);return}
+  if(HOBBY){openSheet(head+`<div class="sec"><p>이 주소는 개인 학습용 페이지라 바 관리를 쓸 수 없습니다. 바 관리는 <a href="https://whiskybackbar.com/#dash">whiskybackbar.com</a>에서 열어 주세요.</p></div></div>`,'#dash',push);return}
   openSheet(head+`<div id="dashbody"></div></div>`,'#dash',push);dashPaint();
   syncLoad().then(()=>{if(SY.user&&DASH.who!==SY.user.uid)dashUser()}).catch(()=>dmsg('로그인 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'))}
 function dashOnAuth(){if(!document.getElementById('dashbody'))return;if(!SY.user){dashReset();dashPaint();return}if(DASH.who!==SY.user.uid)dashUser()}
@@ -1967,7 +1973,7 @@ async function dashOpenBar(slug,quiet){if(DASH.dirty&&!quiet&&!confirm('저장�
   try{const s=await F.getDoc(F.doc(db,'bars',slug));DASH.slug=slug;DASH.d=barData(s.exists()?s.data():{name:slug});DASH.dirty=false;DASH.msg='';dashKeeps()}
   catch(e){DASH.msg='바 정보를 불러오지 못했습니다.'}
   if(!quiet)dashPaint()}
-const barURL=slug=>'https://mybackbar.vercel.app/?bar='+slug;
+const barURL=slug=>'https://whiskybackbar.com/?bar='+slug;
 function dashPaint(){const el=document.getElementById('dashbody');if(!el)return;const u=SY.user,d=DASH.d;let h='';
   if(!u){
     if(!SY.ready&&hadSync())h=`<div class="sec"><p>로그인 상태를 확인하고 있습니다…</p></div>`;

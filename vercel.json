@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "mybackbar.vercel.app" }],
+      "destination": "https://whiskybackbar.com/:path*",
+      "permanent": true
+    }
+  ]
+}

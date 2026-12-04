@@ -6,9 +6,10 @@
 
 ## 1. 프로젝트
 - 국내 위스키바에서 자주 보는 위스키를 종류별 선반에 진열하고, 병을 누르면 맛·도수·통·병 디자인을 보여 주는 정적 페이지.
-- 공개 주소: https://mybackbar.vercel.app/ (Vercel Pro 팀 프로젝트 mybackbar, main 푸시 시 자동 배포, 빌드 없음 정적). 2026-11-24 GitHub Pages에서 옮김(Pages 약관상 상업 이용 불가)
+- 공개 주소: https://whiskybackbar.com/ (Vercel Pro 팀 프로젝트 mybackbar, main 푸시 시 자동 배포, 빌드 없음 정적). 2026-11-24 GitHub Pages에서 옮김(Pages 약관상 상업 이용 불가).
+- **도메인(2026-12-04 사용자 결정)**: 대표 whiskybackbar.com. www와 whiskeybackbar.com(www 포함)은 버셀 도메인 설정에서 대표로 308. 옛 주소 mybackbar.vercel.app는 `vercel.json` 호스트 조건으로 통째로 308(기기 노트 옮기기는 만들지 않음, 사용자 결정). 주소가 박힌 곳: og·canonical·hreflang(`?lang=`)·`barURL`·`sitemap.xml`·`robots.txt`. 바 화면(`?bar=`)은 noindex. Firebase 승인된 도메인에 새 주소가 있어야 구글 로그인이 된다.
 - 저장소: github.com/newhead84/mybackbar (공개, 브랜치는 main 하나)
-- **취미용 공개 페이지(2026-11-24 사용자 결정)**: https://newhead84.github.io/whisky-backbar/ 는 개인 학습·취미용(비상업)으로 유지. `origin`의 push 주소가 mybackbar·whisky-backbar 두 저장소라 `git push` 한 번에 같은 main이 둘 다 올라간다. whisky-backbar에서만 `.github/workflows/hobby-pages.yml`이 돌아 `bars/`·CLAUDE.md 등을 빼고 og 주소를 취미용으로 바꿔 Pages에 배포한다. 바 서비스(상업 기능)는 Vercel에만 둔다. mybackbar 저장소의 Pages는 껐다. Vercel에서 빼는 파일은 `.vercelignore`.
+- **취미용 공개 페이지(2026-11-24 사용자 결정)**: https://newhead84.github.io/whisky-backbar/ 는 개인 학습·취미용(비상업)으로 유지. `origin`의 push 주소가 mybackbar·whisky-backbar 두 저장소라 `git push` 한 번에 같은 main이 둘 다 올라간다. whisky-backbar에서만 `.github/workflows/hobby-pages.yml`이 돌아 `bars/`·CLAUDE.md·vercel.json·sitemap·robots 등을 빼고 og·canonical·hreflang 주소만 취미용으로 바꿔 Pages에 배포한다. 바 서비스(상업 기능)는 Vercel에만 둔다. mybackbar 저장소의 Pages는 껐다. Vercel에서 빼는 파일은 `.vercelignore`.
 - 빌드 없음. `index.html` 한 파일에 스타일·데이터·스크립트가 모두 있다.
   - 병 데이터 `const B = [...]`, 종류 분류 `STYLES`·`classify()`, 병 이미지 정보 `const PH = {...}`(파일·크기·참고 사진 작가·라이선스·메모).
   - `bottles/*.webp`: 병 이미지(높이 440px, 투명 배경). `fonts/`: 글꼴 파일과 라이선스 원문(`Pretendard-OFL.txt`).
