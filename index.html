@@ -1427,7 +1427,7 @@ function importFile(f){if(!f)return;if(f.size>2e6){nmsg('파일이 너무 큽니
   f.text().then(t=>{const j=JSON.parse(t);if(!j||j.app!=='whisky-backbar'||typeof j.notes!=='object')throw 0;const n=mergeNotes(j.notes);noteMsg=n?`노트 ${n}개를 합쳤습니다.`:'새로 합칠 노트가 없습니다(이미 같은 기록이 있음).';openNotes(false)}).catch(()=>nmsg('이 페이지에서 저장한 노트 파일이 아닙니다.'))}
 // 구글 로그인 동기화(Firebase). 로그인한 적 있는 기기나 노트 목록을 연 때만 SDK를 읽는다.
 // 서버에는 notes/{uid} 문서 하나(n 노트, g 지운 기록 {열쇠:지운 시각}, u 저장 시각)만 둔다. 같은 열쇠는 더 나중 시각이 이긴다.
-const FB_CFG={apiKey:"AIzaSyAZcIq7S2dk2XQAEkxv8RrlnngOX6mhMS8",authDomain:"mybackbar-ace1b.firebaseapp.com",projectId:"mybackbar-ace1b",storageBucket:"mybackbar-ace1b.firebasestorage.app",messagingSenderId:"180230490503",appId:"1:180230490503:web:f70b613a95365a09606b22"};
+const FB_CFG={apiKey:"AIzaSyAZcIq7S2dk2XQAEkxv8RrlnngOX6mhMS8",authDomain:"whiskybackbar.com",projectId:"mybackbar-ace1b",storageBucket:"mybackbar-ace1b.firebasestorage.app",messagingSenderId:"180230490503",appId:"1:180230490503:web:f70b613a95365a09606b22"};
 const FB_URL=m=>'https://www.gstatic.com/firebasejs/12.4.0/firebase-'+m+'.js';
 function cleanGone(v){const o={};if(v&&typeof v==='object')for(const [k,t] of Object.entries(v))if(/^[bc]:[a-z0-9-]{1,80}$/.test(k)&&+t>0)o[k]=+t;return o}
 let gone=(()=>{try{return cleanGone(JSON.parse(localStorage.getItem('bb-note-del')))}catch(_){return {}}})();
