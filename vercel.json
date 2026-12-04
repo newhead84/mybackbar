@@ -22,5 +22,15 @@
       "destination": "https://whiskybackbar.com/:path*",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://mybackbar-ace1b.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://mybackbar-ace1b.firebaseapp.com/__/firebase/:path*"
+    }
   ]
 }
