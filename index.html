@@ -627,11 +627,15 @@ header.top .lwrap .langs{display:none;position:absolute;top:calc(100% + 6px);rig
 header.top .langs button{min-height:22px;padding:0 7px}
 /* 오른쪽 위 언어·계정 단추 자리만큼 비움(넘치는 글은 잘림). 넓은 화면은 단추가 따로 떠 있어 비우지 않는다 */
 header.top .eyebrow{max-width:calc(100% - 196px);white-space:nowrap;overflow:hidden}
-@media (max-width:1023px){header.top .eyebrow .eb-t{display:none}}
+/* 글자 로고 2줄(2026-12-05 MOON: 'Back Bar'만 있으면 사람 이름 같은 바처럼 보임): 윗줄 Whisky, 아랫줄 BACK BAR.
+   459px 이하는 About·Story·KO·★·로그인 단추와 겹쳐서 잔 로고만 둔다(460px부터 2줄). 바 화면은 한 줄 그대로. */
+header.top .eyebrow .eb-t{display:flex;flex-direction:column;gap:3px;line-height:1.05}
+header.top .eyebrow .eb-1{font-size:10px;letter-spacing:.38em;text-transform:none;color:var(--ink-2)}
+header.top .eyebrow .eb-2{font-size:12px;letter-spacing:.3em}
+header.top .eyebrow::before{width:30px;height:30px}
+@media (max-width:1023px){header.top .eyebrow::before{width:26px;height:26px}header.top .eyebrow .eb-1{font-size:9.5px;letter-spacing:.3em}header.top .eyebrow .eb-2{font-size:11px;letter-spacing:.24em}}
+@media (max-width:459px){header.top .eyebrow .eb-t{display:none}}
 @media (min-width:1024px){header.top .eyebrow{max-width:none}}
-@media (max-width:400px),(min-width:1024px){.eb-x{display:none}}
-/* 좁은 휴대폰: 로고가 들어간 만큼 글자 사이를 좁혀 'BACK BAR'가 잘리지 않게 */
-@media (max-width:359px){header.top .eyebrow{letter-spacing:.1em;gap:6px}}
 .langs{display:flex;gap:2px}
 .langs button{min-height:26px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:600 11.5px var(--f-latin);cursor:pointer}
 .langs button[aria-pressed="true"]{color:var(--amber);background:var(--amber-soft)}
@@ -735,7 +739,7 @@ if(document.documentElement.classList.contains('agegate'))y.focus()})();</script
 <aside class="side" id="side">
 <div class="wrap side-head">
   <header class="top">
-    <div class="eyebrow"><span class="eb-t">Back Bar<span class="eb-x"> · Whisky Selection</span></span></div>
+    <div class="eyebrow" data-noi18n><span class="eb-t"><span class="eb-1">Whisky</span><span class="eb-2">Back Bar</span></span></div>
     <h1>오늘은 어떤 <em>결</em>의 위스키를 마실까요</h1>
     <p class="lede">스모키, 셰리, 달콤함, 가벼움. 원하는 맛을 고르면 선반에서 그 병들만 남습니다. 병을 누르면 도수와 숙성 통, 국내 병 소매가, 맛이 비슷한 병이 나옵니다.</p>
     <div class="stats" id="stats"></div>
