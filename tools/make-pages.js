@@ -8,10 +8,10 @@ const src=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'
 // 1) index.html에서 자료와 번역 함수를 그대로 가져온다(같은 내용을 두 군데에 적지 않으려고)
 const one=name=>{const m=new RegExp('^const '+name+' ?= ?.*$','m').exec(src);if(!m)throw new Error('없음: '+name);return m[0]};
 const block=(from,to)=>{const i=src.indexOf(from);if(i<0)throw new Error('없음: '+from);const j=src.indexOf(to,i);if(j<0)throw new Error('끝 없음: '+from);return src.slice(i,j+to.length)};
-const code=[block('const B = [','\n];'),one('SP'),one('CK'),one('PRICE'),one('PRICE_ASOF'),one('JPY_ASOF'),one('JPY'),one('DF'),one('LIM'),one('DISC'),one('DFX'),
+const code=[block('const B = [','\n];'),one('SP'),one('CK'),one('PRICE'),one('PRICE_ASOF'),one('JPY_ASOF'),one('JPY'),one('USD_ASOF'),one('USD'),one('DF'),one('LIM'),one('DISC'),one('DFX'),
   block('const DIST={','}};'),one('distOf'),'function won(v)'+block('function won(v)','\n').slice('function won(v)'.length),one('yen'),
   'const I18N={d:null,pat:[],names:new Map(),cache:new Map()},HAN=/[가-힣]/;',block('function splitTop','\n  return null}'),
-  'globalThis.X={B,SP,CK,PRICE,PRICE_ASOF,JPY_ASOF,JPY,DF,LIM,DISC,DFX,DIST,distOf,won,yen,I18N,trS};'].join('\n');
+  'globalThis.X={B,SP,CK,PRICE,PRICE_ASOF,JPY_ASOF,JPY,USD_ASOF,USD,DF,LIM,DISC,DFX,DIST,distOf,won,yen,I18N,trS};'].join('\n');
 const ctx={};vm.createContext(ctx);vm.runInContext(code,ctx);const X=ctx.X;
 const B=X.B;if(B.length<300)throw new Error('병 수가 이상함: '+B.length);
 
@@ -119,6 +119,9 @@ function priceHTML(l,o,u){const p=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[
   const krw=p?(l==='ko'?(()=>{const a=X.won(p[0]),b=X.won(p[1]);return a===b?`약 ${a} 원`:`약 ${a}~${b} 원`})():l==='en'?(p[0]===p[1]?`about KRW ${num(p[0])}`:`about KRW ${num(p[0])} to ${num(p[1])}`):(p[0]===p[1]?`約 ${num(p[0])}ウォン`:`約 ${num(p[0])}~${num(p[1])}ウォン`)):'';
   if(l==='ja'){const jt=j?(()=>{const a=X.yen(j[0]),b=X.yen(j[1]);return a===b?a:a+'~'+b.slice(1)})():'';
     return `<h2>${u.price}</h2>${j?`<p class="price"><b>約 ${jt}</b> <small>税込 · ${u.bottle(j[6]||700)}</small></p><p class="note">${u.pnote(X.JPY_ASOF,esc(j[3]))}</p>`:`<p class="note">${u.noprice}</p>`}${p?`<p class="note">${u.kr}: ${krw}（${u.bottle(p[6]||700)}）</p>`:''}${j||p?`<p class="disc">${u.disc}</p>`:''}`}
+  if(l==='en'){const us=X.USD[o.id];const ut=us?(()=>{const a='$'+Math.round(us[0]),b='$'+Math.round(us[1]);return a===b?a:a+'~'+b.slice(1)})():'';
+    const uc=us?({h:'checked at several shops',m:'checked at 2 shops',l:'one shop only, for reference'}[us[2]]||''):'';
+    return `<h2>US retail price</h2>${us?`<p class="price"><b>About ${ut}</b> <small>${u.bottle(us[6]||750)}, before sales tax</small></p><p class="note">Surveyed ${X.USD_ASOF} · based on ${esc(us[3])} · ${uc}${us[5]?' · '+esc(us[5]):''}.</p>`:`<p class="note">Checking: we have not yet found a US shop price we can confirm.</p>`}${p?`<p class="note">Retail price in Korea (reference): ${krw} (${u.bottle(p[6]||700)})</p>`:''}${us||p?`<p class="disc">${u.disc}</p>`:''}`}
   let h=`<h2>${u.price}</h2>`;
   h+=p?`<p class="price"><b>${krw}</b> <small>${u.bottle(p[6]||700)}</small></p><p class="note">${u.pnote(l==='ko'?X.PRICE_ASOF:asofEn(X.PRICE_ASOF),esc(p[3]||''))}</p>`:`<p class="note">${u.noprice}</p>`;
   if(l==='ko'&&d)h+=`<p class="note"><b>면세점</b> 약 $${d[0]} · ${d[1]>=1000?(d[1]/1000)+'L':d[1]+'ml'} 한 병 · ${esc(d[2])} 정가(할인 전, 출국 때 받음) · ${esc(d[3])}</p>`;
