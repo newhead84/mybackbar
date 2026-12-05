@@ -884,6 +884,17 @@ footer.site{line-height:1.8}
   html.menu-on .mv-paper{max-width:none;margin:0;padding:0;box-shadow:none;zoom:1}
   html.menu-on *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* 눌림·초점 공통 규칙(2026-12-06): 휴대폰 기본 탭 강조(모서리를 따르지 않는 사각형)는 끄고,
+   눌림은 모양 그대로 살짝 작아지게(transform은 모서리 반경을 지킨다), 키보드 초점 윤곽선은 그대로 둔다 */
+html{-webkit-tap-highlight-color:transparent}
+:where(button,a,summary,[role=button],label.chip):not(:disabled):active{transform:scale(.97)}
+:where(.chip,.act,.acct,.lcur,.pill,.tab,.segb,.qm-row,.tray-th>button,.tray-clear,.close){transition-property:background-color,border-color,color,transform,opacity;transition-duration:.15s}
+@media (prefers-reduced-motion:reduce){:where(button,a,summary,[role=button],label.chip):not(:disabled):active{transform:none;opacity:.75}}
+/* 터치 영역 44px: 보이는 크기는 그대로, 눌리는 자리만 넓힌다 */
+.acct,header.top .lcur,.tray-clear,button.pill{position:relative}
+.acct::after,header.top .lcur::after,.tray-clear::after,button.pill::after{content:"";position:absolute;inset:-8px -2px}
+@media (pointer:coarse){.chip:not(.ftoggle){position:relative}.chip:not(.ftoggle)::after{content:"";position:absolute;inset:-4px 0}}
+.nstar{width:44px;height:44px}
 </style>
 </head>
 <body>
