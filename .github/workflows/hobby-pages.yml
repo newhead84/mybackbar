@@ -29,6 +29,8 @@ jobs:
           # 공유 미리보기·canonical·hreflang 줄만 취미용 주소로(바 관리 안내 링크는 대표 주소 그대로)
           sed -i -E '/og:|rel="canonical"|hreflang/ s#https://whiskybackbar.com/#https://newhead84.github.io/whisky-backbar/#g' _site/index.html
           grep -c 'newhead84.github.io/whisky-backbar/' _site/index.html
+          # 취미용에는 w/·read/가 없으므로 정적 푸터 링크와 읽을거리 RSS 줄을 지운다
+          sed -i -E 's#<footer class="site" id="site-foot">.*</footer>#<footer class="site" id="site-foot"></footer>#; /application\/rss\+xml/d' _site/index.html
           # 취미용(비상업)에는 광고를 싣지 않는다: 광고 스크립트 구간을 지우고, 남아 있으면 빌드를 멈춘다(코드 안 HOBBY 조건과 두 겹)
           sed -i '/ADS:START/,/ADS:END/d' _site/index.html
           if grep -q 'googlesyndication' _site/index.html; then echo '광고 스크립트가 남아 있음'; exit 1; fi

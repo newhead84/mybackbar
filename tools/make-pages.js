@@ -175,12 +175,15 @@ ${RG.map(g=>`<h2 class="rg">${g[1][i]}</h2><ul class="cards wide">${g[2].map(x=>
 // 도수: 숫자면 %, 글이면 본 사이트와 같은 규칙(약 ○○만 % 붙임)으로 쓰고 번역한다
 const abvOf=(o,t)=>typeof o.abv==='number'?o.abv+'%':t(o.abv+(String(o.abv).startsWith('약')?'%':''));
 const crumbs=c=>c?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:c.map((x,i)=>({'@type':'ListItem',position:i+1,name:x[0],item:x[1]}))}).replace(/</g,'\\u003c')}</script>`:'';
-const head=(l,title,desc,id,crumb,U=url,extra='',img=SITE+'/og.jpg')=>`<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+// 스타일은 페이지 안에 넣는다(바깥 파일이 늦게 붙으면 글이 먼저 그려졌다가 밀려 CLS가 0.3~0.5까지 올랐음, 2026-12-05). w.css는 예전 주소용으로 남김.
+// 설명은 검색 결과에서 잘리지 않게 160자 안에서 마지막 문장 끝(. 。)까지만 쓴다. 문장 끝이 없으면 그대로.
+const clip=(d,n=160)=>{d=String(d);if(d.length<=n)return d;const c=d.slice(0,n),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('。'),c.lastIndexOf('.'));return k>n*0.5?c.slice(0,k+1).trim():d};
+const head=(l,title,desc0,id,crumb,U=url,extra='',img=SITE+'/og.jpg')=>{const desc=clip(desc0);return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${U(l,id)}">
 ${['ko','en','ja'].map(x=>`<link rel="alternate" hreflang="${x}" href="${U(x,id)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${U('ko',id)}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${U(l,id)}"><meta property="og:image" content="${img}"><meta property="og:site_name" content="${UI[l].site}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}">${crumbs(crumb)}
-${extra}<link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#0a0807"><link rel="stylesheet" href="/w/w.css"></head><body><main>`;
+${extra}<link rel="alternate" type="application/rss+xml" title="${esc(UI[l].site)} · ${esc(RU[l].name)}" href="${rurl(l,'')}rss.xml"><link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#0a0807"><style>${CSS}</style></head><body><main>`};
 const langs=(l,id)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/w/${id?id+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
 
 function priceHTML(l,o,u){const p=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[o.id]:null,j=X.JPY[o.id],d=X.DF[o.id];
@@ -234,6 +237,12 @@ const rout=l=>path.join(root,l==='ko'?'read':path.join(l,'read'));let rn=0;
 for(const l of ['ko','en','ja']){fs.rmSync(rout(l),{recursive:true,force:true});fs.mkdirSync(rout(l),{recursive:true});
   fs.writeFileSync(path.join(rout(l),'index.html'),stamp(l+'/read/',readList(l)));rn++;
   for(const a of READS){if(!/^[a-z0-9-]+$/.test(a.slug))throw new Error('slug 형식: '+a.slug);const dir=path.join(rout(l),a.slug);fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'index.html'),stamp(l+'/read/'+a.slug,readPage(l,a)));rn++}}
+// 새 글이 위로 오게(같은 날이면 reads.js 순서)
+const rss=l=>{const i=LI[l],L=READS.map((a,k)=>[a,k]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||x[1]-y[1]).map(x=>x[0]);
+  const head=`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${esc(UI[l].site)} · ${esc(RU[l].name)}</title><link>${rurl(l,'')}</link><description>${esc(RU[l].listd)}</description><language>${l}</language><atom:link href="${rurl(l,'')}rss.xml" rel="self" type="application/rss+xml"/>`;
+  const items=L.map(a=>`<item><title>${esc(a.t[i])}</title><link>${rurl(l,a.slug)}</link><guid>${rurl(l,a.slug)}</guid><pubDate>${new Date(a.date+'T09:00:00+09:00').toUTCString()}</pubDate><description>${esc(a.d[i])}</description></item>`);
+  return [head,...items,'</channel></rss>',''].join('\n')};
+for(const l of ['ko','en','ja'])fs.writeFileSync(path.join(rout(l),'rss.xml'),rss(l));
 for(const l of ['ko','en','ja']){const d=path.join(root,l==='ko'?'about':path.join(l,'about'));fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'index.html'),stamp(l+'/about/',aboutPage(l)))}
 fs.writeFileSync(LM,JSON.stringify(lmNew,null,0).replace(/\],/g,'],\n')+'\n');
 
