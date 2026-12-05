@@ -1807,14 +1807,12 @@ function famHTML(){
   if(cards.length<2)return '';
   return `<div class="fam" role="group" aria-label="맛부터 고르기"><div class="fam-h"><b>어떤 맛부터 볼까요?</b><small>${sv?'술 이름을 몰라도 괜찮아요':'지역을 몰라도 괜찮아요'}</small></div><div class="fam-g">${cards.map((c,i)=>i===0&&cards.length%2?c.html.replace('class="fcard"','class="fcard wide"'):c.html).join('')}</div></div>`}
 function helperHTML(){return `<div class="helper" role="group" aria-label="고르기 도우미"><button class="hbtn" data-quizopen><b>취향 찾기</b><small>세 가지만 고르면 세 병 추천</small></button><button class="hbtn" data-flightopen><b>비교 3잔</b><small>결이 다른 세 잔 묶음</small></button><button class="hbtn" data-mapopen><b>맛 지도</b><small>피트와 단맛으로 한눈에</small></button></div>`}
-/* 광고 자리(2026-12-04 애드센스 준비): 위스키·칵테일 술 목록의 두 번째 선반 뒤, 푸터 바로 위. 상세·19세 창·노트·바 화면·대시보드·메뉴판·취미용에는 넣지 않는다.
+/* 광고 자리(2026-12-04 애드센스 준비): 위스키·칵테일 술 목록의 두 번째 선반 뒤, 푸터 바로 위. 상세·19세 창·노트·바 화면·사장님 관리 화면·메뉴판·취미용에는 넣지 않는다.
    ADS_CLIENT(ca-pub-…)와 슬롯 번호를 넣기 전에는 아무것도 그리지 않는다. */
-const ADS_CLIENT='ca-pub-7347508502047156',ADS_SLOT={shelf:'',foot:'',dash:''};
-// 손님 바 화면(BAR)은 광고 없이 둔다(2026-12-04 사용자 결정). 사장님 관리 화면은 맨 아래 1개, 그 바가 광고 안 보기 기간이면 끈다.
-// 광고 안 보기(바 단위 기간권): bars/{slug}.adFreeUntil = 'YYYY-MM-DD'(그날까지). 운영자만 쓴다(firestore.rules). 결제 연동은 아직 없다.
-const adFree=until=>typeof until==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(until)&&until>=today();
+const ADS_CLIENT='ca-pub-7347508502047156',ADS_SLOT={shelf:'',foot:''};
+// 손님 바 화면(BAR)은 광고 없이 둔다(2026-12-04 사용자 결정). 사장님 관리 화면 광고와 광고 안 보기 이용권은 2026-12-05 사용자 결정으로 뺐다(보류).
+// bars/{slug}.adFreeUntil 칸은 firestore.rules에 남겨 두어, 바 자료를 읽을 때 받아 두고 사장 저장 때 원래 값 그대로 다시 보낸다(barData·저장).
 const adsOn=()=>!!ADS_CLIENT&&!HOBBY&&!BAR;
-const dashAdsOn=()=>!!ADS_CLIENT&&!HOBBY&&!(DASH.d&&adFree(DASH.d.adFreeUntil));
 function adHTML(k,on=adsOn()){if(!on||!ADS_SLOT[k])return '';return `<div class="adslot" data-noi18n aria-label="광고"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS_CLIENT}" data-ad-slot="${ADS_SLOT[k]}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`}
 function adFill(root,on=adsOn()){if(!on)return;root.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}})}
 function renderShelves0(){
@@ -2247,8 +2245,7 @@ function dashPaint(){const el=document.getElementById('dashbody');if(!el)return;
         <label>동네<input data-dinfo="area" maxlength="30" placeholder="예: 서울 성수동" value="${esc(d.area)}"></label>
         <label class="mn-memo">소개<textarea data-dinfo="intro" maxlength="300" rows="3" placeholder="어떤 술을 주로 내는 바인지 두세 문장으로 적어 주세요.">${esc(d.intro)}</textarea></label>
         <label class="mn-memo">맨 위 안내 한 줄<input data-dinfo="notice" maxlength="80" placeholder="예: 오늘은 새벽 2시까지 엽니다." value="${esc(d.notice)}"></label>
-        <label class="mn-memo">알림<input data-dinfo="event" maxlength="80" placeholder="예: 금요일 밤 9시, 셰리 통 위스키 세 잔 비교 시음" value="${esc(d.event)}"></label></div>
-        ${adFree(d.adFreeUntil)?`<p class="dsmall">광고 안 보기: ${esc(dotDate(d.adFreeUntil))}까지 이 바 관리 화면에 광고가 나오지 않습니다.</p>`:''}</div>
+        <label class="mn-memo">알림<input data-dinfo="event" maxlength="80" placeholder="예: 금요일 밤 9시, 셰리 통 위스키 세 잔 비교 시음" value="${esc(d.event)}"></label></div></div>
       <div class="sec"><h3>Shelf <span>진열 고르기</span></h3><p>병을 누르면 진열에 들어가고, 한 번 더 누르면 빠집니다. 처음이라면 기본 세트로 채운 뒤 이 바에 없는 병만 빼면 빠릅니다.</p>
         <div class="acts"><button class="act go" data-dbase>기본 세트로 채우기</button><button class="act" data-dclear>모두 비우기</button></div>
         <div class="dtabs" id="dtabs" role="group" aria-label="선반 고르기">${dashTabs()}</div>
@@ -2269,18 +2266,10 @@ function dashPaint(){const el=document.getElementById('dashbody');if(!el)return;
         <label class="mn-memo">사장님 연결 코드<input id="dn-code" maxlength="40" placeholder="사장님이 보내 준 코드 (나중에 넣어도 됩니다)" autocapitalize="off"></label></div>
       <div class="acts"><button class="act go" data-dnew>새 바 만들기</button><button class="act" data-dlink>이 바에 사장님 연결</button><button class="act" data-dunlink>연결 끊기</button></div>
       <p class="dsmall">'연결'과 '연결 끊기'는 위 주소 이름과 연결 코드를 씁니다.</p>
-      ${d?`<h4 class="dah">광고 안 보기 (${esc(d.name||DASH.slug)})</h4><p class="dsmall">결제를 확인한 뒤 마지막 날을 넣습니다. 비우고 저장하면 끕니다. 지금: ${adFree(d.adFreeUntil)?esc(dotDate(d.adFreeUntil))+'까지':'광고 나옴'}</p>
-      <div class="mn-form dform"><label>마지막 날<input type="date" id="dn-adfree" value="${esc(d.adFreeUntil||'')}"></label></div><div class="acts"><button class="act" data-dadfree>기간 저장</button></div>`:''}
       <h4 class="dah">받은 요청</h4><p class="dsmall">정보 수정·술 추가 요청입니다. 처리한 것은 '처리함', 쓸모없는 것은 '버림'을 누르면 목록에서 빠집니다.</p>
       <div class="acts"><button class="act" data-drep>불러오기</button></div><div class="dreps" id="dreps"></div></div>`;
   h+=`<p class="nmsg" id="dmsg" role="status">${esc(DASH.msg)}</p>`;
-  if(dashAdsOn())h+=adHTML('dash',true);
-  el.innerHTML=h;dstate();adFill(el,dashAdsOn())}
-async function dashAdFree(){const d=DASH.d;if(!d||!DASH.slug)return;const v=(document.getElementById('dn-adfree').value||'').trim();
-  if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return dmsg('날짜를 고르거나 비워 주세요.');
-  const {F,db}=await syncLoad();
-  try{await F.setDoc(F.doc(db,'bars',DASH.slug),{adFreeUntil:v,u:F.serverTimestamp()},{merge:true});d.adFreeUntil=v;DASH.msg=v?`광고 안 보기를 ${dotDate(v)}까지로 저장했습니다.`:'광고 안 보기를 껐습니다.';dashPaint()}
-  catch(e){dmsg('저장하지 못했습니다. 운영자 권한과 인터넷 연결을 확인해 주세요. 바 정보에 저장하지 않은 변경이 있으면 먼저 저장해 주세요.')}}
+  el.innerHTML=h;dstate()}
 const REP_K={info:'잘못된 정보',price:'가격',img:'병 그림',etc:'그 밖에',new:'새 술'};
 async function dashReports(){const el=document.getElementById('dreps');if(!el)return;el.innerHTML='<p>불러오는 중…</p>';
   try{const {F,db}=await syncLoad();const s=await F.getDocs(F.query(F.collection(db,'reports'),F.where('st','==','new'),F.limit(100)));
@@ -2348,7 +2337,6 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(b=by('[data-dbar]')){dashOpenBar(b.dataset.dbar);return}
   if(b=by('[data-dnew]')){dashNew();return}
   if(b=by('[data-dlink]')){dashLink(false);return}
-  if(b=by('[data-dadfree]')){dashAdFree();return}
   if(b=by('[data-drep]')){dashReports();return}
   if(b=by('[data-drst]')){const box=b.closest('[data-rid]');if(box)dashRepSet(box.dataset.rid,b.dataset.drst,box);return}
   if(b=by('[data-dunlink]')){dashLink(true);return}
