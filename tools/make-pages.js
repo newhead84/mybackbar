@@ -82,7 +82,7 @@ article h2{font-size:17px;margin:30px 0 8px;color:var(--ink)}article p{font-size
 .cap{font-size:12px;color:var(--ink-3);margin:6px 0 0}.rmeta{font-size:13px;color:var(--ink-3);margin:8px 0 0}
 .toc{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}.toc b{font-size:13px;color:var(--amber)}.toc ol{margin:6px 0 0;padding-left:20px;line-height:1.9;font-size:14px}.toc a{color:var(--ink);text-decoration:none}
 .fig{border:1px solid var(--line);border-radius:12px;margin:22px 0 4px;padding:14px 10px 10px;text-align:center}.fig div{display:flex;justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap}.fig img{height:130px;width:auto}
-.cards{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cards.wide{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.cards.one{grid-template-columns:minmax(0,320px)}
+.cards{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cards.wide{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.cards.one{grid-template-columns:minmax(0,320px)}.cards.two{grid-template-columns:repeat(2,minmax(0,320px))}
 .cards a{display:block;height:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink)}.cards img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
 .cards b{display:block;padding:9px 11px 2px;font-size:14px;word-break:keep-all}.cards small{display:block;padding:0 11px 11px;font-size:12.5px;line-height:1.55;color:var(--ink-3)}
 .nums{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nums li{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}.nums b{display:block;font-size:22px;color:var(--amber)}.nums span{font-size:12px;color:var(--ink-3)}
@@ -130,14 +130,21 @@ const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나�
 const rurl=(l,slug)=>`${SITE}${pre(l)}/read/${slug?slug+'/':''}`;
 const rlangs=(l,slug)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/read/${slug?slug+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
 // 표지 사진 출처(자료 폴더 '사진 픽사베이 2026-12-06/출처.md'). 표지를 바꾸면 같이 고친다.
-const COVBY={'sherry-cask':'Pexels','order-at-bar':'Michelle-Maria',peat:'bernswaelz',types:'Hans','japanese-whisky':'saxonrider','highball-mizuwari':'miguelbarrera3'};
+const COVBY={'sherry-cask':'Pexels','order-at-bar':'Michelle-Maria',peat:'bernswaelz',types:'Hans','japanese-whisky':'saxonrider','highball-mizuwari':'miguelbarrera3',glossary:'Broesis','how-whisky-is-made':'eitamasui','how-to-drink':'StockSnap'};
+// 읽을거리 묶음(목록·'이어서 읽기' 순서). 새 글은 꼭 한 묶음에 넣는다.
+const RG=[['start',['처음 읽기','Start here','はじめに'],['glossary','how-whisky-is-made','types','label']],['taste',['맛과 통','Taste and casks','味と樽'],['sherry-cask','peat']],['bar',['바에서','At the bar','バーで'],['order-at-bar','how-to-drink','highball-mizuwari']],['japan',['일본 위스키','Japanese whisky','日本のウイスキー'],['japanese-whisky']]];
+{const all=RG.flatMap(g=>g[2]);for(const a of READS)if(!all.includes(a.slug))throw new Error('묶음에 없는 글: '+a.slug);for(const x of all)if(!READS.find(a=>a.slug===x))throw new Error('없는 글: '+x)}
+const rgOf=slug=>RG.find(g=>g[2].includes(slug));
+const NEXT1={'how-to-drink':'highball-mizuwari'};   // 글 안에서 '따로 정리한 글'이라고 가리킨 글을 맨 앞에
+const nextOf=a=>{const g=rgOf(a.slug)[2],ord=[...(NEXT1[a.slug]?[NEXT1[a.slug]]:[]),...g,...RG.flatMap(x=>x[2]).filter(x=>!g.includes(x))];return [...new Set(ord)].filter(x=>x!==a.slug).map(x=>READS.find(r=>r.slug===x))};
 // 라벨 글 표지(직접 찍은 사진, 번호는 그림에 찍음)의 번호별 설명
 const LBLKEY={"ko":["사진 속 라벨 읽기",[["증류소·브랜드 이름","킬커란, 글렌알라키. 만든 곳의 이름을 가장 크게 적습니다."],["산지","캠벨타운, 스페이사이드. 스코틀랜드 안의 위스키 산지 이름입니다."],["종류","싱글 몰트 스카치 위스키. 한 증류소에서 보리 몰트만으로 만든 스코틀랜드 위스키라는 뜻입니다."],["숙성 연수","12 YEARS OLD. 병에 든 원액 가운데 가장 어린 것도 12년 넘게 익었다는 뜻입니다. 킬커란 병처럼 연수를 적지 않은 병도 있습니다."],["도수","58.3%, 46%. 40~46%가 흔하고, 58.3%처럼 높으면 물을 거의 타지 않고 병에 담은 경우가 많습니다."],["용량","70cl/700ml. 70cl과 700ml은 같은 양입니다."],["맛 표시","HEAVILY PEATED. 피트(이탄) 연기 맛이 강하다는 뜻입니다."],["스몰 배치","SMALL BATCH. 적은 양씩 묶어 병에 담았다는 표시입니다. 묶음마다 맛이 조금씩 다를 수 있습니다."],["만드는 방식","NO COLOUR ADDED는 색을 맞추는 캐러멜 색소를 넣지 않았다는 뜻이고, NON-CHILL FILTERED는 차갑게 식혀 거르는 과정(냉각 여과)을 거치지 않았다는 뜻입니다."]]],"en":["Reading the labels in the photo",[["Distillery or brand","Kilkerran, GlenAllachie. The maker’s name is usually the largest text."],["Region","Campbeltown, Speyside. Whisky regions within Scotland."],["Type","Single malt Scotch whisky: Scotch made only from malted barley at a single distillery."],["Age","12 Years Old: even the youngest whisky in the bottle was matured for at least 12 years. Some bottles, like the Kilkerran, carry no age."],["Strength","58.3%, 46%. 40 to 46% is common; a figure as high as 58.3% usually means little or no water was added before bottling."],["Volume","70cl/700ml. 70cl and 700ml are the same amount."],["Style","Heavily Peated: a strong peat smoke character."],["Small batch","Bottled in small lots; the taste can vary slightly from batch to batch."],["Production notes","No Colour Added means no caramel colouring was used; Non-Chill Filtered means the whisky was not chilled and filtered before bottling."]]],"ja":["写真のラベルを読む",[["蒸溜所・ブランド名","キルケラン、グレンアラヒー。造り手の名前がいちばん大きく書かれます。"],["産地","キャンベルタウン、スペイサイド。スコットランドの中のウイスキー産地の名前です。"],["種類","シングルモルト・スコッチウイスキー。ひとつの蒸溜所で大麦麦芽だけから造ったスコットランドのウイスキーという意味です。"],["熟成年数","12 YEARS OLD。瓶の中でいちばん若い原酒も12年以上熟成したという意味です。キルケランのように年数を書かないボトルもあります。"],["度数","58.3%、46%。40〜46%が一般的で、58.3%のように高いものは、ほとんど加水せずに瓶詰めした場合が多いです。"],["容量","70cl/700ml。70clと700mlは同じ量です。"],["味の表示","HEAVILY PEATED。ピート（泥炭）のスモーキーさが強いという意味です。"],["スモールバッチ","SMALL BATCH。少量ずつまとめて瓶詰めしたという表示です。バッチごとに味が少し違うことがあります。"],["造り方","NO COLOUR ADDEDは色を整えるカラメル色素を加えていないこと、NON-CHILL FILTEREDは冷やしてろ過する工程（冷却ろ過）をしていないことを表します。"]]]};
 const covCap=(l,slug)=>COVBY[slug]?`<figcaption class="cap">${RU[l].cov}: ${COVBY[slug]} · Pixabay</figcaption>`:slug==='label'?`<figcaption class="lblkey"><b>${LBLKEY[l][0]}</b><ol>${LBLKEY[l][1].map((x,i)=>`<li><i>${i+1}</i><span><b>${esc(x[0])}</b> ${esc(x[1])}</span></li>`).join('')}</ol></figcaption>`:'';
 const cover=slug=>`/img/read/${slug}.webp`;   // 글 표지 삽화(1200×675, 직접 만든 그림)
 const relOf=o=>o.p>=2?'peat':o.sy>=2?'sherry-cask':/버번|라이|테네시|아메리칸/.test(o.t)?'types':'label';   // 병 페이지 아래 '관련 글'(앱의 relRead와 같은 판정)
+const relOf2=o=>o.c==='japan'?'japanese-whisky':/하이볼/.test(o.drink)?'how-to-drink':/캐스크 스트렝스|싱글 캐스크/.test(o.t)||o.age==='표기 없음'?'glossary':'how-whisky-is-made';   // 두 번째 글(앱 relRead2와 같은 판정)
 const card=(l,a,i)=>`<li><a href="${pre(l)}/read/${a.slug}/"><img src="${cover(a.slug)}" alt="" width="1200" height="675" loading="lazy"><b>${esc(a.t[i])}</b><small>${esc(a.k[i])} · ${RU[l].min(rmin(l,a))}</small></a></li>`;
-const rel=(l,o)=>{const a=READS.find(x=>x.slug===relOf(o));return a?`<h2>${RU[l].rel}</h2><ul class="cards one">${card(l,a,LI[l])}</ul>`:''};
+const rel=(l,o)=>{const L=[relOf(o),relOf2(o)].map(k=>READS.find(x=>x.slug===k)).filter(Boolean);return L.length?`<h2>${RU[l].rel}</h2><ul class="cards two">${L.map(a=>card(l,a,LI[l])).join('')}</ul>`:''};
 // 읽는 시간: 한국어·일본어는 500자, 영어는 220단어에 1분
 function rmin(l,a){const i=LI[l],txt=[a.d[i]].concat(...a.s.map(s=>[s.h[i]].concat((s.p||[]).map(p=>p[i]),(s.box||[]).map(b=>b[0][i]+b[1][i])))).join(' ');
   return Math.max(1,Math.round(l==='en'?txt.split(/\s+/).length/220:txt.replace(/\s/g,'').length/500))}
@@ -158,12 +165,12 @@ ${toc}
 ${secs}
 <h2 id="pick">${r.shelf}</h2><p>${esc(a.pk[i])}</p><ul class="pick">${picks}</ul>
 <p><a class="go" href="${home}">${esc(a.go[0][i])}</a></p>
-<h2>${r.next}</h2><ul class="cards">${READS.filter(x=>x!==a).map(x=>card(l,x,i)).join('')}</ul></article>
+<h2>${r.next}</h2><ul class="cards">${nextOf(a).map(x=>card(l,x,i)).join('')}</ul></article>
 <footer>${u.foot}${orig(l,u,a.slug,rurl)}</footer></main></body></html>\n`}
 function readList(l){const u=UI[l],r=RU[l],i=LI[l];
   return head(l,`${r.name} | ${u.site}`,r.listd,'',[[u.site,SITE+u.home],[r.name,rurl(l,'')]],rurl,'',SITE+cover(READS[0].slug))+`
 <nav>${rlangs(l,'')}<a href="${u.home}">${u.site}</a> › ${r.name}</nav><h1>${r.name}</h1><p>${r.listd}</p>
-<ul class="cards wide">${READS.map(a=>`<li><a href="${pre(l)}/read/${a.slug}/"><img src="${cover(a.slug)}" alt="" width="1200" height="675" loading="lazy"><b>${esc(a.t[i])}</b><small>${esc(a.d[i])}</small></a></li>`).join('')}</ul>
+${RG.map(g=>`<h2 class="rg">${g[1][i]}</h2><ul class="cards wide">${g[2].map(x=>READS.find(r=>r.slug===x)).map(a=>`<li><a href="${pre(l)}/read/${a.slug}/"><img src="${cover(a.slug)}" alt="" width="1200" height="675" loading="lazy"><b>${esc(a.t[i])}</b><small>${esc(a.d[i])}</small></a></li>`).join('')}</ul>`).join('')}
 <footer>${u.foot}${orig(l,u,'',rurl)}</footer></main></body></html>\n`}
 // 도수: 숫자면 %, 글이면 본 사이트와 같은 규칙(약 ○○만 % 붙임)으로 쓰고 번역한다
 const abvOf=(o,t)=>typeof o.abv==='number'?o.abv+'%':t(o.abv+(String(o.abv).startsWith('약')?'%':''));
