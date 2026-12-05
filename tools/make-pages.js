@@ -1,0 +1,122 @@
+// 병마다 검색에 잡히는 정적 페이지를 만든다: node tools/make-pages.js
+// index.html의 병 자료와 i18n 사전을 읽어 /w/{id}/, /en/w/{id}/, /ja/w/{id}/ 와 sitemap.xml의 병 페이지 구간을 다시 쓴다.
+// 병·가격·이야기·번역을 고친 날에는 다시 돌리고 결과를 함께 커밋한다. 버셀에는 빌드가 없다(만든 파일을 그대로 올림).
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const root=path.resolve(__dirname,'..'),SITE='https://whiskybackbar.com';
+const src=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+
+// 1) index.html에서 자료와 번역 함수를 그대로 가져온다(같은 내용을 두 군데에 적지 않으려고)
+const one=name=>{const m=new RegExp('^const '+name+' ?= ?.*$','m').exec(src);if(!m)throw new Error('없음: '+name);return m[0]};
+const block=(from,to)=>{const i=src.indexOf(from);if(i<0)throw new Error('없음: '+from);const j=src.indexOf(to,i);if(j<0)throw new Error('끝 없음: '+from);return src.slice(i,j+to.length)};
+const code=[block('const B = [','\n];'),one('SP'),one('CK'),one('PRICE'),one('PRICE_ASOF'),one('JPY_ASOF'),one('JPY'),one('DF'),one('LIM'),one('DISC'),one('DFX'),
+  block('const DIST={','}};'),one('distOf'),'function won(v)'+block('function won(v)','\n').slice('function won(v)'.length),one('yen'),
+  'const I18N={d:null,pat:[],names:new Map(),cache:new Map()},HAN=/[가-힣]/;',block('function splitTop','\n  return null}'),
+  'globalThis.X={B,SP,CK,PRICE,PRICE_ASOF,JPY_ASOF,JPY,DF,LIM,DISC,DFX,DIST,distOf,won,yen,I18N,trS};'].join('\n');
+const ctx={};vm.createContext(ctx);vm.runInContext(code,ctx);const X=ctx.X;
+const B=X.B;if(B.length<300)throw new Error('병 수가 이상함: '+B.length);
+
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dict={};for(const l of ['en','ja'])dict[l]=JSON.parse(fs.readFileSync(path.join(root,'i18n',l+'.json'),'utf8'));
+const miss={en:new Set(),ja:new Set()};
+function useLang(l){X.I18N.cache.clear();X.I18N.names.clear();if(l==='ko'){X.I18N.d=null;return}
+  X.I18N.d=dict[l];X.I18N.pat=(dict[l].p||[]).map(([re,out])=>[new RegExp(re),out]);for(const o of B.concat(X.SP,X.CK))if(o.n&&o.e)X.I18N.names.set(o.n,o.e)}
+// 한국어 원문을 그 언어로. 사전에 없으면 한국어 그대로 두고 빠진 것으로 센다.
+function T(l,s){if(l==='ko'||!s)return s;const r=X.trS(s);if(r==null){miss[l].add(s);return s}return r}
+
+// 2) 페이지에만 쓰는 고정 문구
+const UI={
+ ko:{site:'위스키 백바',home:'/',title:o=>`${o.n} (${o.e}): 맛·숙성·이야기 | 위스키 백바`,taste:'테이스팅 노트',nose:'향',pal:'맛',fin:'여운',drink:'마시기',cask:'숙성 통',design:'병 디자인',story:'알아 두면 좋은 이야기',maker:n=>`${n} 이야기`,
+   price:'국내 병 소매가',bottle:ml=>`${ml}ml 한 병`,pnote:(asof,srcs)=>`${asof} 조사 · ${srcs} 기준. 판매처와 행사에 따라 달라집니다. 바에서 파는 한 잔 값이 아닙니다.`,noprice:'아직 믿을 만한 국내 판매가를 찾지 못했습니다.',
+   go:'선반에서 보기: 비슷한 병·칵테일·내 노트',sib:'같은 증류소의 다른 병',near:'같은 지역의 다른 병',all:'위스키 전체 목록',lim:'한정판',dfx:'면세 전용',
+   foot:'19세 미만 청소년에게 술을 판매·제공할 수 없습니다. 지나친 음주는 건강에 해롭습니다. 광고·협찬 없이 참고용으로 정리한 정보입니다.',
+   desc:o=>`${o.n}(${o.e}): ${o.r}, ${o.t}, ${o.abv}%. 향 ${o.nose}. 맛 ${o.pal}. 숙성 통, 병 디자인, 국내 병 소매가 범위.`,
+   list:'위스키 전체 목록',listd:'위스키 백바에 진열한 위스키를 이름순으로 모았습니다. 병을 누르면 맛·숙성 통·이야기·국내 병 소매가를 볼 수 있습니다.'},
+ en:{site:'Whisky Backbar',home:'/?lang=en',title:o=>`${o.e}: tasting notes, casks and story | Whisky Backbar`,taste:'Tasting notes',nose:'Nose',pal:'Palate',fin:'Finish',drink:'Serve',cask:'Casks',design:'Bottle design',story:'Good to know',maker:n=>`The story of ${n}`,
+   price:'Retail price in Korea',bottle:ml=>`${ml}ml bottle`,pnote:(asof,srcs)=>`Surveyed ${asof}. Prices vary by shop and promotion. This is not the price of a glass at a bar.`,noprice:'No reliable retail price in Korea has been found yet.',
+   go:'See it on the shelf: similar bottles, cocktails, my notes',sib:'More from the same maker',near:'More from the same region',all:'All whiskies',lim:'Limited edition',dfx:'Travel retail',
+   foot:'Alcohol may not be sold or served to minors. Excessive drinking is harmful to your health. Reference information with no advertising or sponsorship. The original text is Korean; this translation is for reference.',
+   desc:(o,t)=>`${o.e}: ${t(o.r)}, ${t(o.t)}, ${o.abv}%. Nose: ${t(o.nose)}. Palate: ${t(o.pal)}. Casks, bottle design and retail price range in Korea.`,
+   list:'All whiskies',listd:'Every whisky on the Whisky Backbar shelf, in alphabetical order. Open a bottle for tasting notes, casks, its story and the retail price range in Korea.'},
+ ja:{site:'ウイスキーバックバー',home:'/?lang=ja',title:o=>`${o.e}：味わい・熟成樽・ストーリー | ウイスキーバックバー`,taste:'テイスティングノート',nose:'香り',pal:'味わい',fin:'余韻',drink:'飲み方',cask:'熟成樽',design:'ボトルデザイン',story:'知っておきたい話',maker:n=>`${n}の物語`,
+   price:'日本での小売価格',bottle:ml=>`${ml}ml 1本`,pnote:(asof,srcs)=>`${asof}調査 · ${srcs} 基準。最安値から掲載店の中央値までの範囲です。販売店・セールによって変わります。バーで提供される1杯の価格ではありません。`,noprice:'日本の販売店で確認できた価格がまだありません。',
+   kr:'韓国での小売価格（参考）',go:'棚で見る：似たボトル・カクテル・マイノート',sib:'同じ造り手のボトル',near:'同じ地域のボトル',all:'ウイスキー一覧',lim:'限定品',dfx:'免税店限定',
+   foot:'20歳未満の飲酒は法律で禁じられています。飲みすぎは健康を害します。広告・協賛のない参考情報です。原文は韓国語で、翻訳は参考用です。',
+   desc:(o,t)=>`${o.e}：${t(o.r)}、${t(o.t)}、${o.abv}%。香り：${t(o.nose)}。味わい：${t(o.pal)}。熟成樽、ボトルデザイン、小売価格の目安。`,
+   list:'ウイスキー一覧',listd:'ウイスキーバックバーの棚に並ぶウイスキーをアルファベット順にまとめました。ボトルを開くと味わい・熟成樽・ストーリー・小売価格の目安を見られます。'}};
+const pre=l=>l==='ko'?'':'/'+l;                       // 주소 앞머리
+const url=(l,id)=>`${SITE}${pre(l)}/w/${id?id+'/':''}`;
+const asofEn=s=>{const m=/(\d+)년 (\d+)월/.exec(s);return m?['January','February','March','April','May','June','July','August','September','October','November','December'][m[2]-1]+' '+m[1]:s};
+const num=n=>Number(n).toLocaleString('en-US');
+const CSS=`:root{--bg:#0a0807;--ink:#f5eee5;--ink-2:#c8bdb0;--ink-3:#8f8478;--line:rgba(255,236,210,.10);--amber:#f2aa4c}
+@font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable-subset.woff2) format('woff2');font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;overflow-wrap:anywhere}
+html[lang=ko] body{word-break:keep-all}html[lang=ja] body{font-family:system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI',sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 20px 48px}a{color:var(--amber)}
+nav{font-size:13px;color:var(--ink-3);margin-bottom:14px}nav a{color:var(--ink-2);text-decoration:none}
+.hero{display:flex;gap:18px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px}
+.hero img{height:200px;width:auto;max-width:38%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(242,170,76,.25))}
+h1{font-size:26px;margin:0 0 2px;line-height:1.25}.en{color:var(--ink-3);font-size:14px;margin:0 0 10px}
+.meta,.sib{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.meta li{font-size:12.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+h2{font-size:15px;margin:26px 0 8px}p{margin:0 0 8px;color:var(--ink-2)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;color:var(--ink-2)}dt{color:var(--ink-3)}dd{margin:0}
+.price b{color:var(--ink);font-size:18px}.note{font-size:12.5px;color:var(--ink-3)}
+.go{display:inline-block;margin-top:22px;background:var(--amber);color:#120d09;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}
+.sib a{display:block;font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.lang{float:right;font-size:12px}.lang a{color:var(--ink-3);text-decoration:none;margin-left:8px}
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink-3)}`;
+const head=(l,title,desc,id)=>`<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url(l,id)}">
+${['ko','en','ja'].map(x=>`<link rel="alternate" hreflang="${x}" href="${url(x,id)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${url('ko',id)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url(l,id)}"><meta property="og:image" content="${SITE}/og.jpg">
+<link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#0a0807"><link rel="stylesheet" href="/w/w.css"></head><body><main>`;
+const langs=(l,id)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/w/${id?id+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
+
+function priceHTML(l,o,u){const p=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[o.id]:null,j=X.JPY[o.id],d=X.DF[o.id];
+  const krw=p?(l==='ko'?(()=>{const a=X.won(p[0]),b=X.won(p[1]);return a===b?`약 ${a} 원`:`약 ${a}~${b} 원`})():l==='en'?(p[0]===p[1]?`about KRW ${num(p[0])}`:`about KRW ${num(p[0])} to ${num(p[1])}`):(p[0]===p[1]?`約 ${num(p[0])}ウォン`:`約 ${num(p[0])}~${num(p[1])}ウォン`)):'';
+  if(l==='ja'){const jt=j?(()=>{const a=X.yen(j[0]),b=X.yen(j[1]);return a===b?a:a+'~'+b.slice(1)})():'';
+    return `<h2>${u.price}</h2>${j?`<p class="price"><b>約 ${jt}</b> <small>税込 · ${u.bottle(j[6]||700)}</small></p><p class="note">${u.pnote(X.JPY_ASOF,esc(j[3]))}</p>`:`<p class="note">${u.noprice}</p>`}${p?`<p class="note">${u.kr}: ${krw}（${u.bottle(p[6]||700)}）</p>`:''}`}
+  let h=`<h2>${u.price}</h2>`;
+  h+=p?`<p class="price"><b>${krw}</b> <small>${u.bottle(p[6]||700)}</small></p><p class="note">${u.pnote(l==='ko'?X.PRICE_ASOF:asofEn(X.PRICE_ASOF),esc(p[3]||''))}</p>`:`<p class="note">${u.noprice}</p>`;
+  if(l==='ko'&&d)h+=`<p class="note"><b>면세점</b> 약 $${d[0]} · ${d[1]>=1000?(d[1]/1000)+'L':d[1]+'ml'} 한 병 · ${esc(d[2])} 정가(할인 전, 출국 때 받음) · ${esc(d[3])}</p>`;
+  return h}
+
+function page(l,o){const u=UI[l],t=s=>T(l,s),name=l==='ko'?o.n:o.e,d=X.distOf(o);
+  const sibs=(d?B.filter(x=>x.id!==o.id&&X.distOf(x)===d):B.filter(x=>x.id!==o.id&&x.r===o.r)).slice(0,8);
+  const tags=[t(o.t),t(o.r),o.abv+'%',t(o.age)].concat(X.LIM[o.id]?[u.lim]:[],X.DFX.has(o.id)?[u.dfx]:[]).filter(Boolean);
+  return head(l,u.title(o),l==='ko'?u.desc(o):u.desc(o,t),o.id)+`
+<nav>${langs(l,o.id)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/w/">${u.all}</a> › ${esc(name)}</nav>
+<div class="hero"><img src="/bottles/${o.id}.webp" alt="${esc(name)}" height="200" loading="eager">
+<div><h1>${esc(name)}</h1><p class="en">${esc(l==='ko'?o.e:o.n)}</p><ul class="meta">${tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+<h2>${u.taste}</h2><dl><dt>${u.nose}</dt><dd>${esc(t(o.nose))}</dd><dt>${u.pal}</dt><dd>${esc(t(o.pal))}</dd><dt>${u.fin}</dt><dd>${esc(t(o.fin))}</dd><dt>${u.drink}</dt><dd>${esc(t(o.drink))}</dd></dl>
+<h2>${u.cask}</h2><p>${esc(t(o.cask))}</p>
+<h2>${u.design}</h2><p>${esc(t(o.design))}</p>
+<h2>${u.story}</h2><p>${esc(t(o.fact))}</p>
+${d?`<h2>${esc(l==='ko'?u.maker(d.n):t(d.n+' 이야기'))}</h2><p>${esc(t(d.s))}</p>`:''}
+${priceHTML(l,o,u)}
+<p><a class="go" href="${u.home}#b-${o.id}">${u.go}</a></p>
+${sibs.length?`<h2>${d?u.sib:u.near}</h2><ul class="sib">${sibs.map(x=>`<li><a href="${pre(l)}/w/${x.id}/">${esc(l==='ko'?x.n:x.e)}</a></li>`).join('')}</ul>`:''}
+<footer>${u.foot}</footer></main></body></html>\n`}
+
+function listPage(l){const u=UI[l],rows=B.slice().sort((a,b)=>(l==='ko'?a.n.localeCompare(b.n,'ko'):a.e.localeCompare(b.e,'en')));
+  return head(l,`${u.list} | ${u.site}`,u.listd,'')+`
+<nav>${langs(l,'')}<a href="${u.home}">${u.site}</a> › ${u.all}</nav><h1>${u.list}</h1><p>${u.listd}</p>
+<ul class="sib">${rows.map(x=>`<li><a href="${pre(l)}/w/${x.id}/">${esc(l==='ko'?x.n:x.e)}</a></li>`).join('')}</ul>
+<footer>${u.foot}</footer></main></body></html>\n`}
+
+// 3) 쓰기: 예전 결과를 지우고 다시 만든다(없어진 병의 페이지가 남지 않게)
+const out=l=>path.join(root,l==='ko'?'w':path.join(l,'w'));let n=0;
+for(const l of ['ko','en','ja']){useLang(l);fs.rmSync(out(l),{recursive:true,force:true});fs.mkdirSync(out(l),{recursive:true});
+  if(l==='ko')fs.writeFileSync(path.join(out(l),'w.css'),CSS+'\n');   // 세 언어가 같은 스타일 파일을 쓴다
+  fs.writeFileSync(path.join(out(l),'index.html'),listPage(l));
+  for(const o of B){if(!/^[a-z0-9-]+$/.test(o.id))throw new Error('id 형식: '+o.id);const dir=path.join(out(l),o.id);fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'index.html'),page(l,o));n++}}
+
+// 4) sitemap.xml: 표시 사이 구간만 다시 쓴다
+const sm=path.join(root,'sitemap.xml');let xml=fs.readFileSync(sm,'utf8');const A='<!-- W:START -->',Z='<!-- W:END -->';
+const ent=id=>['ko','en','ja'].map(l=>`  <url><loc>${url(l,id)}</loc>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${url(x,id)}"/>`).join('')}</url>`).join('\n');
+const body=A+'\n'+[''].concat(B.map(o=>o.id)).map(ent).join('\n')+'\n'+Z;
+xml=xml.includes(A)?xml.slice(0,xml.indexOf(A))+body+xml.slice(xml.indexOf(Z)+Z.length):xml.replace('</urlset>',body+'\n</urlset>');
+fs.writeFileSync(sm,xml);
+console.log(`병 ${B.length}개 · 페이지 ${n+3}장 · 번역 빠짐 en ${miss.en.size} · ja ${miss.ja.size}`);
+if(process.argv.includes('--miss'))for(const l of ['en','ja'])for(const s of miss[l])console.log(l,'|',s);
