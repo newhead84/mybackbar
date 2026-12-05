@@ -189,7 +189,7 @@ h1 em{font-style:normal;color:var(--amber)}
 }
 .sheet-in{padding:18px 24px 36px;display:flex;flex-direction:column;gap:22px}
 .close{position:sticky;top:6px;align-self:flex-end;margin:0 -8px -50px 0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(20,15,11,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;z-index:3;display:grid;place-items:center}
-.d-hero{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:end;padding-top:6px}
+.d-hero{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start;padding-top:6px}
 .d-stage{position:relative;height:270px;display:flex;align-items:flex-end;justify-content:center;border-radius:16px;
   background:radial-gradient(60% 55% at 50% 45%,rgba(242,170,76,.30),transparent 72%),linear-gradient(180deg,rgba(255,236,210,.04),rgba(255,236,210,0));overflow:hidden}
 .d-stage::after{content:"";position:absolute;left:10%;right:10%;bottom:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,248,236,.5),transparent)}
@@ -200,7 +200,8 @@ h1 em{font-style:normal;color:var(--amber)}
 .d-en{font-family:var(--f-latin);font-size:14px;color:var(--ink-3);margin-top:4px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .pill{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
-@media (max-width:640px){.d-hero{grid-template-columns:118px 1fr;gap:16px}.d-stage{height:210px}.d-stage img,.d-stage .svgb{height:168px}.d-hero h2{font-size:24px}}
+@media (max-width:640px){.d-hero{grid-template-columns:112px 1fr;gap:14px}.d-stage{height:236px}.d-stage img,.d-stage .svgb{height:190px;max-width:104px;margin-bottom:22px}.d-hero h2{font-size:21px;margin-top:6px}.d-en{font-size:13px}.d-hero .pills{margin-top:8px}.d-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.d-facts .fact{padding:7px 9px 6px}.d-facts .fact b{font-size:15.5px}.d-facts .fact b.ko{font-size:13.5px;padding-top:1px}.d-facts .fact span{font-size:10.5px}.ck-stage{height:170px}.ck-stage .ck-pic.big{height:120px}.d-info{padding-right:30px}}
+@media (max-width:380px){.sheet-in .d-hero>.d-stage{grid-row:1;height:200px}.sheet-in .d-stage img,.sheet-in .d-stage .svgb{height:160px}.sheet-in .d-hero>.d-facts{grid-column:1/-1;margin-top:0}.ck-stage{height:150px}.ck-stage .ck-pic.big{height:110px}}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fact{background:#130e0b;padding:12px 12px 10px;min-width:0}
 .fact b{display:block;font-family:var(--f-latin);font-weight:500;font-size:20px;letter-spacing:-.02em;line-height:1.2;word-break:keep-all}
@@ -302,6 +303,18 @@ body.has-tray footer.site{padding-bottom:120px}
   .cmp-v{font-size:13px}
 }
 /* 상세 위쪽 요약·가격 */
+.d-meta{margin-top:8px;font-size:13px;color:var(--ink-2);line-height:1.45;word-break:keep-all}
+.d-hero .pills:empty{display:none}
+.d-hero{grid-template-rows:auto 1fr}.d-hero>.d-stage{grid-row:1/3}.d-hero>.d-facts{grid-column:2;align-self:start}
+.d-facts .nw{white-space:nowrap}.d-facts .fact b{overflow-wrap:anywhere}
+.d-meta span+span::before{content:"·";margin:0 6px;color:var(--ink-3)}
+.d-facts{margin-top:14px}
+.d-facts .fact{background:#130e0b;padding:9px 11px 8px}
+.d-facts .fact b{font-size:18px}.d-facts .fact b.ko{font-size:15px}
+.d-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-10px}
+.d-acts.one{grid-template-columns:minmax(0,1fr)}
+.d-acts .act{min-height:44px;border-radius:12px;white-space:normal;line-height:1.25;padding:4px 8px;text-align:center}
+.ck-stage{height:200px}.ck-stage .ck-pic.big{height:150px;width:auto;margin:0 0 24px}
 .d-key{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--amber-soft);border:1px solid rgba(242,170,76,.28)}
 .d-key b{font-size:16px;font-weight:700;color:var(--ink);word-break:keep-all}
 .d-key span{font-size:13px;color:var(--ink-2);word-break:keep-all}
@@ -2218,10 +2231,17 @@ function openCocktail(id,push){statHit(id);
   const byBase=B.filter(o=>!pinned.includes(o)&&(isSpirit(o)?(!['liqueur','aperitif'].includes(o.cat)&&spiritFits(c,o)):WHISKY_BASE(o).some(b=>c.base.includes(b)&&b!=='any-whisky')));
   const show=pinned.concat(byBase.slice(0,Math.max(0,8-pinned.length)));
   openSheet(`<div class="sheet-in">${CLOSE_BTN}
-    <div class="ck-hero">${ckPic(c,true)}<div><div class="d-kicker">Cocktail</div><h2 id="d-name">${esc(c.n)}</h2>${LANG==='ko'?`<div class="d-en">${esc(c.e)}</div>`:''}
-      <div class="pills">${c.base.map(b=>`<span class="pill">${esc(BASE_KO[b]||b)} 베이스</span>`).join('')}<span class="pill" title="대표 레시피로 계산한 만든 직후 추정 도수">${esc(ckAbv(c))}</span>${glassOf(c.id)?`<span class="pill">이 바 ${esc(glassTxt(glassOf(c.id)))}</span>`:''}${BAR&&BAR.pick.has(c.id)?'<span class="pill">바 추천</span>':''}</div>
-      <div class="acts"><button class="act" data-ngo aria-pressed="${!!notes['c:'+c.id]}">${notes['c:'+c.id]?'✎ 내 노트 있음':'✎ 내 노트'}</button></div></div></div>
-    <div class="d-key"><b>${esc(c.taste)}</b><span>${esc(c.method)} · ${esc(c.glass)}</span></div>
+    <div class="d-hero ck-hero"><div class="d-stage ck-stage">${ckPic(c,true)}</div><div class="d-info"><div class="d-kicker">Cocktail</div><h2 id="d-name">${esc(c.n)}</h2>${LANG==='ko'?`<div class="d-en">${esc(c.e)}</div>`:''}
+      ${BAR&&BAR.pick.has(c.id)?'<div class="pills"><span class="pill">바 추천</span></div>':''}
+      <div class="d-meta">${c.base.map(b=>`<span>${esc(BASE_KO[b]||b)} 베이스</span>`).join('')}</div></div>
+      <div class="facts d-facts">
+      <div class="fact" title="대표 레시피로 계산한 만든 직후 추정 도수"><b class="ko">${esc(ckAbv(c).replace(/^약\s*/,''))}</b><span>도수</span></div>
+      <div class="fact"><b class="ko">${esc(c.method)}</b><span>만드는 법</span></div>
+      <div class="fact"><b class="ko">${esc(c.glass)}</b><span>잔</span></div>
+      ${glassOf(c.id)?`<div class="fact"><b class="ko"><span class="nw">${esc(glassTxt(glassOf(c.id)))}</span></b><span>이 바 한 잔</span></div>`:`<div class="fact"><b>${c.ing.length}</b><span>재료</span></div>`}
+    </div></div>
+    <div class="acts d-acts one"><button class="act" data-ngo aria-pressed="${!!notes['c:'+c.id]}">${notes['c:'+c.id]?'✎ 내 노트 있음':'✎ 내 노트'}</button></div>
+    <div class="d-key"><b>${esc(c.taste)}</b></div>
     <div class="sec"><h3>Ingredients <span>들어가는 것</span></h3><div class="ingr">${c.ing.map(i=>`<span class="pill">${esc(i)}</span>`).join('')}</div>${ckAllergy(c).length?`<p class="alg">알레르기 주의 재료: ${esc(ckAllergy(c).join(', '))}. 바에서 쓰는 재료와 제품을 확인하세요.</p>`:''}</div>
     <div class="sec"><h3>Story <span>알아 두면 좋은 이야기</span></h3><p>${esc(c.fact)}</p></div>
     ${ckFamSec(c)}${rdOn()?rdCard('how-to-drink',1):''}
@@ -2257,16 +2277,17 @@ function openDetail(id,push){statHit(id);
   sheet.innerHTML=`<div class="sheet-in">
     <button class="close" id="close" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="d-hero"><div class="d-stage">${face(o,true)}</div>
-      <div><div class="d-kicker">${esc(s.en)}</div><h2 id="d-name">${esc(o.n)}</h2>${LANG==='ko'?`<div class="d-en">${esc(o.e)}</div>`:''}
-      <div class="pills">${isDisc(o)?`<span class="pill disc">${esc(DISC[o.id])}${BAR&&!soldOut(o.id)?' · 이 바에 남은 병':''}</span>`:''}${isLim(o)?`<span class="pill lim">한정판${LIM[o.id]!=='한정판'?' · '+esc(LIM[o.id]):''}</span>`:''}${DFX.has(o.id)?'<span class="pill">면세 전용</span>':''}${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}<span class="pill">${esc(o.t)}</span><span class="pill">${esc(o.r)}</span>${row&&o.st==='single'?'':`<span class="pill">${esc(row?row[1]:'')}</span>`}</div>
-      <div class="acts">${actBtns(o.id)}</div></div></div>
-    ${isSpirit(o)?spiritBody(o):`<div class="d-key"><b>${esc(o.nose.split(', ').slice(0,3).join(' · '))}</b><span>마시는 법 ${esc(o.drink)} · ${level(o)}(${levelWhy(o)})</span></div>
-    <div class="facts">
+      <div class="d-info"><div class="d-kicker">${esc(s.en)}</div><h2 id="d-name">${esc(o.n)}</h2>${LANG==='ko'?`<div class="d-en">${esc(o.e)}</div>`:''}
+      <div class="pills">${isDisc(o)?`<span class="pill disc">${esc(DISC[o.id])}${BAR&&!soldOut(o.id)?' · 이 바에 남은 병':''}</span>`:''}${isLim(o)?`<span class="pill lim">한정판${LIM[o.id]!=='한정판'?' · '+esc(LIM[o.id]):''}</span>`:''}${DFX.has(o.id)?'<span class="pill">면세 전용</span>':''}${soldOut(o.id)?'<span class="pill">오늘 없음</span>':''}${isNew(o.id)?'<span class="pill">새로 입고</span>':''}${BAR&&BAR.pick.has(o.id)?'<span class="pill">바 추천</span>':''}</div>
+      <div class="d-meta"><span>${esc(o.t)}</span><span>${esc(o.r)}</span>${row&&o.st==='single'||!row?'':`<span>${esc(row[1])}</span>`}</div></div>
+      ${isSpirit(o)?spiritFacts(o):`<div class="facts d-facts">
       <div class="fact"><b class="${abvNum?'':'ko'}">${esc(abv)}</b><span>도수</span></div>
       <div class="fact"><b class="ko">${esc(o.age)}</b><span>숙성</span></div>
       <div class="fact"><b class="ko">${PEAT[o.p]}</b><span>피트</span></div>
       ${priceFact(o)}
-    </div>
+    </div>`}</div>
+    <div class="acts d-acts">${actBtns(o.id)}</div>
+    ${isSpirit(o)?spiritBody(o):`<div class="d-key"><b>${esc(o.nose.split(', ').slice(0,3).join(' · '))}</b><span>마시는 법 ${esc(o.drink)} · ${level(o)}(${levelWhy(o)})</span></div>
     ${priceSec(o)}
     ${caskSec(o)}
     <div class="sec"><h3>Profile <span>맛의 결</span></h3><div class="meters">
@@ -2292,14 +2313,15 @@ function openDetail(id,push){statHit(id);
 }
 const SP_CAT={gin:'진',vodka:'보드카',rum:'럼',tequila:'테킬라',brandy:'브랜디',liqueur:'리큐르',aperitif:'아페리티보'};
 function abvText(o){return typeof o.abv==='number'?o.abv+'%':o.abv+(String(o.abv).startsWith('약')?'%':'')}
-function spiritBody(o){
-  return `<div class="d-key"><b>${esc(o.taste.split(', ').slice(0,3).join(' · '))}</b><span>주로 ${esc(o.drink)}</span></div>
-    <div class="facts">
+function spiritFacts(o){
+  return `<div class="facts d-facts">
       <div class="fact"><b class="${typeof o.abv==='number'?'':'ko'}">${esc(abvText(o))}</b><span>도수</span></div>
       <div class="fact"><b class="ko">${esc(SP_CAT[o.cat]||'')}</b><span>갈래</span></div>
       <div class="fact"><b class="ko">${esc(o.base)}</b><span>원료·향</span></div>
       ${priceFact(o)}
-    </div>
+    </div>`}
+function spiritBody(o){
+  return `<div class="d-key"><b>${esc(o.taste.split(', ').slice(0,3).join(' · '))}</b><span>주로 ${esc(o.drink)}</span></div>
     ${priceSec(o)}
     <div class="sec"><h3>Profile <span>맛의 결</span></h3><div class="meters">
       ${meter('단맛',o.s,5)}${meter('무게감',o.b,5)}${meter('쓴맛',o.bitter||0,3,'peat')}
@@ -2341,8 +2363,8 @@ function cocktailsFor(o){
 }
 function ckSec(o){const l=cocktailsFor(o);if(!l.length)return '';
   return `<div class="sec"><h3>Cocktails <span>이 술로 만드는 칵테일</span></h3><div class="ckchips">${l.slice(0,10).map(c=>`<button class="ckchip" data-ck="${c.id}">${esc(c.n)}<small>${esc(roleName(roleIn(c,o)))} · ${esc(c.taste)}</small></button>`).join('')}</div></div>`}
-function priceFact(o){
-  if(BAR){const g=glassOf(o.id);return `<div class="fact"><b class="ko">${g?esc(glassTxt(g)):'메뉴판'}</b><span>${g?'한 잔'+(g[1]?' '+esc(g[1]):''):'한 잔 가격'}</span></div>`}
+function priceFact(o){return priceFact0(o).replace(/~/g,'~<wbr>')}function priceFact0(o){
+  if(BAR){const g=glassOf(o.id);return `<div class="fact"><b class="ko"><span class="nw">${g?esc(glassTxt(g)):'메뉴판'}</span></b><span>${g?'한 잔'+(g[1]?' '+esc(g[1]):''):'한 잔 가격'}</span></div>`}
   if(LANG==='ja')return `<div class="fact" data-noi18n><b class="ko">${jpyOf(o)?jpyText(o):'確認中'}</b><span>日本の小売価格</span></div>`;
   if(LANG==='en')return `<div class="fact" data-noi18n><b class="ko">${usdOf(o)?usdText(o):'Checking'}</b><span>US retail price</span></div>`;
   return `<div class="fact"><b class="ko">${priceOf(o)?esc(priceText(o).replace('약 ','').replace(' 원','')):'확인 중'}</b><span>병 소매가</span></div>`}
