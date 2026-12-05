@@ -508,6 +508,34 @@ html.barmode #bands{display:none}
 .barcta{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel-2);max-width:640px}
 .barcta p{margin:0;flex:1 1 260px;font-size:13.5px;color:var(--ink-2);word-break:keep-all}
 .barcta b{color:var(--ink)}
+/* 바 화면 메뉴판 보기: 한 줄에 이름 · 영문 · 맛 · 도수 · 한 잔(병) 가격. 선반 보기는 단추로 바꾼다 */
+html.barlist .barcta{display:none}
+.mswitch{display:flex;max-width:520px;margin:4px 0 14px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+.mswitch button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:9px 6px;background:none;border:0;color:var(--ink-3);cursor:pointer}
+.mswitch button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink)}
+.mlist{max-width:760px}
+.mgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line-2);font-size:13px;font-weight:700;color:var(--amber);letter-spacing:.02em;word-break:keep-all}
+.mgh:first-child{margin-top:0}
+.mgh span{font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:0;white-space:nowrap}
+.mrow{display:flex;gap:10px;align-items:center;width:100%;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mrow:hover{background:rgba(255,236,210,.03)}
+.mr-i{flex:none;width:26px;height:58px;display:flex;align-items:center;justify-content:center}
+.mr-i img{max-height:58px;max-width:26px;width:auto;height:auto}
+.mr-i .svgb svg{height:58px;width:auto}
+.mrow.ckr .mr-i{width:36px}.mrow.ckr .mr-i img{max-width:36px}
+.mr-i .ck-pic{height:58px;width:36px;margin:0;align-self:center}.mr-i .ck-pic img{height:58px;max-width:36px;filter:none}
+.mr-n{flex:1;min-width:0}
+.mr-n b{display:block;font-size:15px;font-weight:700;word-break:keep-all}
+.mr-n small{display:block;margin-top:1px;font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-n .pickb{position:static;display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;background:var(--amber);color:#1a120a}
+.mr-n .pickb.newb{background:transparent;color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.mr-n .pickb.outb,.mr-n .pickb.keepb,.mr-n .pickb.discb{background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.mr-p{flex:none;text-align:right;font-variant-numeric:tabular-nums;max-width:40%}
+.mr-p b{display:block;font-size:15px;font-weight:800;white-space:nowrap}
+.mr-p small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.mrow.out{opacity:.45}
+.mrow.exr{cursor:default}.mrow.exr .mr-i{width:26px}
+.mupd{margin-top:16px;font-size:12px;color:var(--ink-3)}
 .dash .dwho{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink-3)}
 .dash .dstep{margin-top:10px}
 .dsmall{margin-top:10px;font-size:12.5px;color:var(--ink-3);word-break:keep-all}
@@ -516,22 +544,60 @@ html.barmode #bands{display:none}
 .dcode code{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);word-break:break-all}
 .dbars{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
 .dform .mn-memo{grid-column:1/-1}
-.dmenu{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.drow{display:grid;grid-template-columns:40px minmax(0,1fr) 128px 84px;grid-template-areas:"img n p v" "img t t t";gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
-.dr-img{grid-area:img;height:56px;display:flex;align-items:center;justify-content:center}
-.dr-img img{max-height:56px;max-width:40px;width:auto;height:auto}
-.dr-n{grid-area:n;min-width:0;display:flex;flex-direction:column}
-.dr-n b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dr-n small{font-size:11.5px;color:var(--ink-3)}
-.dr-p{grid-area:p;display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-3)}
-.dr-p input,.dr-v{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:100%;min-width:0;box-sizing:border-box}
-.dr-v{grid-area:v}
-.dr-p input:focus,.dr-v:focus{outline:none;border-color:var(--amber)}
-.dr-t{grid-area:t;display:flex;flex-wrap:wrap;gap:6px}
 .tg{min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-3);font:inherit;font-size:12px;cursor:pointer}
 .tg[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#120d09;font-weight:700}
-.tg.dr-x{margin-left:auto}
-@media (max-width:560px){.drow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"img n n" "img p v" "img t t"}}
+.dr-img{grid-area:img;height:56px;display:flex;align-items:center;justify-content:center}
+.dr-img img{max-height:56px;max-width:40px;width:auto;height:auto}
+/* 사장 화면 단계 탭(진열 · 가격·상태 · QR·인쇄 · 키핑·통계) */
+.dsteps{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.dsteps button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink-3);padding:10px 2px 8px;font-size:13px;font-weight:700;cursor:pointer;word-break:keep-all;line-height:1.25}
+.dsteps button small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.dsteps button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--amber)}
+/* 가격·상태 표: 한 줄에 이름 · 한 잔 · 병 · 상태 */
+.dtool{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;font-size:13px;color:var(--ink-2)}
+.dtool .chip{min-height:30px;font-size:12.5px}
+.dtool input{font:inherit;font-size:16px;width:76px;color:var(--ink);background:transparent;border:1px solid var(--line-2);border-radius:8px;padding:4px 8px}
+.dmenu{margin-top:10px}
+.dth,.drow{display:grid;grid-template-columns:22px minmax(0,1fr) 78px 86px 36px;gap:6px;align-items:center}
+.dth{font-size:11px;color:var(--ink-3);padding:0 2px 5px;border-bottom:1px solid var(--line)}
+.dth span:nth-child(3),.dth span:nth-child(4){text-align:right}
+.drow{min-height:52px;padding:4px 2px;border-bottom:1px solid var(--line)}
+.drow.sel{background:rgba(242,170,76,.07)}
+.dck{width:20px;height:20px;margin:0;accent-color:var(--amber)}
+.dr-n{min-width:0;display:flex;flex-direction:column}
+.dr-n b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-n small{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden}
+.dr-n .dr-v{font:inherit;font-size:16px;transform:scale(.75);transform-origin:left center;width:84px;margin-right:-20px;color:var(--ink-2);background:transparent;border:0;border-bottom:1px dashed var(--line-2);padding:0}
+.drow .dpr{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 6px;width:100%;min-width:0;box-sizing:border-box;text-align:right;font-variant-numeric:tabular-nums}
+.drow .dpr::placeholder{color:var(--ink-3);font-size:12px}
+.drow .dpr:focus,.dtool input:focus,.dr-n .dr-v:focus{outline:none;border-color:var(--amber)}
+.dst{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--ink-3);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0}
+.dst[data-s="pick"]{color:var(--amber);border-color:var(--amber)}
+.dst[data-s="new"]{color:#7fd18b;border-color:#4d7a53}
+.dst[data-s="soldout"]{color:#ffb27a;background:#3a2a20;border-color:#6a4a34}
+.dlegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--ink-3)}
+.dlegend b{font-weight:800;margin-right:3px}
+.dbulkw{position:sticky;bottom:64px;z-index:2}
+.dbulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border:1px solid var(--amber);border-radius:12px;background:#2a2017;font-size:13px}
+.dbulk input{font:inherit;font-size:16px;width:96px;color:var(--ink);background:transparent;border:1px solid var(--line-2);border-radius:8px;padding:4px 8px;text-align:right}
+.dbulk .act{min-height:32px;font-size:12.5px}
+/* 메뉴판 글 붙여넣기 */
+.dpaste{font:inherit;font-size:16px;width:100%;min-height:120px;box-sizing:border-box;margin-top:8px;padding:10px 12px;color:var(--ink);background:transparent;border:1px solid var(--line-2);border-radius:12px;line-height:1.6;resize:vertical}
+.dpaste:focus{outline:none;border-color:var(--amber)}
+.dmatch{margin-top:8px}
+.dm{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dm>span:first-child{color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm select{font:inherit;font-size:16px;min-width:0;width:100%;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:4px 6px;color-scheme:dark}
+.dm small{display:block;font-size:11.5px;color:var(--ink-3)}
+.dm .ok{color:#7fd18b;font-weight:700;font-size:12px}.dm .q{color:var(--amber);font-weight:700;font-size:12px}.dm .no{color:#ff8f7a;font-weight:700;font-size:12px}
+/* 이 바만의 메뉴(사장이 직접 적는 메뉴) */
+.dex{display:grid;grid-template-columns:minmax(0,1.4fr) 92px 86px 30px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dex input,.dex select{font:inherit;font-size:16px;min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 6px;color-scheme:dark}
+.dex input.dex-d{grid-column:1/-1}
+.dex .dst{width:30px;height:30px}
+.dprint{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.dprint .act{min-height:44px}
+@media (max-width:380px){.dth,.drow{grid-template-columns:20px minmax(0,1fr) 70px 76px 34px;gap:4px}}
 .dq{max-width:none;margin-top:4px}
 .dq input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none}
 .dtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
@@ -720,13 +786,41 @@ footer.site{line-height:1.8}
   .d-hero{align-items:start}
 }
 .mp-qr svg rect[fill="#ffffff"],.mp-qr svg rect[fill="white"]{fill:var(--paper)}
+.pt-paper{padding:12mm;max-width:none;width:max-content}
+.pt-paper.land{}
+.pt-sheet{width:273mm;height:186mm;display:flex;flex-direction:column;box-sizing:border-box}
+.pt-half{flex:1;display:flex;align-items:center;gap:12mm;padding:8mm 12mm;box-sizing:border-box}
+.pt-back{transform:rotate(180deg)}
+.pt-fold{height:0;border-top:1px dashed var(--paper-2);position:relative}
+.pt-fold span{position:absolute;right:0;top:-5mm;font-size:9px;color:var(--paper-2)}
+.pt-qr{flex:none;width:62mm;height:62mm;background:#fff;padding:2mm;box-sizing:border-box}
+.pt-qr.s{width:44mm;height:44mm}
+.pt-qr svg{width:100%;height:100%;display:block}
+.pt-t{flex:1;min-width:0;color:var(--paper-ink)}
+.pt-eye{margin:0;font:600 10px/1.4 var(--f-latin);letter-spacing:.2em;text-transform:uppercase;color:var(--paper-acc)}
+.pt-t h2{margin:2mm 0 0;font-size:30px;line-height:1.2;word-break:keep-all}
+.pt-big{margin:5mm 0 0;font-size:20px;font-weight:700;line-height:1.4}
+.pt-sub{margin:4mm 0 2mm;font-size:13px;font-weight:700;color:var(--paper-acc)}
+.pt-t ul{list-style:none;margin:0;padding:0;font-size:15px}
+.pt-t li{display:flex;justify-content:space-between;gap:6mm;padding:1.6mm 0;border-bottom:1px dotted var(--paper-line)}
+.pt-t li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-lang{margin:3mm 0 0;font-size:12px;color:var(--paper-2)}
+.pt-url{margin:1mm 0 0;font:500 11px var(--f-latin);color:var(--paper-2)}
+.pt-warn{margin:4mm 0 0;font-size:9.5px;color:var(--paper-2)}
+.pc-sheet{width:176mm;display:grid;grid-template-columns:85mm 85mm;grid-auto-rows:53mm;gap:2mm 6mm}
+.pc-card{display:flex;align-items:center;gap:4mm;padding:4mm;box-sizing:border-box;border:1px dashed var(--paper-line);color:var(--paper-ink)}
+.pc-card .pt-qr{width:38mm;height:38mm;padding:1.5mm}
+.pc-card b{display:block;margin-top:1mm;font-size:16px;line-height:1.25;word-break:keep-all}
+.pc-card span{display:block;margin-top:1.5mm;font-size:11px;color:var(--paper-2)}
+.pc-card small{display:block;margin-top:2mm;font:500 8px var(--f-latin);color:var(--paper-2);word-break:break-all}
+@media (max-width:640px){.pt-paper{zoom:.42}}
 @media print{
   @page{size:A4;margin:12mm}
   html.menu-on,html.menu-on body{background:var(--paper)!important}
   html.menu-on body>*:not(#menuview){display:none!important}
   html.menu-on .menuview{position:static;overflow:visible;padding:0;background:var(--paper)}
   html.menu-on .mv-bar{display:none}
-  html.menu-on .mv-paper{max-width:none;margin:0;padding:0;box-shadow:none}
+  html.menu-on .mv-paper{max-width:none;margin:0;padding:0;box-shadow:none;zoom:1}
   html.menu-on *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -1765,7 +1859,7 @@ function focusKey(){const a=document.activeElement;if(!a||!a.dataset)return null
 function restoreFocus(fk){if(!fk)return;const [k,v]=fk;const sel=k==='reset'?'[data-reset]':'[data-'+k+(v!==''?'="'+v+'"':'')+']';const el=document.querySelector('#sheet.on '+sel)||document.querySelector(sel);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}
 function renderControls(){
   const fk=focusKey();
-  const cnt=id=>id==='cocktails'?CK.length:B.filter(o=>(id==='all'?!isSpirit(o):o.st===id)).length;
+  const cnt=id=>id==='cocktails'?CK.length+(BAR&&BAR.extra?BAR.extra.length:0):B.filter(o=>(id==='all'?!isSpirit(o):o.st===id)).length;
   const tab=(id,n,cls)=>BAR&&!cnt(id)?'':`<button class="tab${cls?' '+cls:''}" data-style="${id}" aria-pressed="${state.style===id}">${n}<small>${cnt(id)}</small></button>`;
   const v=viewOf(state.style);
   document.getElementById('seg').innerHTML=[['whisky','위스키'],['spirits','칵테일 술'],['cocktails','칵테일']]
@@ -1988,11 +2082,39 @@ const ADS_CLIENT='ca-pub-7347508502047156',ADS_SLOT={shelf:'',foot:''};
 const adsOn=()=>!!ADS_CLIENT&&!HOBBY&&!BAR;
 function adHTML(k,on=adsOn()){if(!on||!ADS_SLOT[k])return '';return `<div class="adslot" data-noi18n aria-label="광고"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS_CLIENT}" data-ad-slot="${ADS_SLOT[k]}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`}
 function adFill(root,on=adsOn()){if(!on)return;root.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}})}
+// 바 화면 메뉴판 보기(기본). 선반 보기와 같은 필터·검색을 쓰고, 줄을 누르면 같은 상세가 열린다. 고른 보기는 이 기기에 기억(bb-barview).
+let BARLIST=(()=>{try{return localStorage.getItem('bb-barview')!=='shelf'}catch(_){return true}})();
+const wonF=n=>Number(n).toLocaleString('ko-KR')+'원';
+const btlOf=id=>BAR&&Array.isArray(BAR.glass[id])&&+BAR.glass[id][2]>0?+BAR.glass[id][2]:0;
+const abvS=o=>typeof o.abv==='number'?o.abv+'%':String(o.abv||'');
+const EXK={ck:'칵테일',hb:'하이볼',na:'무알코올',etc:'그 밖에'};
+function mSwitch(){return BAR?`<div class="mswitch" role="group" aria-label="보기 방식"><button type="button" data-barview="list" aria-pressed="${BARLIST}">메뉴판</button><button type="button" data-barview="shelf" aria-pressed="${!BARLIST}">선반으로 보기</button></div>`:''}
+function mPrice(id){const g=glassOf(id),bt=btlOf(id);if(!g&&!bt)return '<b>메뉴판 참고</b>';
+  return `<b>${g?esc(glassTxt(g)):'병만'}</b>${bt?`<small>병 ${esc(wonF(bt))}</small>`:g&&g[1]?`<small>${esc(g[1])}</small>`:''}`}
+function mRow(o){const t=(isSpirit(o)?o.taste:o.pal)||'';const g=glassOf(o.id);
+  const sub=[o.e,t.split(/,\s*/).slice(0,2).join('·'),abvS(o),btlOf(o.id)&&g&&g[1]?g[1]:''].filter(Boolean).join(' · ');
+  return `<button type="button" class="mrow${soldOut(o.id)?' out':''}" data-open="${o.id}"><span class="mr-i">${face(o)}</span><span class="mr-n"><b>${esc(o.n)}${badge(o)}</b><small>${esc(sub)}</small></span><span class="mr-p">${mPrice(o.id)}</span></button>`}
+function mCkRow(c){const pk=BAR&&BAR.pick.has(c.id)?'<span class="pickb">바 추천</span>':soldOut(c.id)?'<span class="pickb outb">오늘 없음</span>':isNew(c.id)?'<span class="pickb newb">새로 입고</span>':'';
+  return `<button type="button" class="mrow ckr${soldOut(c.id)?' out':''}" data-ck="${c.id}"><span class="mr-i">${ckPic(c)}</span><span class="mr-n"><b>${esc(c.n)}${pk}</b><small>${esc(c.ing.join(' · '))}</small></span><span class="mr-p">${mPrice(c.id)}</span></button>`}
+// 이 바만의 메뉴: 사장이 직접 적은 이름·설명이라 번역하지 않는다(data-noi18n)
+function mExtras(){const l=BAR&&BAR.extra||[];const q=state.q?norm(state.q):'';const hit=l.filter(x=>!q||norm(x.n+' '+x.d+' '+EXK[x.k]).includes(q));if(!hit.length)return '';
+  return `<div class="mgh">이 바만의 메뉴<span>${hit.length}</span></div>`+hit.map(x=>`<div class="mrow exr"><span class="mr-i"></span><span class="mr-n"><b data-noi18n>${esc(x.n)}</b><small><span>${EXK[x.k]||''}</span>${x.d?` · <span data-noi18n>${esc(x.d)}</span>`:''}</small></span><span class="mr-p">${x.p>0?`<b>${esc(wonF(x.p))}</b>`:'<b>메뉴판 참고</b>'}</span></div>`).join('')}
+function mUpd(){return BAR&&BAR.u?`<p class="mupd">최종 업데이트 ${esc(BAR.u)}</p>`:''}
+function renderBarList(el,styles){let html='',shown=0;const sp=state.style==='spirits';
+  const inView=o=>sp?isSpirit(o):!isSpirit(o)&&(state.style==='all'||o.st===state.style);
+  const pick=state.q?[]:nameFirst(B.filter(o=>BAR.pick.has(o.id)&&inView(o)&&matches(o)));
+  if(pick.length)html+=`<div class="mgh">바 추천<span>${pick.length}</span></div>`+pick.map(mRow).join('');
+  for(const s of styles){if(state.style!=='all'&&state.style!==s.id)continue;
+    for(const [rid,rn] of s.rows){const hit=nameFirst(B.filter(o=>o.st===s.id&&o.row===rid&&matches(o)));if(!hit.length)continue;shown+=hit.length;
+      html+=`<div class="mgh">${s.rows.length>1?esc(s.n)+' · '+esc(rn):esc(s.n)}<span>${hit.length}</span></div>`+hit.map(mRow).join('')}}
+  el.innerHTML=mSwitch()+qFixHTML()+(html?`<div class="mlist">${html}${mUpd()}</div>`:emptyBox('조건에 맞는 병이 없습니다.'));
+  document.getElementById('count').textContent=`${shown} / ${B.filter(o=>sp?isSpirit(o):!isSpirit(o)).length}`}
 function renderShelves0(){
   const el=document.getElementById('shelves');
   if(state.style==='cocktails'){renderCocktails(el);return}
   let html='',shown=0,no=0;
   const list=state.style==='spirits'?STYLES.filter(x=>x.id==='spirits'):WHISKY_STYLES;
+  if(BAR&&BARLIST){renderBarList(el,list);return}
   for(const s of list){
     no++;
     if(state.style!=='all'&&state.style!==s.id)continue;
@@ -2007,7 +2129,7 @@ function renderShelves0(){
     html+=`<section class="style" id="s-${s.id}" aria-label="${s.n} 진열장" style="--k:${no%4}"><div class="style-head"><div class="style-no">${String(no).padStart(2,'0')}</div><div class="style-en">${s.en}</div><h2>${s.n}</h2><p>${s.d}</p></div><div class="cabinet"><div class="track">${rows}</div></div></section>`;
     if(no===2)html+=adHTML('shelf');
   }
-  el.innerHTML=(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):qFixHTML())+(html||emptyBox('조건에 맞는 병이 없습니다.'))+(html?adHTML('foot'):'');adFill(el);
+  el.innerHTML=mSwitch()+(!state.q?famHTML()+(state.style!=='spirits'?helperHTML():''):qFixHTML())+(html||emptyBox('조건에 맞는 병이 없습니다.'))+(html?adHTML('foot'):'');adFill(el);
   document.getElementById('count').textContent=`${shown} / ${B.filter(o=>state.style==='spirits'?isSpirit(o):!isSpirit(o)).length}`;
 }
 function renderFoot(){
@@ -2063,9 +2185,14 @@ function renderCocktails(el){
   const groups=[['진','gin'],['보드카','vodka'],['럼','rum'],['테킬라','tequila'],['위스키','whisky'],['브랜디·리큐르·와인 등','etc']];
   const gOf=c=>{const b=c.base[0]||'';if(b==='mezcal')return 'tequila';if(['gin','vodka','rum','tequila'].includes(b))return b;if(['bourbon','rye','scotch','irish','japanese-whisky','any-whisky'].includes(b))return 'whisky';return 'etc'};
   let html='';
+  if(BAR&&BARLIST){const pick=state.q?[]:hit.filter(c=>BAR.pick.has(c.id));if(pick.length)html+=`<div class="mgh">바 추천<span>${pick.length}</span></div>`+pick.map(mCkRow).join('');
+    for(const [gn,gid] of groups){const l=hit.filter(c=>gOf(c)===gid);if(l.length)html+=`<div class="mgh">${gn} 베이스<span>${l.length}</span></div>`+l.map(mCkRow).join('')}
+    const ex=mExtras();el.innerHTML=mSwitch()+famChips+qFixHTML()+(html||ex?`<div class="mlist">${html}${ex}${mUpd()}</div>`:emptyBox('찾는 칵테일이 없습니다.'));
+    document.getElementById('count').textContent=`${hit.length} / ${CK.length}`;return}
   for(const [gn,gid] of groups){const l=hit.filter(c=>gOf(c)===gid);if(!l.length)continue;
     html+=`<div class="ck-group"><h3 class="ck-gh">${gn} 베이스 <span>${l.length}</span></h3><div class="ckgrid">${l.map(c=>`<button class="ck" data-ck="${c.id}">${notes['c:'+c.id]?NMK:''}${ckPic(c)}${BAR&&BAR.pick.has(c.id)?'<span class="ck-pickb">바 추천</span>':''}<b>${esc(c.n)}</b><small>${esc(c.e)}</small><span class="ck-taste">${esc(c.taste)}</span><span class="ck-meta">${esc(c.base.map(b=>BASE_KO[b]||b).join('·'))} · ${esc(ckAbv(c))}${glassOf(c.id)?' · '+esc(glassTxt(glassOf(c.id))):''}</span></button>`).join('')}</div></div>`}
-  el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${famChips}${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
+  const ex=BAR?mExtras():'';if(ex)html+=`<div class="mlist">${ex}</div>`;
+  el.innerHTML=mSwitch()+`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${famChips}${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
   document.getElementById('count').textContent=`${hit.length} / ${CK.length}`;
 }
 function openCocktail(id,push){statHit(id);
@@ -2329,6 +2456,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-kreload]')){MK.uid=null;MK.items=null;MK.msg='';mkPaint();return}
   const kl=e.target.closest('[data-kleave]'); if(kl){mkLeave(kl.dataset.kleave);return}
   if(e.target.closest('[data-nimport]')){document.getElementById('nfile')?.click();return}
+  const bv=e.target.closest('[data-barview]'); if(bv){BARLIST=bv.dataset.barview==='list';try{localStorage.setItem('bb-barview',BARLIST?'list':'shelf')}catch(_){}document.documentElement.classList.toggle('barlist',BARLIST);renderShelves();return}
   const ckf=e.target.closest('[data-ckf]'); if(ckf){state.ckf=ckf.dataset.ckf;renderShelves();return}
   const ck=e.target.closest('[data-ck]'); if(ck){openCocktail(ck.dataset.ck);return}
   const vw=e.target.closest('[data-view]'); if(vw){const v=vw.dataset.view;state.style=v==='whisky'?(viewOf(state.style)==='whisky'?state.style:'all'):v;fitFiltersToView();renderControls();renderShelves();try{sessionStorage.setItem('bb-style',state.style)}catch(_){};toListTop();return}
@@ -2376,14 +2504,14 @@ const HOBBY=/\.github\.io$/.test(location.hostname);
 const FULL_B=B.slice(),FULL_CK=CK.slice();
 // 바 사장님 관리(#dash). 바 자료는 Firestore bars/{slug}(누구나 읽기), 사장 연결은 owners/{uid}.bars,
 // 운영자는 admins/{uid}(콘솔에서만 만듦). 손님 노트(notes/{uid})는 사장도 운영자도 읽을 수 없다.
-const DASH={who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:'',tab:'single',q:''};
+const DASH={who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:'',tab:'single',q:'',step:'',sort:'empty',sel:new Set(),chg:new Set(),pm:null,paste:''};
 const DTABS=STYLES.map(x=>({id:x.id,n:x.n})).concat([{id:'ck',n:'칵테일'}]);
 const tabOf=id=>{const it=itemOf(id);return !it?'':it.k==='c'?'ck':classify(it.o)[0]};
 const fullOrder=new Map(FULL_B.map((o,i)=>[o.id,i]).concat(FULL_CK.map((c,i)=>[c.id,10000+i])));
 function tabItems(t){if(t==='ck')return FULL_CK;const st=STYLES.find(x=>x.id===t);const rows=st?st.rows.map(r=>r[0]):[];
   return FULL_B.filter(o=>classify(o)[0]===t).sort((a,b)=>rows.indexOf(classify(a)[1])-rows.indexOf(classify(b)[1]))}
 function dashShelf(){const d=DASH.d,has=new Set(d.bottles.concat(d.cocktails));const q=norm(DASH.q||'');
-  const list=q?FULL_B.filter(o=>hayOf(o).includes(q)).concat(FULL_CK.filter(c=>norm(c.n+' '+c.e).includes(q))).slice(0,60):tabItems(DASH.tab);
+  const list=q?dqFind(DASH.q).slice(0,60):tabItems(DASH.tab);
   if(!list.length)return '<p class="dsmall">찾는 이름이 없습니다. 다른 이름이나 영문으로 찾아 보세요.</p>';
   const inN=list.filter(o=>has.has(o.id)).length;
   return `<div class="dshelf-acts"><span>${q?'찾은 병 ':'이 선반 '}${list.length}개 중 ${inN}개 진열 중</span><button class="act" data-dall="1">모두 넣기</button><button class="act" data-dall="0">모두 빼기</button></div>`+
@@ -2391,7 +2519,7 @@ function dashShelf(){const d=DASH.d,has=new Set(d.bottles.concat(d.cocktails));c
 function dashTabs(){const d=DASH.d,has=new Set(d.bottles.concat(d.cocktails));const cnt={};for(const id of has){const t=tabOf(id);cnt[t]=(cnt[t]||0)+1}
   return DTABS.map(t=>`<button class="chip" data-dtab="${t.id}" aria-pressed="${!DASH.q&&DASH.tab===t.id}">${esc(t.n)}<small>${cnt[t.id]||0}</small></button>`).join('')}
 function dashRefresh(){const d=DASH.d;const set=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h};
-  set('dshelf',dashShelf());set('dtabs',dashTabs());set('dmenu',dashMenu());set('dcount',`병 ${d.bottles.length}개 · 칵테일 ${d.cocktails.length}잔`)}
+  set('dshelf',dashShelf());set('dtabs',dashTabs());set('dmenu',dashMenu());set('dbulk',dashBulk());set('dcount',dashCount())}
 function dashToggle(id,on){const it=itemOf(id);if(!it)return;const d=DASH.d,arr=it.k==='b'?d.bottles:d.cocktails,i=arr.indexOf(id);
   if(on&&i<0)arr.push(id);if(!on&&i>=0){arr.splice(i,1);for(const k of ['pick','soldout','new']){const j=d[k].indexOf(id);if(j>=0)d[k].splice(j,1)}}}
 let BASE_SET=null;
@@ -2400,15 +2528,19 @@ async function dashBase(){const d=DASH.d;try{BASE_SET=BASE_SET||await fetch('bar
   if(d.bottles.length+d.cocktails.length&&!confirm(`지금 진열에 기본 세트(병 ${(BASE_SET.bottles||[]).length}개, 칵테일 ${(BASE_SET.cocktails||[]).length}잔)를 더할까요? 이미 있는 병은 그대로 둡니다.`))return;
   ids.forEach(id=>dashToggle(id,true));dirty();dashRefresh();dmsg('기본 세트를 넣었습니다. 이 바에 없는 병을 눌러 빼 주세요.')}
 const SLUG_RE=/^[a-z0-9-]{2,40}$/,CODE_RE=/^[A-Za-z0-9]{20,40}$/;
-const emptyBar=name=>({name,area:'',intro:'',notice:'',event:'',pick:[],soldout:[],new:[],bottles:[],cocktails:[],glass:{}});
+const emptyBar=name=>({name,area:'',intro:'',notice:'',event:'',pick:[],soldout:[],new:[],bottles:[],cocktails:[],glass:{},extra:[]});
+// 이 바만의 메뉴(extra): [{n 이름, k 종류(ck 칵테일·hb 하이볼·na 무알코올·etc), d 한 줄 설명, p 가격}] 30개까지. 그림·번역 없음.
+function exData(r){return (Array.isArray(r)?r:[]).filter(x=>x&&typeof x==='object').map(x=>({n:String(x.n||'').trim().slice(0,30),k:EXK[x.k]?x.k:'etc',d:String(x.d||'').trim().slice(0,60),p:Math.max(0,Math.min(9999999,Math.round(+x.p||0)))})).filter(x=>x.n).slice(0,30)}
+function udate(v){if(typeof v!=='string'||!v)return '';const t=new Date(v);if(isNaN(t))return '';return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()}
 function barData(r){const d=emptyBar(String(r.name||'').slice(0,30));for(const k of ['area','intro','notice','event'])d[k]=String(r[k]||'');
   for(const k of ['pick','soldout','new','bottles','cocktails'])d[k]=Array.isArray(r[k])?r[k].filter(x=>typeof x==='string'):[];
-  if(r.glass&&typeof r.glass==='object')for(const [k,v] of Object.entries(r.glass))if(Array.isArray(v)&&+v[0]>0)d.glass[k]=[Math.round(+v[0]),String(v[1]||'').slice(0,12)];
+  if(r.glass&&typeof r.glass==='object')for(const [k,v] of Object.entries(r.glass))if(Array.isArray(v)&&(+v[0]>0||+v[2]>0))d.glass[k]=[Math.round(+v[0])||0,String(v[1]||'').slice(0,12),Math.round(+v[2])||0];
+  d.extra=exData(r.extra);
   if(typeof r.adFreeUntil==='string')d.adFreeUntil=r.adFreeUntil;return d}
 const itemOf=id=>{const o=FULL_B.find(x=>x.id===id);if(o)return {k:'b',o};const c=FULL_CK.find(x=>x.id===id);return c?{k:'c',o:c}:null};
 function dmsg(t){DASH.msg=t;const el=document.getElementById('dmsg');if(el)el.textContent=t}
-function dstate(){const el=document.getElementById('dstate');if(el)el.textContent=DASH.dirty?'저장하지 않은 변경이 있습니다.':'저장된 상태입니다.';const b=document.querySelector('[data-dsave]');if(b)b.disabled=!DASH.dirty}
-function dirty(){DASH.dirty=true;dstate()}
+function dstate(){const el=document.getElementById('dstate');if(el)el.textContent=DASH.dirty?(DASH.chg.size>1?`바뀐 것 ${DASH.chg.size}개 · 아직 저장 안 함`:'아직 저장하지 않았습니다.'):'저장된 상태입니다.';const b=document.querySelector('[data-dsave]');if(b)b.disabled=!DASH.dirty}
+function dirty(k){DASH.dirty=true;DASH.chg.add(k||'_');dstate()}
 function dashReset(){Object.assign(DASH,{who:null,admin:false,bars:[],all:null,slug:'',d:null,dirty:false,loading:false,msg:'',keeps:null,kview:'keep',kmsg:''})}
 function openDash(push){
   const head=`<div class="sheet-in dash">${CLOSE_BTN}<div><div class="d-kicker">For bars</div><h2 id="d-name">바 사장님 관리</h2><div class="d-en">손님이 보는 진열과 한 잔 가격을 직접 고칩니다</div></div>`;
@@ -2425,7 +2557,7 @@ async function dashUser(){const {F,db}=await syncLoad();const uid=SY.user.uid;da
   DASH.loading=false;dashPaint()}
 async function dashOpenBar(slug,quiet){if(DASH.dirty&&!quiet&&!confirm('저장하지 않은 변경이 있습니다. 저장하지 않고 다른 바로 넘어갈까요?'))return;
   const {F,db}=await syncLoad();
-  try{const s=await F.getDoc(F.doc(db,'bars',slug));DASH.slug=slug;DASH.d=barData(s.exists()?s.data():{name:slug});DASH.dirty=false;DASH.msg='';dashKeeps()}
+  try{const s=await F.getDoc(F.doc(db,'bars',slug));DASH.slug=slug;DASH.d=barData(s.exists()?s.data():{name:slug});DASH.dirty=false;DASH.chg.clear();DASH.sel.clear();DASH.step='';DASH.pm=null;DASH.msg='';dashKeeps()}
   catch(e){DASH.msg='바 정보를 불러오지 못했습니다.'}
   if(!quiet)dashPaint()}
 const barURL=slug=>'https://whiskybackbar.com/?bar='+slug;
@@ -2444,27 +2576,10 @@ function dashPaint(){const el=document.getElementById('dashbody');if(!el)return;
     h+=`<div class="sec"><h3>Connect <span>바 연결하기</span></h3><p>아직 연결된 바가 없습니다. 아래 연결 코드를 운영자에게 보내 주세요. 연결이 끝난 뒤 이 화면을 다시 열면 바를 고칠 수 있습니다.</p>
       <div class="dcode"><code>${esc(u.uid)}</code><button class="act" data-dcopy="${esc(u.uid)}">코드 복사</button></div></div>`}
   if(list.length>1)h+=`<div class="dbars" role="group" aria-label="바 고르기">${list.map(s=>{const nm=(DASH.all||[]).find(x=>x.slug===s);return `<button class="chip" data-dbar="${esc(s)}" aria-pressed="${s===DASH.slug}">${esc(nm?nm.name:s)}</button>`}).join('')}</div>`;
-  if(d){const nb=d.bottles.length,nc=d.cocktails.length;
-    h+=`<div class="sec"><h3>Bar <span>바 정보</span></h3><div class="mn-form dform">
-        <label>바 이름<input data-dinfo="name" maxlength="30" value="${esc(d.name)}"></label>
-        <label>동네<input data-dinfo="area" maxlength="30" placeholder="예: 서울 성수동" value="${esc(d.area)}"></label>
-        <label class="mn-memo">소개<textarea data-dinfo="intro" maxlength="300" rows="3" placeholder="어떤 술을 주로 내는 바인지 두세 문장으로 적어 주세요.">${esc(d.intro)}</textarea></label>
-        <label class="mn-memo">맨 위 안내 한 줄<input data-dinfo="notice" maxlength="80" placeholder="예: 오늘은 새벽 2시까지 엽니다." value="${esc(d.notice)}"></label>
-        <label class="mn-memo">알림<input data-dinfo="event" maxlength="80" placeholder="예: 금요일 밤 9시, 셰리 통 위스키 세 잔 비교 시음" value="${esc(d.event)}"></label></div></div>
-      <div class="sec"><h3>Shelf <span>진열 고르기</span></h3><p>병을 누르면 진열에 들어가고, 한 번 더 누르면 빠집니다. 처음이라면 기본 세트로 채운 뒤 이 바에 없는 병만 빼면 빠릅니다.</p>
-        <div class="acts"><button class="act go" data-dbase>기본 세트로 채우기</button><button class="act" data-dclear>모두 비우기</button></div>
-        <div class="dtabs" id="dtabs" role="group" aria-label="선반 고르기">${dashTabs()}</div>
-        <div class="search dq"><input type="search" data-dq placeholder="이름으로 찾기 (예: 맥캘란, 네그로니)" autocomplete="off" value="${esc(DASH.q)}"></div>
-        <div class="dshelf" id="dshelf">${dashShelf()}</div></div>
-      <div class="sec"><h3>Menu <span>진열 중인 술과 한 잔 가격</span></h3><p><span id="dcount">병 ${nb}개 · 칵테일 ${nc}잔</span>. 가격을 비워 두면 손님 화면에 '메뉴판 참고'로 나옵니다.</p><div class="dmenu" id="dmenu">${dashMenu()}</div></div>
-      <div class="sec"><h3>Share <span>손님에게 보여 주기</span></h3><p>손님 화면 주소입니다. 테이블 QR 카드를 내려받아 인쇄해 두면 손님이 휴대폰 카메라로 바로 들어옵니다.</p>
-        <p class="durl"><a href="${barURL(DASH.slug)}" target="_blank" rel="noopener">${barURL(DASH.slug)}</a></p>
-        <div class="acts"><button class="act" data-dcopy="${barURL(DASH.slug)}">주소 복사</button><button class="act go" data-dqr>QR 카드 내려받기</button><button class="act" data-dmenu>메뉴판 인쇄 · PDF</button></div>
-        <p class="dsmall">메뉴판은 지금 고른 진열과 한 잔 가격으로 만듭니다(저장 전 바꾼 것도 들어갑니다). 병 소매가는 넣지 않습니다.</p></div>
-      <div class="sec"><h3>Popular <span>많이 본 술</span></h3><p>손님이 이 바 화면에서 설명을 열어 본 횟수입니다. 누가 봤는지는 남기지 않고, 같은 휴대폰은 하루에 한 번만 셉니다. 손님 수가 아니라 참고용 숫자로 봐 주세요.</p>
-        <div class="acts"><button class="act" data-dstats>불러오기</button></div><div class="dstats" id="dstats"></div></div>
-      <div class="sec" id="dkeep">${keepSec()}</div>
-      <div class="dsave"><span id="dstate"></span><button class="act go" data-dsave>저장</button></div>`}
+  if(d){const st=DASH.step||(d.bottles.length+d.cocktails.length?'price':'shelf');DASH.step=st;
+    h+=`<nav class="dsteps" role="group" aria-label="관리 단계">${DSTEPS.map(([id,n],i)=>`<button type="button" data-dstep="${id}" aria-pressed="${st===id}"><small>${i+1}</small>${n}</button>`).join('')}</nav>`;
+    h+=st==='shelf'?dashStepShelf():st==='price'?dashStepPrice():st==='share'?dashStepShare():dashStepMore();
+    h+=`<div class="dsave"><span id="dstate"></span><button class="act go" data-dsave>저장</button></div>`}
   if(DASH.admin)h+=`<div class="sec dadmin"><h3>Operator <span>운영자</span></h3>
       <p>새 바를 만들고 사장님을 연결합니다. 주소 이름은 손님 화면 주소 끝에 붙는 영문 이름입니다(영문 소문자, 숫자, 하이픈).</p>
       <div class="mn-form dform"><label>주소 이름<input id="dn-slug" maxlength="40" placeholder="예: seongsu-oak" autocapitalize="off"></label><label>바 이름<input id="dn-name" maxlength="30" placeholder="예: 오크 바"></label>
@@ -2488,20 +2603,87 @@ async function dashReports(){const el=document.getElementById('dreps');if(!el)re
   catch(e){el.innerHTML='<p>불러오지 못했습니다. 운영자 권한과 인터넷 연결을 확인해 주세요.</p>'}}
 async function dashRepSet(rid,st,box){const {F,db}=await syncLoad();
   try{await F.updateDoc(F.doc(db,'reports',rid),{st});box.remove();dmsg(st==='done'?'처리함으로 옮겼습니다.':'버렸습니다.')}catch(e){dmsg('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.')}}
-function dashMenu(){const d=DASH.d;const ids=d.bottles.concat(d.cocktails).sort((a,b)=>(fullOrder.get(a)??1e9)-(fullOrder.get(b)??1e9));if(!ids.length)return '<p class="nempty">아직 진열한 병이 없습니다. 위 선반에서 병을 눌러 넣어 주세요.</p>';
-  return ids.map(id=>{const it=itemOf(id);if(!it)return '';const o=it.o,g=d.glass[id]||[0,''];const p=it.k==='b'?PH[id]:CKPH[id];
-    const kind=it.k==='c'?'칵테일':isSpirit(o)?'칵테일 술':'위스키';const on=k=>d[k].includes(id);
-    return `<div class="drow" data-did="${id}"><span class="dr-img">${p?`<img src="${p.f}" alt="" loading="lazy" decoding="async">`:''}</span>
-      <span class="dr-n"><b>${esc(o.n)}</b><small>${kind}</small></span>
-      <label class="dr-p"><input inputmode="numeric" data-dprice maxlength="7" value="${g[0]||''}" placeholder="한 잔 가격" aria-label="${esc(o.n)} 한 잔 가격"><span>원</span></label>
-      <input class="dr-v" data-dvol maxlength="12" value="${esc(g[1])}" placeholder="${it.k==='c'?'1잔':'30ml'}" aria-label="${esc(o.n)} 용량">
-      <span class="dr-t"><button class="tg" data-dtog="pick" aria-pressed="${on('pick')}">추천</button><button class="tg" data-dtog="soldout" aria-pressed="${on('soldout')}">오늘 없음</button><button class="tg" data-dtog="new" aria-pressed="${on('new')}">새로 입고</button><button class="tg dr-x" data-ddel>빼기</button></span></div>`}).join('')}
+const DSTEPS=[['shelf','진열'],['price','가격·상태'],['share','QR·인쇄'],['more','키핑·통계']];
+// 이 바만의 메뉴(extra)는 Firestore 규칙(okBar에 extra 칸)이 게시된 뒤 true로 바꾼다. false면 고치는 칸을 숨기고 저장에 넣지 않는다(손님 화면은 읽기만).
+const EXTRA_ON=false;
+const numF=v=>+v>0?Number(v).toLocaleString('ko-KR'):'';
+const dvolDef=()=>{try{return localStorage.getItem('bb-dvol')||'30ml'}catch(_){return '30ml'}};
+function dashStepShelf(){const d=DASH.d;
+  return `<div class="sec"><h3>Bar <span>바 정보</span></h3><div class="mn-form dform">
+      <label>바 이름<input data-dinfo="name" maxlength="30" placeholder="Bar Name" value="${esc(d.name)}"></label>
+      <label>동네<input data-dinfo="area" maxlength="30" placeholder="예: 서울 성수동" value="${esc(d.area)}"></label>
+      <label class="mn-memo">소개<textarea data-dinfo="intro" maxlength="300" rows="3" placeholder="어떤 술을 주로 내는 바인지 두세 문장으로 적어 주세요.">${esc(d.intro)}</textarea></label>
+      <label class="mn-memo">맨 위 안내 한 줄<input data-dinfo="notice" maxlength="80" placeholder="예: 오늘은 새벽 2시까지 엽니다." value="${esc(d.notice)}"></label>
+      <label class="mn-memo">알림<input data-dinfo="event" maxlength="80" placeholder="예: 금요일 밤 9시, 셰리 통 위스키 세 잔 비교 시음" value="${esc(d.event)}"></label></div></div>
+    <div class="sec"><h3>Paste <span>메뉴판 글로 한 번에 넣기</span></h3><p>지금 쓰는 메뉴판 글을 줄마다 그대로 붙여 넣으면 이름을 찾아 줍니다. 줄에 가격이 있으면 앞의 것은 한 잔, 뒤의 것은 병 가격으로 읽습니다.</p>
+      <textarea class="dpaste" data-dpaste placeholder="예:&#10;글렌피딕 12Y  14,000 / 240,000&#10;라프로익 10  12,000&#10;네그로니  16,000">${esc(DASH.paste||'')}</textarea>
+      <div class="acts"><button class="act go" data-dpfind>이름 찾기</button></div><div class="dmatch" id="dmatch">${dashMatchHTML()}</div></div>
+    <div class="sec"><h3>Shelf <span>사진 선반에서 고르기</span></h3><p>병을 누르면 진열에 들어가고, 한 번 더 누르면 빠집니다. 처음이라면 기본 세트로 채운 뒤 이 바에 없는 병만 빼도 됩니다.</p>
+      <div class="acts"><button class="act" data-dbase>기본 세트로 채우기</button><button class="act" data-dclear>모두 비우기</button></div>
+      <div class="dtabs" id="dtabs" role="group" aria-label="선반 고르기">${dashTabs()}</div>
+      <div class="search dq"><input type="search" data-dq placeholder="이름으로 찾기 (예: 맥캘란, 네그로니)" autocomplete="off" value="${esc(DASH.q)}"></div>
+      <div class="dshelf" id="dshelf">${dashShelf()}</div></div>`}
+function dashStepPrice(){const d=DASH.d;
+  return `<div class="sec"><h3>Menu <span>가격·상태</span></h3><p id="dcount">${dashCount()}</p>
+      <div class="dtool">기본 용량 <input data-ddvol maxlength="12" value="${esc(dvolDef())}" aria-label="기본 용량"><button class="act" data-dvolfill>빈 용량 칸에 넣기</button>
+        <span style="flex-basis:100%;height:0"></span>보기 <button class="chip" data-dsort="empty" aria-pressed="${DASH.sort!=='kind'}">빈 칸 먼저</button><button class="chip" data-dsort="kind" aria-pressed="${DASH.sort==='kind'}">종류 순서</button><button class="act" data-dunsold>오늘 없음 모두 풀기</button></div>
+      <p class="dlegend"><span><b>·</b>보통</span><span><b style="color:var(--amber)">★</b>추천</span><span><b style="color:#7fd18b">N</b>새로 입고</span><span><b style="color:#ffb27a">✕</b>오늘 없음</span><span>상태 단추를 누를 때마다 바뀝니다.</span></p>
+      <div class="dmenu" id="dmenu">${dashMenu()}</div><div id="dbulk" class="dbulkw">${dashBulk()}</div>
+      <p class="dsmall">가격을 비워 두면 손님 화면에 '메뉴판 참고'로 나옵니다. 병 가격은 이 바에서 병으로 팔 때만 적어 주세요(비우면 손님 화면에 한 잔 가격만 나옵니다).</p></div>
+    ${EXTRA_ON?`<div class="sec" id="dextra">${dashExtra()}</div>`:''}`}
+function dashStepShare(){return `<div class="sec"><h3>Share <span>손님에게 보여 주기</span></h3><p>손님 화면 주소입니다. 아래 인쇄물을 테이블·카운터에 두면 손님이 휴대폰 카메라로 바로 들어옵니다. 모두 브라우저 인쇄 창에서 'PDF로 저장'으로 받을 수 있습니다.</p>
+      <p class="durl"><a href="${barURL(DASH.slug)}" target="_blank" rel="noopener">${barURL(DASH.slug)}</a></p>
+      <div class="acts"><button class="act" data-dcopy="${barURL(DASH.slug)}">주소 복사</button></div>
+      <div class="dprint"><button class="act go" data-dtent>테이블 텐트 (A4 가로, 반 접기)</button><button class="act" data-dcards>작은 QR 카드 10장 (A4)</button><button class="act" data-dqr>QR 포스터 내려받기 (A4 그림)</button><button class="act" data-dmenu>메뉴판 인쇄 (A4)</button></div>
+      <p class="dsmall">인쇄물은 지금 고른 진열과 가격으로 만듭니다(저장 전 바꾼 것도 들어갑니다). 병 소매가는 넣지 않습니다. 테이블 텐트 뒷면에는 추천 표시한 술 3개가 나옵니다.</p></div>`}
+function dashStepMore(){return `<div class="sec"><h3>Popular <span>많이 본 술</span></h3><p>손님이 이 바 화면에서 설명을 열어 본 횟수입니다. 누가 봤는지는 남기지 않고, 같은 휴대폰은 하루에 한 번만 셉니다. 손님 수가 아니라 참고용 숫자로 봐 주세요.</p>
+      <div class="acts"><button class="act" data-dstats>불러오기</button></div><div class="dstats" id="dstats"></div></div>
+    <div class="sec" id="dkeep">${keepSec()}</div>`}
+function dashCount(){const d=DASH.d,ids=d.bottles.concat(d.cocktails),emp=ids.filter(id=>!(d.glass[id]&&(d.glass[id][0]>0||d.glass[id][2]>0))).length;
+  return `병 ${d.bottles.length}개 · 칵테일 ${d.cocktails.length}잔${emp?` · 가격 빈 칸 ${emp}개`:''}`}
+const dStateOf=id=>{const d=DASH.d;return d.soldout.includes(id)?'soldout':d.new.includes(id)?'new':d.pick.includes(id)?'pick':''};
+const DSTATE_SYM={'':'·',pick:'★',new:'N',soldout:'✕'},DSTATE_N={'':'보통',pick:'추천',new:'새로 입고',soldout:'오늘 없음'};
+function dSetState(id,s){const d=DASH.d;for(const k of ['pick','new','soldout']){const i=d[k].indexOf(id);if(i>=0)d[k].splice(i,1)}if(s)d[s].push(id)}
+function dashMenu(){const d=DASH.d;const ord=id=>fullOrder.get(id)??1e9,emp=id=>d.glass[id]&&(d.glass[id][0]>0||d.glass[id][2]>0)?1:0;
+  const ids=d.bottles.concat(d.cocktails).sort((a,b)=>DASH.sort==='kind'?ord(a)-ord(b):emp(a)-emp(b)||ord(a)-ord(b));
+  if(!ids.length)return '<p class="nempty">아직 진열한 술이 없습니다. 1번 진열에서 넣어 주세요.</p>';
+  const all=ids.every(id=>DASH.sel.has(id));
+  return `<div class="dth"><input type="checkbox" class="dck" data-dselall ${all?'checked':''} aria-label="모두 고르기"><span>이름 · 용량</span><span>한 잔</span><span>병</span><span>상태</span></div>`+ids.map(id=>{const it=itemOf(id);if(!it)return '';const o=it.o,g=d.glass[id]||[0,'',0],ck=it.k==='c',s=dStateOf(id);
+    const kind=ck?'칵테일':isSpirit(o)?'칵테일 술':'위스키';
+    return `<div class="drow${DASH.sel.has(id)?' sel':''}" data-did="${id}"><input type="checkbox" class="dck" data-dsel ${DASH.sel.has(id)?'checked':''} aria-label="${esc(o.n)} 고르기">
+      <span class="dr-n"><b>${esc(o.n)}</b><small>${kind} · <input class="dr-v" data-dvol maxlength="12" value="${esc(g[1]||'')}" placeholder="${ck?'1잔':esc(dvolDef())}" aria-label="${esc(o.n)} 용량"></small></span>
+      <input class="dpr" data-dprice inputmode="numeric" maxlength="9" value="${numF(g[0])}" placeholder="한 잔" aria-label="${esc(o.n)} 한 잔 가격">
+      <input class="dpr" data-dbtl inputmode="numeric" maxlength="9" value="${numF(g[2])}" placeholder="${ck?'-':'병'}" ${ck?'disabled':''} aria-label="${esc(o.n)} 병 가격">
+      <button type="button" class="dst" data-dcyc data-s="${s}" aria-label="${esc(o.n)} 상태: ${DSTATE_N[s]}">${DSTATE_SYM[s]}</button></div>`}).join('')}
+function dashBulk(){const n=DASH.sel.size;if(!n)return '';
+  return `<div class="dbulk" role="group" aria-label="고른 것 한 번에 바꾸기"><b>${n}개 고름</b> · 한 잔 <input data-dbulkp inputmode="numeric" maxlength="9" placeholder="15,000" aria-label="한 잔 가격"><button class="act go" data-dbulk="price">가격 넣기</button>
+    <button class="act" data-dbulk="pick">추천</button><button class="act" data-dbulk="soldout">오늘 없음</button><button class="act" data-dbulk="none">보통</button><button class="act" data-dbulk="del">진열에서 빼기</button><button class="act" data-dbulk="clear">고르기 풀기</button></div>`}
+function dashExtra(){const l=DASH.d.extra;
+  return `<h3>House <span>이 바만의 메뉴</span></h3><p>우리 목록에 없는 시그니처 칵테일, 하이볼 추가금, 무알코올 같은 메뉴를 직접 적습니다. 손님 화면 칵테일 보기 끝에 글로만 나오고(그림 없음), 적은 글은 번역하지 않습니다. 30개까지.</p>
+    ${l.map((x,i)=>`<div class="dex" data-dex="${i}"><input data-dexf="n" maxlength="30" value="${esc(x.n)}" placeholder="이름" aria-label="이름"><select data-dexf="k" aria-label="종류">${Object.entries(EXK).map(([k,n])=>`<option value="${k}"${x.k===k?' selected':''}>${n}</option>`).join('')}</select><input data-dexf="p" inputmode="numeric" maxlength="9" value="${numF(x.p)}" placeholder="가격" aria-label="가격"><button type="button" class="dst" data-dexdel aria-label="${esc(x.n||'메뉴')} 지우기">✕</button><input class="dex-d" data-dexf="d" maxlength="60" value="${esc(x.d)}" placeholder="한 줄 설명 (선택)" aria-label="한 줄 설명"></div>`).join('')}
+    <div class="acts"><button class="act" data-dexadd ${l.length>=30?'disabled':''}>메뉴 추가</button></div>`}
+// 메뉴판 글 붙여넣기: 줄마다 가격(1,000원 이상 숫자)을 떼고, 남은 이름을 사이트 검색 규칙(qMake·qTest)으로 찾는다
+const dpName=s=>String(s).replace(/(\d+)\s*[yY](?![a-zA-Z])/g,'$1').trim();
+function dqFind(raw,info){const name=dpName(raw);if(!name)return [];const P=qMake(name);const nn=spellR(norm(name));if(info)info.fix=!!P.fix;
+  const l=FULL_B.filter(o=>qTest(P,hayOf(o),o.n)).concat(FULL_CK.filter(c=>qTest(P,ckHay(c),c.n)));
+  return l.map(o=>({o,s:spellR(norm(o.n))===nn||norm(o.e)===nn?0:1+Math.abs(o.n.length-name.length)/20})).sort((a,b)=>a.s-b.s).map(x=>x.o)}
+function dpParse(line){const nums=[];const rest=line.replace(/₩?\s*\d{1,3}(?:,\d{3})+|₩?\s*\d{4,7}/g,m=>{const v=+m.replace(/[^0-9]/g,'');if(v>=1000){nums.push(v);return ' '}return m}).replace(/[₩\/|]|원/g,' ').replace(/\s+/g,' ').trim();
+  const inf={},c=dqFind(rest,inf).slice(0,6),nn=spellR(norm(dpName(rest))),ex=c.length&&!inf.fix&&(spellR(norm(c[0].n))===nn||norm(c[0].e)===nn);
+  return {t:line.trim(),name:rest,g:nums[0]||0,b:nums[1]||0,c:c.map(o=>o.id),pick:c.length&&!inf.fix?c[0].id:'',st:!c.length?'no':ex?'ok':'q'}}
+function dashMatchHTML(){const m=DASH.pm;if(!m)return '';if(!m.length)return '<p class="dsmall">읽을 줄이 없습니다.</p>';
+  const ok=m.filter(x=>x.pick).length;
+  return m.map((x,i)=>`<div class="dm" data-dmi="${i}"><span title="${esc(x.t)}">${esc(x.name||x.t)}</span><span>${x.c.length?`<select data-dmsel aria-label="${esc(x.name)} 고르기">${x.c.map(id=>{const it=itemOf(id);return `<option value="${id}"${x.pick===id?' selected':''}>${esc(it.o.n)}${it.k==='c'?' (칵테일)':''}</option>`}).join('')}<option value=""${x.pick?'':' selected'}>넣지 않음</option></select>`:'<b>목록에 없음</b>'}<small>${x.g?'한 잔 '+numF(x.g)+'원':''}${x.b?' · 병 '+numF(x.b)+'원':''}${!x.c.length?(EXTRA_ON?' · 이 바만의 메뉴로 넣습니다':' · 정보 추가 요청으로 알려 주세요'):''}</small></span><span class="${x.st}">${x.st==='ok'?'맞음':x.st==='q'?'확인':'없음'}</span></div>`).join('')
+    +`<div class="acts"><button class="act go" data-dpadd>${ok}개 진열에 넣기${EXTRA_ON&&m.some(x=>!x.c.length)?' (없는 것은 이 바만의 메뉴로)':''}</button></div>`}
+function dashPasteAdd(){const d=DASH.d,m=DASH.pm||[];let n=0;
+  for(const x of m){if(x.pick){dashToggle(x.pick,true);const g=d.glass[x.pick]||[0,'',0];if(x.g)g[0]=x.g;if(x.b&&itemOf(x.pick).k==='b')g[2]=x.b;if(x.g||x.b)d.glass[x.pick]=g;n++}
+    else if(EXTRA_ON&&!x.c.length&&x.name&&d.extra.length<30){d.extra.push({n:x.name.slice(0,30),k:'etc',d:'',p:x.g||0});n++}}
+  DASH.pm=null;DASH.paste='';dirty();dmsg(n+'개를 넣었습니다. 2번 가격·상태에서 확인하고 저장해 주세요.');dashPaint()}
 async function dashSave(){const d=DASH.d;if(!d)return;if(!d.name.trim())return dmsg('바 이름을 적어 주세요.');
-  const ids=new Set(d.bottles.concat(d.cocktails));const keep=a=>a.filter(x=>ids.has(x));const glass={};for(const [k,v] of Object.entries(d.glass))if(ids.has(k)&&v[0]>0)glass[k]=[v[0],v[1]];
+  const ids=new Set(d.bottles.concat(d.cocktails));const keep=a=>a.filter(x=>ids.has(x));const glass={};for(const [k,v] of Object.entries(d.glass))if(ids.has(k)&&(v[0]>0||v[2]>0))glass[k]=v[2]>0?[v[0]||0,v[1]||'',v[2]]:[v[0],v[1]||''];
   if(keep(d.pick).length>20)return dmsg('추천은 20개까지 고를 수 있습니다.');
   const {F,db}=await syncLoad();const b=document.querySelector('[data-dsave]');if(b)b.disabled=true;dmsg('저장하고 있습니다…');
-  try{await F.setDoc(F.doc(db,'bars',DASH.slug),{name:d.name.trim(),area:d.area.trim(),intro:d.intro.trim(),notice:d.notice.trim(),event:d.event.trim(),pick:keep(d.pick),soldout:keep(d.soldout),new:keep(d.new),bottles:d.bottles,cocktails:d.cocktails,glass,...(d.adFreeUntil!==undefined?{adFreeUntil:d.adFreeUntil}:{}),u:F.serverTimestamp()});
-    DASH.dirty=false;dmsg('저장했습니다. 손님 화면에 바로 반영됩니다.')}
+  try{await F.setDoc(F.doc(db,'bars',DASH.slug),{name:d.name.trim(),area:d.area.trim(),intro:d.intro.trim(),notice:d.notice.trim(),event:d.event.trim(),pick:keep(d.pick),soldout:keep(d.soldout),new:keep(d.new),bottles:d.bottles,cocktails:d.cocktails,glass,...(EXTRA_ON?{extra:exData(d.extra)}:{}),...(d.adFreeUntil!==undefined?{adFreeUntil:d.adFreeUntil}:{}),u:F.serverTimestamp()});
+    DASH.dirty=false;DASH.chg.clear();dmsg('저장했습니다. 손님 화면에 바로 반영됩니다.')}
   catch(e){dmsg('저장하지 못했습니다. 이 바를 고칠 권한이 있는지, 인터넷 연결이 되는지 확인해 주세요.')}dstate()}
 async function dashNew(){const slug=(document.getElementById('dn-slug').value||'').trim().toLowerCase(),name=(document.getElementById('dn-name').value||'').trim(),code=(document.getElementById('dn-code').value||'').trim();
   if(!SLUG_RE.test(slug)||slug==='demo')return dmsg('주소 이름은 영문 소문자, 숫자, 하이픈(-)으로 2~40자를 써 주세요. demo는 쓸 수 없습니다.');
@@ -2553,16 +2735,38 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(b=by('[data-knew]')){keepNew();return}
   if(b=by('[data-kview]')){DASH.kview=b.dataset.kview;kPaint();return}
   if(b=by('[data-kid]')){keepAct(b.dataset.kid,t);return}
+  if(b=by('[data-dstep]')){DASH.step=b.dataset.dstep;dashPaint();const n=document.querySelector('.dsteps');if(n)n.scrollIntoView({block:'nearest'});return}
+  if(b=by('[data-dsort]')){DASH.sort=b.dataset.dsort;document.querySelectorAll('[data-dsort]').forEach(x=>x.setAttribute('aria-pressed',x===b));dashRefresh();return}
+  if(b=by('[data-dvolfill]')){const d=DASH.d,v=dvolDef();let n=0;for(const id of d.bottles){const g=d.glass[id]||[0,'',0];if(!g[1]){g[1]=v;d.glass[id]=g;n++}}if(n)dirty('vol');dashRefresh();dmsg(n?`빈 용량 칸 ${n}개에 ${v}를 넣었습니다.`:'빈 용량 칸이 없습니다.');return}
+  if(b=by('[data-dunsold]')){const d=DASH.d;if(!d.soldout.length)return dmsg('오늘 없음으로 표시한 술이 없습니다.');d.soldout=[];dirty('unsold');dashRefresh();dmsg('오늘 없음 표시를 모두 풀었습니다.');return}
+  if(b=by('[data-dselall]')){const d=DASH.d,ids=d.bottles.concat(d.cocktails);if(b.checked)ids.forEach(id=>DASH.sel.add(id));else DASH.sel.clear();dashRefresh();return}
+  if(b=by('[data-dbulk]')){const k=b.dataset.dbulk,d=DASH.d,ids=[...DASH.sel];
+    if(k==='clear'){DASH.sel.clear();dashRefresh();return}
+    if(k==='price'){const i=document.querySelector('[data-dbulkp]'),v=+(i&&i.value||'').replace(/[^0-9]/g,'');if(!v)return dmsg('넣을 한 잔 가격을 적어 주세요.');ids.forEach(id=>{const g=d.glass[id]||[0,'',0];g[0]=v;d.glass[id]=g;dirty(id)})}
+    else if(k==='del'){if(!confirm(ids.length+'개를 진열에서 뺄까요? 저장하기 전까지는 손님 화면에 반영되지 않습니다.'))return;ids.forEach(id=>{dashToggle(id,false);delete d.glass[id];dirty(id)});DASH.sel.clear()}
+    else{ids.forEach(id=>{dSetState(id,k==='none'?'':k);dirty(id)})}
+    dashRefresh();return}
+  if(b=by('[data-dpfind]')){const t=document.querySelector('[data-dpaste]');DASH.paste=t?t.value:'';DASH.pm=DASH.paste.split(/\n/).map(x=>x.trim()).filter(x=>x&&/[가-힣a-zA-Z]/.test(x)).slice(0,200).map(dpParse);const el=document.getElementById('dmatch');if(el)el.innerHTML=dashMatchHTML();return}
+  if(b=by('[data-dpadd]')){dashPasteAdd();return}
+  if(b=by('[data-dtent]')){openPrint('tent');return}
+  if(b=by('[data-dcards]')){openPrint('cards');return}
+  if(b=by('[data-dexadd]')){const l=DASH.d.extra;if(l.length<30){l.push({n:'',k:'ck',d:'',p:0});dirty('extra');const el=document.getElementById('dextra');if(el){el.innerHTML=dashExtra();const ins=el.querySelectorAll('[data-dexf="n"]');ins[ins.length-1]?.focus()}}return}
+  if(b=by('[data-dexdel]')){const i=+b.closest('[data-dex]').dataset.dex;DASH.d.extra.splice(i,1);dirty('extra');const el=document.getElementById('dextra');if(el)el.innerHTML=dashExtra();return}
   const row=by('[data-did]');if(!row)return;const id=row.dataset.did,d=DASH.d;
-  if(b=by('[data-dtog]')){const k=b.dataset.dtog,a=d[k],i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);b.setAttribute('aria-pressed',i<0);dirty();return}
-  if(by('[data-ddel]')){dashToggle(id,false);delete d.glass[id];dirty();dashRefresh();return}});
+  if(b=by('[data-dsel]')){if(b.checked)DASH.sel.add(id);else DASH.sel.delete(id);row.classList.toggle('sel',b.checked);const bk=document.getElementById('dbulk');if(bk)bk.innerHTML=dashBulk();return}
+  if(b=by('[data-dcyc]')){const o=['','pick','new','soldout'],s=o[(o.indexOf(dStateOf(id))+1)%4];dSetState(id,s);b.dataset.s=s;b.textContent=DSTATE_SYM[s];b.setAttribute('aria-label',(itemOf(id)?.o.n||'')+' 상태: '+DSTATE_N[s]);dirty(id);return}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#dashbody')||!DASH.d)return;const d=DASH.d;
   if(t.dataset.dinfo){d[t.dataset.dinfo]=t.value;dirty();return}
   if('dq' in t.dataset){DASH.q=t.value;const el=document.getElementById('dshelf');if(el)el.innerHTML=dashShelf();const tb=document.getElementById('dtabs');if(tb)tb.innerHTML=dashTabs();return}
-  const row=t.closest('[data-did]');if(!row)return;const id=row.dataset.did,g=d.glass[id]||[0,''];
-  if('dprice' in t.dataset){const v=t.value.replace(/[^0-9]/g,'').slice(0,7);if(v!==t.value)t.value=v;g[0]=+v||0}
+  if('ddvol' in t.dataset){try{localStorage.setItem('bb-dvol',t.value.slice(0,12)||'30ml')}catch(_){}return}
+  if('dpaste' in t.dataset){DASH.paste=t.value;return}
+  if('dbulkp' in t.dataset){const v=t.value.replace(/[^0-9]/g,'').slice(0,7);t.value=numF(v);return}
+  const ex=t.closest('[data-dex]');if(ex){const x=d.extra[+ex.dataset.dex];if(!x)return;const f=t.dataset.dexf;if(f==='p'){const v=t.value.replace(/[^0-9]/g,'').slice(0,7);t.value=numF(v);x.p=+v||0}else x[f]=t.value;dirty('extra');return}
+  const row=t.closest('[data-did]');if(!row)return;const id=row.dataset.did,g=d.glass[id]||[0,'',0];
+  if('dprice' in t.dataset||'dbtl' in t.dataset){const v=t.value.replace(/[^0-9]/g,'').slice(0,7);const f=numF(v);if(f!==t.value){t.value=f;t.setSelectionRange(f.length,f.length)}g['dprice' in t.dataset?0:2]=+v||0}
   if('dvol' in t.dataset)g[1]=t.value.slice(0,12);
-  d.glass[id]=g;dirty()});
+  d.glass[id]=g;dirty(id);const c=document.getElementById('dcount');if(c)c.textContent=dashCount()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#dashbody')||!DASH.pm)return;if('dmsel' in t.dataset){const x=DASH.pm[+t.closest('[data-dmi]').dataset.dmi];if(x){x.pick=t.value;x.st=t.value?'ok':'no'}const el=document.getElementById('dmatch');if(el)el.innerHTML=dashMatchHTML()}});
 
 // 키핑(보관 관리). 장부 keeps/{바}/items/{임의 ID}: {b 병,who 별칭,lv 남은 양 0~4,since 맡긴 날,until 기한,memo,code 연결 코드,cust 연결한 손님 uid,st 'keep'|'done',u}
 // keepcodes/{코드}={s 바,k 장부 ID}: 코드를 아는 사람만 그 한 건을 읽는다. mykeeps/{손님 uid}={l:['바/장부ID']}: 본인만.
@@ -2677,13 +2881,14 @@ async function mkWipe(F,db,uid){const refs=await mkRefs(F,db,uid);
 
 // 메뉴판: 대시보드의 지금 진열(저장 전 고친 것 포함)로 A4 인쇄용 메뉴를 만든다. 병 소매가는 넣지 않고 이 바의 한 잔 가격만.
 function menuHTML(d,qr){const ids=new Set(d.bottles),pick=new Set(d.pick);
-  const price=id=>{const g=d.glass[id];return g&&+g[0]>0?`<b>${esc(glassTxt(g))}</b>${g[1]?`<small>${esc(g[1])}</small>`:''}`:'<small>문의</small>'};
+  const price=id=>{const g=d.glass[id];if(!g||!(+g[0]>0||+g[2]>0))return '<small>문의</small>';return `${+g[0]>0?`<b>${esc(glassTxt(g))}</b>`:''}${g[1]&&+g[0]>0?`<small>${esc(g[1])}</small>`:''}${+g[2]>0?`<small>병 ${esc(wonF(g[2]))}</small>`:''}`};
   const row=(o,sub)=>`<li><span class="mp-n"><b>${pick.has(o.id)?'<i>추천</i>':''}${esc(o.n)}</b><em>${esc(o.e)}</em>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="mp-p">${price(o.id)}</span></li>`;
   let body='';
   for(const st of STYLES){const l=FULL_B.filter(o=>ids.has(o.id)&&classify(o)[0]===st.id);if(!l.length)continue;
     body+=`<section class="mp-sec"><h2>${esc(st.n)} <span>${esc(st.en)}</span></h2><ul>${l.map(o=>row(o,[o.abv?o.abv+'%':'',isSpirit(o)?o.taste:o.pal].filter(Boolean).join(' · '))).join('')}</ul></section>`}
   const ck=FULL_CK.filter(c=>d.cocktails.includes(c.id));
   if(ck.length)body+=`<section class="mp-sec"><h2>칵테일 <span>Cocktails</span></h2><ul>${ck.map(c=>row(c,c.ing.join(', '))).join('')}</ul></section>`;
+  const ex=exData(d.extra);if(ex.length)body+=`<section class="mp-sec"><h2>이 바만의 메뉴 <span>House</span></h2><ul>${ex.map(x=>`<li><span class="mp-n"><b>${esc(x.n)}</b><small>${esc([EXK[x.k],x.d].filter(Boolean).join(' · '))}</small></span><span class="mp-p">${x.p>0?`<b>${esc(wonF(x.p))}</b>`:'<small>문의</small>'}</span></li>`).join('')}</ul></section>`;
   if(!body)body='<p class="mp-empty">아직 진열한 술이 없습니다. 대시보드에서 병을 골라 주세요.</p>';
   return `<header class="mp-head"><p class="mp-eye">Back Bar${d.area?' · '+esc(d.area):''}</p><h1>${esc(d.name||'바')}</h1>${d.intro?`<p class="mp-intro">${esc(d.intro)}</p>`:''}</header>
     <div class="mp-body">${body}</div>
@@ -2694,7 +2899,22 @@ async function openMenu(){const d=DASH.d;if(!d)return;let qr='';
   closeMenu();const v=document.createElement('div');v.id='menuview';v.className='menuview';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','메뉴판 미리보기');
   v.innerHTML=`<div class="mv-bar"><button class="act go" data-mprint>인쇄 · PDF로 저장</button><button class="act" data-mclose>닫기</button><p>인쇄 창의 '대상'에서 'PDF로 저장'을 고르면 파일로 받습니다. A4 세로 기준입니다.</p></div><div class="mv-paper">${menuHTML(d,qr)}</div>`;
   document.body.appendChild(v);document.documentElement.classList.add('menu-on');v.querySelector('[data-mprint]').focus()}
-function closeMenu(){const v=document.getElementById('menuview');if(v)v.remove();document.documentElement.classList.remove('menu-on')}
+function closeMenu(){const v=document.getElementById('menuview');if(v)v.remove();document.getElementById('pgsz')?.remove();document.documentElement.classList.remove('menu-on')}
+// 테이블 텐트(A4 가로, 가운데를 접어 세움: 윗면은 거꾸로 인쇄)와 작은 QR 카드 10장(A4 세로, 85×53mm). 병 소매가는 넣지 않는다.
+async function openPrint(kind){const d=DASH.d;if(!d)return;let qr='';
+  try{await loadQR();const q=qrcode(0,'M');q.addData(barURL(DASH.slug));q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){return dmsg('QR 만들기 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')}
+  const name=esc(d.name||'Bar Name'),url=esc(barURL(DASH.slug).replace('https://',''));let body='',tip='';
+  if(kind==='tent'){const ids=new Set(d.bottles.concat(d.cocktails));const picks=d.pick.filter(id=>ids.has(id)).slice(0,3).map(id=>{const it=itemOf(id),g=d.glass[id];return it?`<li><span>${esc(it.o.n)}</span><b>${g&&g[0]>0?esc(glassTxt(g)):''}</b></li>`:''}).join('');
+    body=`<div class="pt-sheet"><div class="pt-half pt-back"><div class="pt-qr s">${qr}</div><div class="pt-t"><p class="pt-eye">Back Bar</p><h2>${name}</h2>${picks?`<p class="pt-sub">오늘의 추천</p><ul>${picks}</ul>`:'<p class="pt-sub">휴대폰 카메라로 찍으면 술마다 맛과 숙성 통 설명이 나옵니다.</p>'}</div></div>
+      <div class="pt-fold"><span>여기를 접어 세웁니다</span></div>
+      <div class="pt-half"><div class="pt-qr">${qr}</div><div class="pt-t"><p class="pt-eye">Back Bar</p><h2>${name}</h2><p class="pt-big">메뉴와 한 잔 가격은<br>QR로 보세요</p><p class="pt-lang">한국어 · English · 日本語</p><p class="pt-url">${url}</p><p class="pt-warn">19세 미만 청소년에게는 술을 팔지 않습니다.</p></div></div></div>`;
+    tip='A4 가로로 인쇄해 가운데 점선을 접어 세웁니다. 인쇄 창에서 용지 방향이 가로인지 확인해 주세요.'}
+  else{const card=`<div class="pc-card"><div class="pt-qr">${qr}</div><div><p class="pt-eye">Back Bar</p><b>${name}</b><span>메뉴 · 한 잔 가격</span><small>${url}</small></div></div>`;
+    body=`<div class="pc-sheet">${card.repeat(10)}</div>`;tip='A4 세로 한 장에 85×53mm 카드 10장입니다. 점선을 따라 잘라 주세요.'}
+  closeMenu();if(kind==='tent'){const st=document.createElement('style');st.id='pgsz';st.textContent='@media print{@page{size:A4 landscape;margin:12mm}}';document.head.appendChild(st)}
+  const v=document.createElement('div');v.id='menuview';v.className='menuview';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',kind==='tent'?'테이블 텐트 미리보기':'QR 카드 미리보기');
+  v.innerHTML=`<div class="mv-bar"><button class="act go" data-mprint>인쇄 · PDF로 저장</button><button class="act" data-mclose>닫기</button><p>${tip}</p></div><div class="mv-paper pt-paper${kind==='tent'?' land':''}">${body}</div>`;
+  document.body.appendChild(v);document.documentElement.classList.add('menu-on');v.querySelector('[data-mprint]').focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-mprint]')){window.print();return}if(e.target.closest('[data-mclose]'))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('menuview')){e.stopImmediatePropagation();closeMenu()}},true);
 
@@ -2758,8 +2978,8 @@ function applyBar(b){
   const keep=new Set(b.bottles||[]),kc=new Set(b.cocktails||[]);
   B.splice(0,B.length,...B.filter(o=>keep.has(o.id)));CK.splice(0,CK.length,...CK.filter(c=>kc.has(c.id)));
   NATIONS.splice(0,NATIONS.length,...nationsFor(false));SP_NATIONS.splice(0,SP_NATIONS.length,...nationsFor(true));
-  BAR={name:String(b.name||'바'),pick:new Set(b.pick||[]),out:new Set(b.soldout||[]),fresh:new Set(b.new||[]),glass:b.glass&&typeof b.glass==='object'?b.glass:{}};
-  document.documentElement.classList.add('barmode');document.title=BAR.name+' · 백바';
+  BAR={name:String(b.name||'바'),pick:new Set(b.pick||[]),out:new Set(b.soldout||[]),fresh:new Set(b.new||[]),glass:b.glass&&typeof b.glass==='object'?b.glass:{},extra:exData(b.extra),u:udate(b.u)};
+  document.documentElement.classList.add('barmode');document.documentElement.classList.toggle('barlist',BARLIST);document.title=BAR.name+' · 백바';
   const top=document.querySelector('header.top');top.querySelector('.eyebrow').innerHTML='<span class="eb-t">'+esc('Back Bar · '+(b.area||''))+'</span>';top.querySelector('h1').textContent=BAR.name;top.querySelector('.lede').textContent=b.intro||'';top.querySelectorAll('.eyebrow,h1,.lede').forEach(x=>x.setAttribute('data-noi18n',''));
   if(b.notice){const f=document.createElement('div');f.className='barflag';f.setAttribute('data-noi18n','');f.textContent=b.notice;top.querySelector('.lede').after(f)}
   if(b.event){const e=document.createElement('div');e.className='barevent';e.innerHTML='<b>알림</b>';const ev=document.createElement('span');ev.setAttribute('data-noi18n','');ev.textContent=String(b.event);e.append(ev);(top.querySelector('.barflag')||top.querySelector('.lede')).after(e)}
@@ -2767,7 +2987,7 @@ function applyBar(b){
   (top.querySelector('.barevent')||top.querySelector('.barflag')||top.querySelector('.lede')).after(cta);
 }
 function start(){if(!BAR_ID){const f=new URLSearchParams(location.search).get('fam');if(f&&FAM.some(x=>x.id===f))state.fam=f}renderStats();renderControls();renderShelves();renderFoot();renderTray();renderNoteBtn();route();if(hadSync())syncLoad().catch(()=>{});}
-function fsVal(v){if(!v||typeof v!=='object')return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;
+function fsVal(v){if(!v||typeof v!=='object')return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return v.timestampValue;
   if('arrayValue' in v)return (v.arrayValue.values||[]).map(fsVal);if('mapValue' in v){const o={};for(const [k,x] of Object.entries(v.mapValue.fields||{}))o[k]=fsVal(x);return o}return null}
 function loadBar(id){if(id==='demo')return fetch('bars/demo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject());
   return fetch('https://firestore.googleapis.com/v1/projects/'+FB_CFG.projectId+'/databases/(default)/documents/bars/'+id+'?key='+FB_CFG.apiKey,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>fsVal({mapValue:d}))}
