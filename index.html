@@ -200,8 +200,8 @@ h1 em{font-style:normal;color:var(--amber)}
 .d-en{font-family:var(--f-latin);font-size:14px;color:var(--ink-3);margin-top:4px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .pill{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
-@media (max-width:640px){.d-hero{grid-template-columns:112px 1fr;gap:14px}.d-stage{height:236px}.d-stage img,.d-stage .svgb{height:190px;max-width:104px;margin-bottom:22px}.d-hero h2{font-size:21px;margin-top:6px}.d-en{font-size:13px}.d-hero .pills{margin-top:8px}.d-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.d-facts .fact{padding:7px 9px 6px}.d-facts .fact b{font-size:15.5px}.d-facts .fact b.ko{font-size:13.5px;padding-top:1px}.d-facts .fact span{font-size:10.5px}.ck-stage{height:170px}.ck-stage .ck-pic.big{height:120px}.d-info{padding-right:30px}}
-@media (max-width:380px){.sheet-in .d-hero>.d-stage{grid-row:1;height:200px}.sheet-in .d-stage img,.sheet-in .d-stage .svgb{height:160px}.sheet-in .d-hero>.d-facts{grid-column:1/-1;margin-top:0}.ck-stage{height:150px}.ck-stage .ck-pic.big{height:110px}}
+@media (max-width:640px){.d-hero{grid-template-columns:112px 1fr;gap:14px}.d-stage{height:236px}.d-stage img,.d-stage .svgb{height:190px;max-width:104px;margin-bottom:22px}.d-hero h2{font-size:21px;margin-top:6px}.d-en{font-size:13px}.d-hero .pills{margin-top:8px}.d-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.d-facts .fact{padding:7px 9px 6px}.d-facts .fact b{font-size:15.5px}.d-facts .fact b.ko{font-size:13.5px;padding-top:1px}.d-facts .fact span{font-size:10.5px}.d-hero.ck-hero>.d-stage{height:140px}.ck-stage .ck-pic.big{height:104px;margin-bottom:18px}.d-info{padding-right:30px}}
+@media (max-width:380px){.sheet-in .d-hero>.d-stage{grid-row:1;height:200px}.sheet-in .d-stage img,.sheet-in .d-stage .svgb{height:160px}.sheet-in .d-hero>.d-facts{grid-column:1/-1;margin-top:0}.sheet-in .d-hero.ck-hero>.d-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-in .d-hero.ck-hero>.d-stage{height:124px}.ck-stage .ck-pic.big{height:92px}}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fact{background:#130e0b;padding:12px 12px 10px;min-width:0}
 .fact b{display:block;font-family:var(--f-latin);font-weight:500;font-size:20px;letter-spacing:-.02em;line-height:1.2;word-break:keep-all}
@@ -306,7 +306,8 @@ body.has-tray footer.site{padding-bottom:120px}
 .d-meta{margin-top:8px;font-size:13px;color:var(--ink-2);line-height:1.45;word-break:keep-all}
 .d-hero .pills:empty{display:none}
 .d-hero{grid-template-rows:auto 1fr}.d-hero>.d-stage{grid-row:1/3}.d-hero>.d-facts{grid-column:2;align-self:start}
-.d-facts .nw{white-space:nowrap}.d-facts .fact b{overflow-wrap:anywhere}
+.d-hero.ck-hero{align-items:center}.d-hero.ck-hero>.d-stage{grid-row:1;height:170px}.d-hero.ck-hero>.d-facts{grid-column:1/-1;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.35fr) minmax(0,.75fr);margin-top:0}.ck-acts{margin-top:12px}.d-hero.ck-hero>.d-facts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.d-hero.ck-hero>.d-facts .fact{padding-inline:8px}.d-hero.ck-hero>.d-facts .fact b.ko{font-size:14px}
+.d-facts .fact b .nw{white-space:nowrap;font-size:inherit;color:inherit;letter-spacing:inherit;font-weight:inherit}.d-facts .fact b{overflow-wrap:anywhere}
 .d-meta span+span::before{content:"·";margin:0 6px;color:var(--ink-3)}
 .d-facts{margin-top:14px}
 .d-facts .fact{background:#130e0b;padding:9px 11px 8px}
@@ -2233,14 +2234,13 @@ function openCocktail(id,push){statHit(id);
   openSheet(`<div class="sheet-in">${CLOSE_BTN}
     <div class="d-hero ck-hero"><div class="d-stage ck-stage">${ckPic(c,true)}</div><div class="d-info"><div class="d-kicker">Cocktail</div><h2 id="d-name">${esc(c.n)}</h2>${LANG==='ko'?`<div class="d-en">${esc(c.e)}</div>`:''}
       ${BAR&&BAR.pick.has(c.id)?'<div class="pills"><span class="pill">바 추천</span></div>':''}
-      <div class="d-meta">${c.base.map(b=>`<span>${esc(BASE_KO[b]||b)} 베이스</span>`).join('')}</div></div>
-      <div class="facts d-facts">
-      <div class="fact" title="대표 레시피로 계산한 만든 직후 추정 도수"><b class="ko">${esc(ckAbv(c).replace(/^약\s*/,''))}</b><span>도수</span></div>
+      <div class="d-meta">${c.base.map(b=>`<span>${esc(BASE_KO[b]||b)} 베이스</span>`).join('')}</div><div class="acts ck-acts"><button class="act" data-ngo aria-pressed="${!!notes['c:'+c.id]}">${notes['c:'+c.id]?'✎ 내 노트 있음':'✎ 내 노트'}</button></div></div>
+      <div class="facts d-facts${glassOf(c.id)?' g2':''}">
+      <div class="fact" title="대표 레시피로 계산한 만든 직후 추정 도수"><b class="ko"><span class="nw">${esc(ckAbv(c).replace(/^약\s*/,''))}</span></b><span>도수</span></div>
       <div class="fact"><b class="ko">${esc(c.method)}</b><span>만드는 법</span></div>
       <div class="fact"><b class="ko">${esc(c.glass)}</b><span>잔</span></div>
       ${glassOf(c.id)?`<div class="fact"><b class="ko"><span class="nw">${esc(glassTxt(glassOf(c.id)))}</span></b><span>이 바 한 잔</span></div>`:`<div class="fact"><b>${c.ing.length}</b><span>재료</span></div>`}
     </div></div>
-    <div class="acts d-acts one"><button class="act" data-ngo aria-pressed="${!!notes['c:'+c.id]}">${notes['c:'+c.id]?'✎ 내 노트 있음':'✎ 내 노트'}</button></div>
     <div class="d-key"><b>${esc(c.taste)}</b></div>
     <div class="sec"><h3>Ingredients <span>들어가는 것</span></h3><div class="ingr">${c.ing.map(i=>`<span class="pill">${esc(i)}</span>`).join('')}</div>${ckAllergy(c).length?`<p class="alg">알레르기 주의 재료: ${esc(ckAllergy(c).join(', '))}. 바에서 쓰는 재료와 제품을 확인하세요.</p>`:''}</div>
     <div class="sec"><h3>Story <span>알아 두면 좋은 이야기</span></h3><p>${esc(c.fact)}</p></div>
