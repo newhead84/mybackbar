@@ -43,7 +43,7 @@ const UI={
    foot:'20歳未満の飲酒は法律で禁じられています。飲みすぎは健康を害します。広告・協賛のない参考情報です。原文は韓国語で、翻訳は参考用です。',src:'出典',cpy:'© 2026 ウイスキー・バックバー。文章・翻訳・画像・データの無断複製・再配布を禁じます。',terms:['利用案内・著作権','/terms.html#ja'],
    desc:(o,t)=>`${o.e}：${t(o.r)}、${t(o.t)}、${abvOf(o,t)}。香り：${t(o.nose)}。味わい：${t(o.pal)}。熟成樽、ボトルデザイン、小売価格の目安。`,
    list:'ウイスキー一覧',listd:'ウイスキー・バックバーの棚に並ぶウイスキーをアルファベット順にまとめました。ボトルを開くと味わい・熟成樽・ストーリー・小売価格の目安を見られます。'}};
-const orig=(l,u,id)=>`<br>${u.src}: <a href="${url(l,id)}">${url(l,id).replace('https://','')}</a> · ${u.cpy} <a href="${u.terms[1]}">${u.terms[0]}</a>`; // 베껴 가도 원본 주소가 따라가게
+const orig=(l,u,id,U=url)=>`<br>${u.src}: <a href="${U(l,id)}">${U(l,id).replace('https://','')}</a> · ${u.cpy} <a href="${u.terms[1]}">${u.terms[0]}</a>`; // 베껴 가도 원본 주소가 따라가게
 const pre=l=>l==='ko'?'':'/'+l;                       // 주소 앞머리
 const url=(l,id)=>`${SITE}${pre(l)}/w/${id?id+'/':''}`;
 const asofEn=s=>{const m=/(\d+)년 (\d+)월/.exec(s);return m?['January','February','March','April','May','June','July','August','September','October','November','December'][m[2]-1]+' '+m[1]:s};
@@ -67,16 +67,52 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;color:var(-
 .go{display:inline-block;margin-top:22px;background:var(--amber);color:#120d09;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}
 .sib a{display:block;font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
 .lang{float:right;font-size:12px}.lang a{color:var(--ink-3);text-decoration:none;margin-left:8px}
-footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink-3)}`;
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink-3)}
+.lead{font-size:16px;color:var(--ink);margin:14px 0 4px}.kicker{font-size:12px;letter-spacing:.08em;color:var(--amber);margin:0 0 6px}
+article h2{font-size:17px;margin:30px 0 8px;color:var(--ink)}article p{font-size:15px;line-height:1.8}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.box dt{color:var(--ink)}
+@media(max-width:520px){.box dl{grid-template-columns:1fr;gap:2px}.box dd{margin-bottom:8px}}
+.pick{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pick a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 8px;font-size:13px;text-align:center}
+.pick img{height:110px;width:auto}.pick small{color:var(--ink-3);font-size:12px}
+.reads{list-style:none;margin:0;padding:0}.reads li{border-bottom:1px solid var(--line);padding:14px 0}.reads a{font-size:17px;font-weight:700;text-decoration:none;color:var(--ink)}.reads p{margin:4px 0 0;font-size:14px}
+.rel{margin-top:22px;font-size:13.5px}`;
+// 읽을거리 글(tools/reads.js): 병 페이지와 같은 틀로 /read/{slug}/ 를 만든다
+const READS=require('./reads.js'),LI={ko:0,en:1,ja:2};
+const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나는 낱말과 궁금한 점을 짧은 글로 정리했습니다.',shelf:'선반에서 찾아보기',next:'이어서 읽기',rel:'읽을거리'},
+  en:{name:'Reading',listd:'Short articles on the words and questions that come up when choosing a whisky.',shelf:'On the shelf',next:'Read next',rel:'Reading'},
+  ja:{name:'読みもの',listd:'ウイスキーを選ぶときによく出会う言葉や疑問を、短い記事にまとめました。',shelf:'棚で探す',next:'続けて読む',rel:'読みもの'}};
+const rurl=(l,slug)=>`${SITE}${pre(l)}/read/${slug?slug+'/':''}`;
+const rlangs=(l,slug)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/read/${slug?slug+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
+const relOf=o=>o.p>=2?'peat':o.sy>=2?'sherry-cask':/버번|라이|테네시|아메리칸/.test(o.t)?'types':'label';   // 병 페이지 아래 '관련 글' 한 줄
+const rel=(l,o)=>{const a=READS.find(x=>x.slug===relOf(o));return a?`<p class="rel">${RU[l].rel}: <a href="${pre(l)}/read/${a.slug}/">${esc(a.t[LI[l]])}</a></p>`:''};
+function readPage(l,a){const u=UI[l],r=RU[l],i=LI[l],byId=Object.fromEntries(B.map(o=>[o.id,o]));
+  const ld=`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:a.t[i],description:a.d[i],inLanguage:l,datePublished:a.date,dateModified:a.date,mainEntityOfPage:rurl(l,a.slug),image:SITE+'/og.jpg',author:{'@type':'Organization',name:u.site,url:SITE+'/'},publisher:{'@type':'Organization',name:u.site,url:SITE+'/'}}).replace(/</g,'\\u003c')}</script>`;
+  const secs=a.s.map(s=>`<h2>${esc(s.h[i])}</h2>${s.box?`<div class="box"><dl>${s.box.map(b=>`<dt>${esc(b[0][i])}</dt><dd>${esc(b[1][i])}</dd>`).join('')}</dl></div>`:''}${(s.p||[]).map(p=>`<p>${esc(p[i])}</p>`).join('')}`).join('\n');
+  const picks=a.picks.map(([id,n])=>{const o=byId[id];if(!o)throw new Error('글에 없는 병: '+id);const nm=l==='ko'?o.n:o.e;return `<li><a href="${pre(l)}/w/${id}/"><img src="/bottles/${id}.webp" alt="${esc(nm)}" height="110" loading="lazy">${esc(nm)}<small>${esc(n[i])}</small></a></li>`}).join('');
+  const home=u.home+(a.go[1]?(u.home.includes('?')?'&':'?')+'fam='+a.go[1]:'')+a.go[2];
+  return head(l,`${a.t[i]} | ${u.site}`,a.d[i],a.slug,[[u.site,SITE+u.home],[r.name,rurl(l,'')],[a.t[i],rurl(l,a.slug)]],rurl,ld)+`
+<nav>${rlangs(l,a.slug)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/read/">${r.name}</a> › ${esc(a.t[i])}</nav>
+<article><p class="kicker">${r.name} · ${esc(a.k[i])}</p><h1>${esc(a.t[i])}</h1><p class="lead">${esc(a.d[i])}</p>
+${secs}
+<h2>${r.shelf}</h2><p>${esc(a.pk[i])}</p><ul class="pick">${picks}</ul>
+<p><a class="go" href="${home}">${esc(a.go[0][i])}</a></p>
+<h2>${r.next}</h2><ul class="sib">${READS.filter(x=>x!==a).map(x=>`<li><a href="${pre(l)}/read/${x.slug}/">${esc(x.t[i])}</a></li>`).join('')}</ul></article>
+<footer>${u.foot}${orig(l,u,a.slug,rurl)}</footer></main></body></html>\n`}
+function readList(l){const u=UI[l],r=RU[l],i=LI[l];
+  return head(l,`${r.name} | ${u.site}`,r.listd,'',[[u.site,SITE+u.home],[r.name,rurl(l,'')]],rurl)+`
+<nav>${rlangs(l,'')}<a href="${u.home}">${u.site}</a> › ${r.name}</nav><h1>${r.name}</h1><p>${r.listd}</p>
+<ul class="reads">${READS.map(a=>`<li><a href="${pre(l)}/read/${a.slug}/">${esc(a.t[i])}</a><p>${esc(a.d[i])}</p></li>`).join('')}</ul>
+<footer>${u.foot}${orig(l,u,'',rurl)}</footer></main></body></html>\n`}
 // 도수: 숫자면 %, 글이면 본 사이트와 같은 규칙(약 ○○만 % 붙임)으로 쓰고 번역한다
 const abvOf=(o,t)=>typeof o.abv==='number'?o.abv+'%':t(o.abv+(String(o.abv).startsWith('약')?'%':''));
 const crumbs=c=>c?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:c.map((x,i)=>({'@type':'ListItem',position:i+1,name:x[0],item:x[1]}))}).replace(/</g,'\\u003c')}</script>`:'';
-const head=(l,title,desc,id,crumb)=>`<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const head=(l,title,desc,id,crumb,U=url,extra='')=>`<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url(l,id)}">
-${['ko','en','ja'].map(x=>`<link rel="alternate" hreflang="${x}" href="${url(x,id)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${url('ko',id)}">
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url(l,id)}"><meta property="og:image" content="${SITE}/og.jpg"><meta property="og:site_name" content="${UI[l].site}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/og.jpg">${crumbs(crumb)}
-<link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#0a0807"><link rel="stylesheet" href="/w/w.css"></head><body><main>`;
+<link rel="canonical" href="${U(l,id)}">
+${['ko','en','ja'].map(x=>`<link rel="alternate" hreflang="${x}" href="${U(x,id)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${U('ko',id)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${U(l,id)}"><meta property="og:image" content="${SITE}/og.jpg"><meta property="og:site_name" content="${UI[l].site}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/og.jpg">${crumbs(crumb)}
+${extra}<link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#0a0807"><link rel="stylesheet" href="/w/w.css"></head><body><main>`;
 const langs=(l,id)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/w/${id?id+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
 
 function priceHTML(l,o,u){const p=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[o.id]:null,j=X.JPY[o.id],d=X.DF[o.id];
@@ -106,6 +142,7 @@ ${d?`<h2>${esc(l==='ko'?u.maker(d.n):t(d.n+' 이야기'))}</h2><p>${esc(t(d.s))}
 ${priceHTML(l,o,u)}
 <p><a class="go" href="${u.home}#b-${o.id}">${u.go}</a></p>
 ${sibs.length?`<h2>${d?u.sib:u.near}</h2><ul class="sib">${sibs.map(x=>`<li><a href="${pre(l)}/w/${x.id}/">${esc(l==='ko'?x.n:x.e)}</a></li>`).join('')}</ul>`:''}
+${rel(l,o)}
 <footer>${u.foot}${orig(l,u,o.id)}</footer></main></body></html>\n`}
 
 function listPage(l){const u=UI[l],rows=B.slice().sort((a,b)=>(l==='ko'?a.n.localeCompare(b.n,'ko'):a.e.localeCompare(b.e,'en')));
@@ -122,6 +159,10 @@ for(const l of ['ko','en','ja']){useLang(l);fs.rmSync(out(l),{recursive:true,for
   if(l==='ko')fs.writeFileSync(path.join(out(l),'w.css'),CSS+'\n');   // 세 언어가 같은 스타일 파일을 쓴다
   fs.writeFileSync(path.join(out(l),'index.html'),stamp(l+'/',listPage(l)));
   for(const o of B){if(!/^[a-z0-9-]+$/.test(o.id))throw new Error('id 형식: '+o.id);const dir=path.join(out(l),o.id);fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'index.html'),stamp(l+'/'+o.id,page(l,o)));n++}}
+const rout=l=>path.join(root,l==='ko'?'read':path.join(l,'read'));let rn=0;
+for(const l of ['ko','en','ja']){fs.rmSync(rout(l),{recursive:true,force:true});fs.mkdirSync(rout(l),{recursive:true});
+  fs.writeFileSync(path.join(rout(l),'index.html'),stamp(l+'/read/',readList(l)));rn++;
+  for(const a of READS){if(!/^[a-z0-9-]+$/.test(a.slug))throw new Error('slug 형식: '+a.slug);const dir=path.join(rout(l),a.slug);fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'index.html'),stamp(l+'/read/'+a.slug,readPage(l,a)));rn++}}
 fs.writeFileSync(LM,JSON.stringify(lmNew,null,0).replace(/\],/g,'],\n')+'\n');
 
 // 4) sitemap.xml: 표시 사이 구간만 다시 쓴다
@@ -129,6 +170,10 @@ const sm=path.join(root,'sitemap.xml');let xml=fs.readFileSync(sm,'utf8');const 
 const ent=id=>['ko','en','ja'].map(l=>`  <url><loc>${url(l,id)}</loc><lastmod>${lmNew[l+'/'+id][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${url(x,id)}"/>`).join('')}</url>`).join('\n');
 const body=A+'\n'+[''].concat(B.map(o=>o.id)).map(ent).join('\n')+'\n'+Z;
 xml=xml.includes(A)?xml.slice(0,xml.indexOf(A))+body+xml.slice(xml.indexOf(Z)+Z.length):xml.replace('</urlset>',body+'\n</urlset>');
+const RA='<!-- R:START -->',RZ='<!-- R:END -->';
+const rent=slug=>['ko','en','ja'].map(l=>`  <url><loc>${rurl(l,slug)}</loc><lastmod>${lmNew[l+'/read/'+slug][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${rurl(x,slug)}"/>`).join('')}</url>`).join('\n');
+const rbody=RA+'\n'+[''].concat(READS.map(a=>a.slug)).map(rent).join('\n')+'\n'+RZ;
+xml=xml.includes(RA)?xml.slice(0,xml.indexOf(RA))+rbody+xml.slice(xml.indexOf(RZ)+RZ.length):xml.replace('</urlset>',rbody+'\n</urlset>');
 fs.writeFileSync(sm,xml);
-console.log(`병 ${B.length}개 · 페이지 ${n+3}장 · 번역 빠짐 en ${miss.en.size} · ja ${miss.ja.size}`);
+console.log(`병 ${B.length}개 · 페이지 ${n+3}장 · 읽을거리 ${rn}장 · 번역 빠짐 en ${miss.en.size} · ja ${miss.ja.size}`);
 if(process.argv.includes('--miss'))for(const l of ['en','ja'])for(const s of miss[l])console.log(l,'|',s);
