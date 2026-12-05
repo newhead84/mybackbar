@@ -1,3 +1,4 @@
+img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 :root{--bg:#0a0807;--ink:#f5eee5;--ink-2:#c8bdb0;--ink-3:#8f8478;--line:rgba(255,236,210,.10);--amber:#f2aa4c}
 @font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable-subset.woff2) format('woff2');font-weight:45 920;font-display:swap}
 @font-face{font-family:'Pretendard JP';src:url(/fonts/PretendardJPVariable-subset.woff2) format('woff2');font-weight:45 930;font-display:swap}

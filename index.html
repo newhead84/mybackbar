@@ -38,6 +38,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap">
 <style>
+/* 그림 길게 눌러 저장 막기: iOS는 touch-callout, 안드로이드·삼성 인터넷은 그림이 눌리지 않게(누름은 감싼 단추로 감) */
+img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 /* Layout: 스피크이지 라운지의 백바. 위쪽 고정 바(종류 탭·나라·맛·찾기) → 종류별 진열장(산지·세부 종류마다 유리 선반 한 칸) → 병을 누르면 오른쪽(휴대폰은 아래) 시트에 상세 */
 @font-face{font-family:'Pretendard';src:url('fonts/PretendardVariable-subset.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
 /* 일본어 화면에서만 쓰여 그때만 받는다(쓰는 글자만 자른 파일, 빠진 글자는 기기 글꼴) */
@@ -2462,6 +2464,9 @@ function route(){
   const h2=h; if(h2.startsWith('#b-')) openDetail(h.slice(3),false); else if(h.startsWith('#c-')) openCocktail(h.slice(3),false); else if(h==='#cmp') openCompare(false); else if(h==='#notes') openNotes(false); else if(h==='#fav') openFavs(false); else if(h==='#quiz') openQuiz(false); else if(h==='#flight') openFlights(false); else if(h==='#map') openMap(false); else if(h==='#dash') openDash(false); else if(h==='#req') openReq(null,false); else closeDetail(true);
 }
 
+// 그림을 감싼 단추·링크에서 길게 누르기 메뉴 막기(그림 저장 메뉴 대신)
+document.addEventListener('contextmenu',e=>{const t=e.target;if(!t||!t.closest)return;const h=t.closest('button,a');if(t.tagName==='IMG'||(h&&h.querySelector('img')))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-notes]')){openNotes();return}
   if(e.target.closest('[data-favlist]')){openFavs();return}

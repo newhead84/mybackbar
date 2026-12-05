@@ -48,7 +48,8 @@ const pre=l=>l==='ko'?'':'/'+l;                       // 주소 앞머리
 const url=(l,id)=>`${SITE}${pre(l)}/w/${id?id+'/':''}`;
 const asofEn=s=>{const m=/(\d+)년 (\d+)월/.exec(s);return m?['January','February','March','April','May','June','July','August','September','October','November','December'][m[2]-1]+' '+m[1]:s};
 const num=n=>Number(n).toLocaleString('en-US');
-const CSS=`:root{--bg:#0a0807;--ink:#f5eee5;--ink-2:#c8bdb0;--ink-3:#8f8478;--line:rgba(255,236,210,.10);--amber:#f2aa4c}
+const CSS=`img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;pointer-events:none}
+:root{--bg:#0a0807;--ink:#f5eee5;--ink-2:#c8bdb0;--ink-3:#8f8478;--line:rgba(255,236,210,.10);--amber:#f2aa4c}
 @font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable-subset.woff2) format('woff2');font-weight:45 920;font-display:swap}
 @font-face{font-family:'Pretendard JP';src:url(/fonts/PretendardJPVariable-subset.woff2) format('woff2');font-weight:45 930;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;overflow-wrap:anywhere}
