@@ -605,6 +605,11 @@ header.top .langs{padding:2px;border:1px solid var(--line-2);border-radius:999px
 .acct.out .av{background:none;border:1.5px dashed var(--ink-3)}
 .acct:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @media (max-width:360px){.acct.has-n .acct-t,header.top .acct.out .acct-t{display:none}header.top .acct.out{padding-right:3px}}
+@media (max-width:1023px){header.top .acct.has-n .acct-t,header.top .acct:not(.out) .acct-t{display:none}}
+header.top.tb1 .acct .acct-t{display:none}header.top.tb1 .acct.out{padding-right:3px}
+header.top.tb2 .topbar,header.top.tb2 .tlinks{gap:4px}header.top.tb2 .tlinks a{padding:0 7px}header.top.tb2 .lcur{padding:0 6px 0 8px}header.top.tb2 .acct.fv{padding:0 8px}
+header.top.tb3 .eyebrow .eb-t{display:none}
+header.top.tb4 .topbar,header.top.tb4 .tlinks{gap:3px}header.top.tb4 .tlinks a{padding:0 6px}header.top.tb4 .tlinks a span{font-size:10.5px}
 header.top .tlinks{display:flex;gap:2px}
 header.top .tlinks a{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 9px;border-radius:999px;color:var(--ink-2);font:600 12.5px var(--f-body);text-decoration:none;white-space:nowrap}
 header.top .tlinks a span{font:600 11px var(--f-latin);letter-spacing:.04em;color:var(--ink-3)}
@@ -1518,7 +1523,7 @@ function renderNoteBtn(){const sig=noteSig();if(sig!==NOTE_SIG){NOTE_SIG=sig;if(
   const on=SY.ready?!!SY.user:hadSync();let ini='';try{ini=localStorage.getItem('bb-acct')||''}catch(_){}
   b.classList.toggle('out',!on);b.classList.toggle('has-n',!!n);
   b.innerHTML=`<span class="av" aria-hidden="true">${on?esc(ini||'✓'):''}</span><span class="acct-t">${on||n?'내 노트':'로그인'}</span>${n?`<b>${n}</b>`:''}`;
-  b.setAttribute('aria-label',on?'내 노트 · 로그인됨':'내 노트 · 로그인 안 됨')}
+  b.setAttribute('aria-label',on?'내 노트 · 로그인됨':'내 노트 · 로그인 안 됨');fitTop()}
 // 바 화면에서도 다른 곳에서 쓴 노트가 빠지지 않게 전체 목록에서 찾고, 이 바 메뉴에 있는지(here)만 표시한다
 function noteItems(){return Object.entries(notes).map(([key,n])=>{const k=key[0],id=key.slice(2);const o=k==='b'?FULL_B.find(x=>x.id===id):FULL_CK.find(x=>x.id===id);if(!o)return null;const here=k==='b'?B.includes(o):CK.includes(o);return {key,k,id,o,n,here}}).filter(Boolean)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1620,8 +1625,15 @@ function openNotes(push){
 // 오른쪽 위 ★ 관심 목록(#fav). 바 화면에서도 전체 목록에서 찾고, 이 바 메뉴에 없는 병은 흐리게 둔다
 let favSort='t';
 function favItems(){const all=typeof FULL_B!=='undefined'?FULL_B:B;return [...fav].map(id=>{const o=all.find(x=>x.id===id);return o?{id,o,t:favT[id]>0?favT[id]:0,here:B.includes(o)}:null}).filter(Boolean)}
+/* 머리말 단추 줄이 잔 로고·글자를 덮지 않게(2026-12-05, 영어·일본어 'My notes'가 길어 로고를 덮은 버그): 1023px 이하에서 겹치면
+   tb1 노트·로그인 글자 숨김 → tb2 단추 사이·여백 줄임 → tb3 로고 옆 글자 숨김 → tb4 단추 글자 작게 순서로 줄인다. 줄이는 쪽은 늘 단추. */
+function fitTop(){const h=document.querySelector('header.top'),tb=h&&h.querySelector('.topbar'),eb=h&&h.querySelector('.eyebrow');if(!tb||!eb)return;
+  const K=['tb1','tb2','tb3','tb4'];h.classList.remove(...K);if(innerWidth>=1024)return;
+  const ok=()=>{const t=eb.querySelector('.eb-t'),r=t&&t.offsetWidth?t.getBoundingClientRect().right:eb.getBoundingClientRect().left+(parseFloat(getComputedStyle(eb,'::before').width)||26);return tb.getBoundingClientRect().left-r>=8};
+  for(const k of K){if(ok())return;h.classList.add(k)}}
+{let fr=0;addEventListener('resize',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitTop)});document.fonts&&document.fonts.ready.then(fitTop)}
 function renderFavBtn(){const b=document.getElementById('favbtn');if(!b)return;let n=0;try{n=favItems().length}catch(_){n=fav.size}
-  b.classList.toggle('has',n>0);b.innerHTML=`<i aria-hidden="true">★</i><b>${n}</b>`;b.setAttribute('aria-label','내 관심 '+n+'병')}
+  b.classList.toggle('has',n>0);b.innerHTML=`<i aria-hidden="true">★</i><b>${n}</b>`;b.setAttribute('aria-label','내 관심 '+n+'병');fitTop()}
 function openFavs(push){
   const all=favItems();const ws=all.filter(x=>!isSpirit(x.o)),ss=all.filter(x=>isSpirit(x.o));
   const srt=favSort==='n'?(a,b)=>a.o.n.localeCompare(b.o.n,'ko'):(a,b)=>b.t-a.t;ws.sort(srt);ss.sort(srt);
@@ -2787,7 +2799,7 @@ function i18nStart(){if(LANG==='ko')return Promise.resolve();document.documentEl
     for(const k of ['alert','confirm','prompt']){const f=window[k].bind(window);window[k]=(m,...a)=>f(typeof m==='string'?(trS(m)??m):m,...a)}
     trNode(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else trAttrs(m.target)}})
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
-    const tt=()=>{const r=trS(document.title);if(r)document.title=r};tt();new MutationObserver(tt).observe(document.querySelector('title'),{childList:true})})
+    const tt=()=>{const r=trS(document.title);if(r&&r!==document.title)document.title=r};tt();new MutationObserver(tt).observe(document.querySelector('title'),{childList:true})})
     .catch(()=>{document.documentElement.lang='ko'})}
 function langHTML(short){const full={ko:'한국어',en:'English',ja:'日本語'};return `<div class="langs" data-noi18n role="group" aria-label="Language · 언어 · 言語">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}" lang="${k}" title="${full[k]}">${short?k.toUpperCase():v}</button>`).join('')}</div>`}
 const LANGNOTE={en:'Korean is the original text. Translations are for reference.',ja:'原文は韓国語です。翻訳は参考用です。'};
