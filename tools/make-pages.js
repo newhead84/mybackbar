@@ -43,7 +43,7 @@ const UI={
    foot:'20歳未満の飲酒は法律で禁じられています。飲みすぎは健康を害します。Google 広告が表示されることがあります。ボトルの選定・説明・価格は広告とは関係なくまとめた参考情報です。原文は韓国語で、翻訳は参考用です。',src:'出典',cpy:'© 2026 ウイスキー・バックバー。文章・翻訳・画像・データの無断複製・再配布を禁じます。',terms:['利用案内・著作権','/terms.html#ja'],
    desc:(o,t)=>`${o.e}：${t(o.r)}、${t(o.t)}、${abvOf(o,t)}。香り：${t(o.nose)}。味わい：${t(o.pal)}。熟成樽、ボトルデザイン、小売価格の目安。`,
    list:'ウイスキー一覧',listd:'ウイスキー・バックバーの棚に並ぶウイスキーをアルファベット順にまとめました。ボトルを開くと味わい・熟成樽・ストーリー・小売価格の目安を見られます。'}};
-const orig=(l,u,id,U=url)=>`<br><a href="${pre(l)}/about/">${AB[l].name}</a> · <a href="${pre(l)}/read/">${RU[l].name}</a> · ${u.src}: <a href="${U(l,id)}">${U(l,id).replace('https://','')}</a> · ${u.cpy} <a href="${u.terms[1]}">${u.terms[0]}</a>`; // 베껴 가도 원본 주소가 따라가게
+const orig=(l,u,id,U=url,noNav)=>`<br>${noNav?'':`<a href="${pre(l)}/about/">${AB[l].name}</a> · <a href="${pre(l)}/read/">${RU[l].name}</a> · `}${u.src}: <a href="${U(l,id)}">${U(l,id).replace('https://','')}</a> · ${u.cpy} <a href="${u.terms[1]}">${u.terms[0]}</a>`; // 베껴 가도 원본 주소가 따라가게
 const pre=l=>l==='ko'?'':'/'+l;                       // 주소 앞머리
 const url=(l,id)=>`${SITE}${pre(l)}/w/${id?id+'/':''}`;
 const asofEn=s=>{const m=/(\d+)년 (\d+)월/.exec(s);return m?['January','February','March','April','May','June','July','August','September','October','November','December'][m[2]-1]+' '+m[1]:s};
@@ -64,7 +64,7 @@ h2{font-size:15px;margin:26px 0 8px}p{margin:0 0 8px;color:var(--ink-2)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;color:var(--ink-2)}dt{color:var(--ink-3)}dd{margin:0}
 .price b{color:var(--ink);font-size:18px}.note{font-size:12.5px;color:var(--ink-3)}
 .disc{margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
-.go{display:inline-block;margin-top:22px;background:var(--amber);color:#120d09;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}
+.go{display:inline-block;margin-top:22px;background:var(--amber);color:#120d09;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}.gos{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.gos .go{margin-top:12px}.go2{background:none;color:var(--amber);border:1px solid var(--amber);letter-spacing:.08em}
 .sib a{display:block;font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
 .lang{float:right;font-size:12px}.lang a{color:var(--ink-3);text-decoration:none;margin-left:8px}
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink-3)}
@@ -94,19 +94,19 @@ const AB={ko:{name:'소개',title:'위스키 백바 소개',d:'국내 위스키�
   n:['위스키','칵테일 술','칵테일'],use:'이렇게 쓰세요',steps:[['맛 카드로 좁히기','연기·셰리·과일처럼 끌리는 맛을 누르면 그 맛의 병만 선반에 남습니다.'],['병을 눌러 보기','맛 막대, 숙성 통, 소매가 범위, 바에서 주문하는 말을 한 화면에서 봅니다.'],['내 노트 남기기','마셔 본 병에 별점과 메모를 남기면 다음에 고를 때 선반에 연필 표시가 붙습니다. 노트는 이 기기에 저장되고, 로그인하면 다른 기기와 이어집니다.']],
   data:'자료와 가격 기준',datap:['맛 설명과 증류소 이야기는 일반적으로 알려진 내용을 새 문장으로 정리했고, 이야기는 두 곳 이상에서 확인되는 사실만 씁니다.','가격은 바에서 파는 한 잔 값이 아니라 국내 병 소매가 범위입니다. 판매처를 찾지 못한 병은 \'확인 중\'으로 두고, 환율로 바꿔 만든 가격은 쓰지 않습니다. 영어 화면은 미국 소매가, 일본어 화면은 일본 소매가를 먼저 보입니다.','병 그림은 실제 병 사진을 참고해 다시 그린 것이고, 읽을거리 삽화는 직접 만든 그림입니다.'],
   ad:'광고',adp:'운영비를 위해 Google 광고가 나올 수 있습니다. 병 선택·설명·가격은 광고와 관계없이 정리합니다. 바 전용 화면에는 광고를 두지 않습니다.',
-  ct:'연락',ctp:'틀린 정보나 빠진 술은 위스키 백바 첫 화면의 병 상세 맨 아래 \'정보 수정·추가 요청\'으로 알려 주세요. 상표 관련 요청은 GitHub 이슈로 받습니다.',gh:'GitHub 이슈',go:'선반 보러 가기',pv:'개인정보 처리방침',read:'읽을거리'},
+  ct:'연락',ctp:'틀린 정보나 빠진 술은 위스키 백바 첫 화면의 병 상세 맨 아래 \'정보 수정·추가 요청\'으로 알려 주세요. 상표 관련 요청은 GitHub 이슈로 받습니다.',gh:'GitHub 이슈',go:'위스키 백바 보러 가기',pv:'개인정보 처리방침',read:'읽을거리'},
  en:{name:'About',title:'About Whisky Back Bar',d:'A reference page that sets out the bottles you often see on Korean whisky bar shelves by style. Tap a bottle to see its taste, strength, casks and bottle design.',
   intro:'It is made for choosing in front of a bar menu, or when you are curious about a bottle you have not seen before. This site is for reference only and does not sell alcohol.',
   n:['Whiskies','Cocktail spirits','Cocktails'],use:'How to use it',steps:[['Narrow it down by taste','Tap a taste card such as smoke, sherry or fruit, and only bottles with that taste stay on the shelf.'],['Open a bottle','See the taste bars, casks, retail price range and a phrase for ordering at the bar on one screen.'],['Keep your own notes','Add a rating and a memo to bottles you have tried, and a pencil mark appears on the shelf next time. Notes are saved on this device and carry over to other devices when you sign in.']],
   data:'Data and price principles',datap:['Taste descriptions and distillery stories are written in our own words from generally known information, and stories only use facts confirmed in two or more sources.','Prices are retail bottle price ranges, not the price of a glass at a bar. Bottles without a confirmed retailer are marked "Checking", and we never convert prices with exchange rates. The English screen shows US retail prices first, and the Japanese screen shows Japanese retail prices first.','Bottle images are redrawn from photos of the real bottles, and the reading illustrations are our own artwork.'],
   ad:'Ads',adp:'Google ads may appear to cover running costs. Bottle selection, descriptions and prices are compiled independently of the ads. Bar pages show no ads.',
-  ct:'Contact',ctp:'If you find wrong information or a missing bottle, use "Request a correction or addition" at the bottom of a bottle page on the main screen. Trademark requests are handled through GitHub issues.',gh:'GitHub issues',go:'Go to the shelf',pv:'Privacy policy',read:'Reading'},
+  ct:'Contact',ctp:'If you find wrong information or a missing bottle, use "Request a correction or addition" at the bottom of a bottle page on the main screen. Trademark requests are handled through GitHub issues.',gh:'GitHub issues',go:'Go to Whisky Back Bar',pv:'Privacy policy',read:'Reading'},
  ja:{name:'このサイトについて',title:'ウイスキー・バックバーについて',d:'韓国のウイスキーバーの棚でよく見るボトルを種類別に並べ、ボトルを押すと味わい・度数・熟成樽・ボトルデザインを見られる参考ページです。',
   intro:'バーでメニューを前に選ぶとき、初めて見るボトルが気になったときに使えるように作りました。お酒を販売しない参考用のページです。',
   n:['ウイスキー','カクテル用のお酒','カクテル'],use:'使い方',steps:[['味のカードで絞り込む','スモーク・シェリー・フルーツなど、気になる味のカードを押すと、その味のボトルだけが棚に残ります。'],['ボトルを開く','味のバー、熟成樽、小売価格の目安、バーでの注文のしかたを一つの画面で見られます。'],['マイノートを残す','飲んだボトルに星とメモを残すと、次に選ぶとき棚に鉛筆の印が付きます。ノートはこの端末に保存され、ログインすると他の端末とつながります。']],
   data:'資料と価格の基準',datap:['味わいの説明と蒸溜所のストーリーは、一般に知られている内容を新しい文章でまとめ、ストーリーは二つ以上の資料で確認できる事実だけを書いています。','価格はバーの1杯の値段ではなく、ボトルの小売価格の目安です。販売店が見つからないボトルは「確認中」とし、為替レートで換算した価格は使いません。日本語の画面では日本での小売価格を先に表示します。','ボトルの絵は実際のボトルの写真を参考に描き直したもので、読みもののイラストはオリジナルです。'],
   ad:'広告',adp:'運営費のため Google 広告が表示されることがあります。ボトルの選定・説明・価格は広告とは関係なくまとめています。バー専用の画面には広告を置きません。',
-  ct:'お問い合わせ',ctp:'誤った情報や載っていないお酒は、トップ画面のボトル詳細のいちばん下にある「情報の修正・追加リクエスト」からお知らせください。商標に関するご依頼は GitHub の Issue で受け付けています。',gh:'GitHub の Issue',go:'棚を見る',pv:'プライバシーポリシー',read:'読みもの'}};
+  ct:'お問い合わせ',ctp:'誤った情報や載っていないお酒は、トップ画面のボトル詳細のいちばん下にある「情報の修正・追加リクエスト」からお知らせください。商標に関するご依頼は GitHub の Issue で受け付けています。',gh:'GitHub の Issue',go:'ウイスキー・バックバーを見る',pv:'プライバシーポリシー',read:'読みもの'}};
 const aurl=(l)=>`${SITE}${pre(l)}/about/`;
 function aboutPage(l){const u=UI[l],a=AB[l],nums=[B.length,X.SP.length,X.CK.length];
   return head(l,`${a.title} | ${u.site}`,a.d,'',[[u.site,SITE+u.home],[a.name,aurl(l)]],(x)=>aurl(x),'',SITE+'/img/read/about.webp')+`
@@ -119,9 +119,9 @@ function aboutPage(l){const u=UI[l],a=AB[l],nums=[B.length,X.SP.length,X.CK.leng
 <h2>${a.data}</h2>${a.datap.map(p=>`<p>${esc(p)}</p>`).join('')}
 <h2>${a.ad}</h2><p>${a.adp}</p>
 <h2>${a.ct}</h2><p>${esc(a.ctp)} <a href="https://github.com/newhead84/mybackbar/issues">${a.gh}</a></p>
-<p><a class="go" href="${u.home}">${a.go}</a></p>
-<p class="note"><a href="${pre(l)}/read/">${a.read}</a> · <a href="/privacy.html">${a.pv}</a></p></article>
-<footer>${u.foot}${orig(l,u,'',(x)=>aurl(x))}</footer></main></body></html>\n`}
+<p class="gos"><a class="go" href="${u.home}">${a.go}</a><a class="go go2" href="${pre(l)}/read/">STORY</a></p>
+<p class="note"><a href="/privacy.html">${a.pv}</a></p></article>
+<footer>${u.foot}${orig(l,u,'',(x)=>aurl(x),1)}</footer></main></body></html>\n`}
 // 읽을거리 글(tools/reads.js): 병 페이지와 같은 틀로 /read/{slug}/ 를 만든다
 const READS=require('./reads.js'),LI={ko:0,en:1,ja:2};
 const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나는 낱말과 궁금한 점을 짧은 글로 정리했습니다.',shelf:'선반에서 찾아보기',next:'이어서 읽기',rel:'이 병과 이어지는 글',toc:'이 글의 차례',fig:'이 글에 나오는 병',min:n=>`읽는 데 ${n}분`,ym:d=>`${+d.slice(0,4)}년 ${+d.slice(5,7)}월`,cov:'사진'},
