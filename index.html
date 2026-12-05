@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>위스키 백바</title>
+<title>위스키 백바: 위스키 맛·숙성 통·가격을 선반에서 찾기</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,17 +12,20 @@
 <meta name="theme-color" content="#0a0807">
 <meta property="og:type" content="website">
 <meta property="og:title" content="위스키 백바">
-<meta property="og:description" content="국내 위스키바 선반의 위스키 300여 병과 진·럼·데킬라·리큐르 등 칵테일 술 119종, 대표 칵테일 86종. 맛·도수·병 소매가를 한눈에.">
+<meta property="og:description" content="위스키 360여 병과 진·럼·데킬라·리큐르 등 칵테일 술 130여 종, 대표 칵테일 90여 종. 맛·도수·숙성 통·병 소매가를 한눈에.">
+<meta property="og:site_name" content="위스키 백바">
 <meta property="og:url" content="https://whiskybackbar.com/">
 <meta property="og:image" content="https://whiskybackbar.com/og.jpg?v=20261129">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://whiskybackbar.com/og.jpg?v=20261129">
 <!-- ADS:START (애드센스 승인 뒤 게시자 스크립트를 이 사이에 넣는다. 취미용 Pages 빌드는 이 구간을 지운다) -->
 <meta name="google-adsense-account" content="ca-pub-7347508502047156">
 <!-- ADS:END -->
 <link rel="canonical" href="https://whiskybackbar.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"위스키 백바","alternateName":["Whisky Backbar","ウイスキーバックバー"],"url":"https://whiskybackbar.com/","inLanguage":["ko","en","ja"]}</script>
 <link rel="alternate" hreflang="ko" href="https://whiskybackbar.com/">
 <link rel="alternate" hreflang="en" href="https://whiskybackbar.com/?lang=en">
 <link rel="alternate" hreflang="ja" href="https://whiskybackbar.com/?lang=ja">
@@ -644,6 +647,7 @@ html:lang(ja) *{word-break:normal!important;line-break:strict}
 .mp-empty{color:var(--paper-2);text-align:center}
 .mp-foot{display:flex;align-items:center;gap:16px;margin-top:18px;padding-top:12px;border-top:1px solid var(--paper-line);font-size:10.5px;line-height:1.5;color:var(--paper-2)}
 .mp-foot p{margin:0}
+.price-disc{margin:10px 0 0 !important;padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;font-size:12.5px;line-height:1.6;color:var(--ink-2) !important}
 .price-sub{margin:10px 0 0 !important;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-3) !important;line-height:1.6}.price-sub b{color:var(--ink);font-weight:700;margin-right:4px}.price-sub small{font-size:12px;margin-left:4px}
 .mp-qr{display:flex;align-items:center;gap:8px;flex:none}
 .mp-qr svg{width:64px;height:64px;display:block}
@@ -1322,6 +1326,8 @@ const priceOf=o=>{if(BAR)return null;const p=PRICE[o.id];return p&&p[0]!=null?p:
 const priceMid=o=>{const p=priceOf(o);return p?(p[0]+p[1])/2:null};
 const bandOf=o=>{const m=priceMid(o);return m==null?null:BANDS.find(b=>m>=b.lo&&m<b.hi).id};
 function won(v){if(v>=10000){const m=v/10000;return (m>=10?Math.round(m):Math.round(m*10)/10)+'만'}return v.toLocaleString('ko-KR')}
+/* 가격 고지(2026-12-05 사용자 요청): 파는 가격이 아니고, 모은 참고 정보라 정확하지 않을 수 있음을 가격 바로 아래에 밝힌다 */
+const PDISC=()=>LANG==='ja'?'<p class="price-disc" data-noi18n>当サイトではお酒を販売していません。表示価格は当サイトの販売価格ではなく、複数の販売店から集めた参考情報です。正確でない場合があり、実際の価格は販売店や時期によって異なります。バーで提供される1杯の価格は、そのバーのメニューをご確認ください。</p>':'<p class="price-disc">이 사이트는 술을 팔지 않습니다. 표시한 가격은 이 사이트의 판매 가격이 아니라 여러 판매처에서 모은 참고 정보입니다. 정확하지 않을 수 있고, 실제 가격은 판매처와 시기에 따라 다릅니다. 바에서 파는 한 잔 값은 그 바의 메뉴를 확인하세요.</p>';
 function priceText(o){const p=priceOf(o);if(!p)return '';const lo=won(p[0]),hi=won(p[1]);return lo===hi?`약 ${lo} 원`:`약 ${lo}~${hi} 원`}
 // 실제 바처럼 병 높이를 조금씩 다르게(모양 기준)
 const SH_K = {std:1, tall:1.07, round:.94, square:.97, tri:1, flask:.9, block:.8, deca:.92, jug:.9};
@@ -1957,12 +1963,12 @@ function priceSec(o){
   if(LANG==='ja'){const j=jpyOf(o),kr=p?`<p class="price-sub"><span data-noi18n>韓国での小売価格（参考）: </span><span>${esc(priceText(o))}</span></p>`:'';
     const jc=j?({h:'複数の販売店で確認',m:'2~3店で確認',l:'資料が少なく参考用'}[j[2]]||''):'';
     return `<div class="sec"><h3>Price <span data-noi18n>日本での小売価格</span></h3>${j?`<p class="price" data-noi18n><b>約 ${jpyText(o)}</b> <small>税込 · ${j[6]||700}ml 1本</small></p>
-    <p class="price-note" data-noi18n>${JPY_ASOF}調査 · ${esc(j[3])} 基準${j[4]?'（価格資料 '+esc(j[4])+'）':''} · ${jc}${j[5]?' · '+esc(j[5]):''}<br>最安値から掲載店の中央値までの範囲です。販売店・セールによって変わります。バーで提供される1杯の価格は、そのバーのメニューをご確認ください。</p>`:`<p class="price" data-noi18n><b>確認中</b></p><p class="price-note" data-noi18n>日本の販売店で確認できた価格がまだありません。</p>`}${kr}</div>`}
+    <p class="price-note" data-noi18n>${JPY_ASOF}調査 · ${esc(j[3])} 基準${j[4]?'（価格資料 '+esc(j[4])+'）':''} · ${jc}${j[5]?' · '+esc(j[5]):''}<br>最安値から掲載店の中央値までの範囲です。</p>`:`<p class="price" data-noi18n><b>確認中</b></p><p class="price-note" data-noi18n>日本の販売店で確認できた価格がまだありません。</p>`}${kr}${j||p?PDISC():''}</div>`}
   const d=LANG==='ko'&&DF[o.id],df=d?`<p class="price-sub"><b>면세점</b> 약 $${d[0]} <small>${d[1]>=1000?(d[1]/1000)+'L':d[1]+'ml'} 한 병 · ${esc(d[2])} 정가(할인 전, 출국 때 받음) · ${esc(d[3])}</small></p>`:'';
-  if(!p) return `<div class="sec"><h3>Price <span>국내 병 소매가</span></h3><p>아직 믿을 만한 국내 판매가를 찾지 못했습니다${PRICE[o.id]&&PRICE[o.id][5]?' ('+esc(PRICE[o.id][5])+')':''}.</p>${df}</div>`;
+  if(!p) return `<div class="sec"><h3>Price <span>국내 병 소매가</span></h3><p>아직 믿을 만한 국내 판매가를 찾지 못했습니다${PRICE[o.id]&&PRICE[o.id][5]?' ('+esc(PRICE[o.id][5])+')':''}.</p>${df}${df?PDISC():''}</div>`;
   const conf={h:'여러 곳에서 확인',m:'두어 곳에서 확인',l:'자료가 적어 참고용'}[p[2]]||'';
   return `<div class="sec"><h3>Price <span>국내 병 소매가</span></h3><p class="price"><b>${esc(priceText(o))}</b> <small>${esc(String(p[6]||700))}ml 한 병</small></p>
-    <p class="price-note">${esc(PRICE_ASOF)} 조사 · ${esc(p[3]||'')} 기준${p[4]?' (가격 자료 '+esc(p[4])+')':''} · ${conf}${p[5]?' · '+esc(p[5]):''}<br>판매처·환율·행사에 따라 달라집니다. 바에서 파는 한 잔 값은 그 바의 메뉴를 확인하세요.</p>${df}</div>`;
+    <p class="price-note">${esc(PRICE_ASOF)} 조사 · ${esc(p[3]||'')} 기준${p[4]?' (가격 자료 '+esc(p[4])+')':''} · ${conf}${p[5]?' · '+esc(p[5]):''}</p>${df}${PDISC()}</div>`;
 }
 function actBtns(id){
   const f=fav.has(id), c=cmp.includes(id), full=!c&&cmp.length>=CMP_MAX;
