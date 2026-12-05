@@ -2734,7 +2734,7 @@ async function dashRepSet(rid,st,box){const {F,db}=await syncLoad();
   try{await F.updateDoc(F.doc(db,'reports',rid),{st});box.remove();dmsg(st==='done'?'처리함으로 옮겼습니다.':'버렸습니다.')}catch(e){dmsg('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.')}}
 const DSTEPS=[['shelf','진열'],['price','가격·상태'],['share','QR·인쇄'],['more','키핑·통계']];
 // 이 바만의 메뉴(extra)는 Firestore 규칙(okBar에 extra 칸)이 게시된 뒤 true로 바꾼다. false면 고치는 칸을 숨기고 저장에 넣지 않는다(손님 화면은 읽기만).
-const EXTRA_ON=false;
+const EXTRA_ON=true;
 const numF=v=>+v>0?Number(v).toLocaleString('ko-KR'):'';
 const dvolDef=()=>{try{return localStorage.getItem('bb-dvol')||'30ml'}catch(_){return '30ml'}};
 function dashStepShelf(){const d=DASH.d;
