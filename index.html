@@ -240,6 +240,11 @@ html.agegate body{overflow:hidden}
 /* 내 관심 별 */
 .bt .stand{position:relative}
 .star{position:absolute;top:-4px;right:8%;font-size:13px;line-height:1;color:var(--amber);text-shadow:0 0 8px rgba(242,170,76,.7);pointer-events:none}
+/* 내 노트 표시: 별 아래 8px. 병 위에 놓여도 보이게 어두운 원 바탕(어두운 선반에서는 티가 나지 않음) */
+.nmk{position:absolute;top:13px;right:calc(8% - 3.5px);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;line-height:1;color:var(--amber);background:rgba(18,13,9,.78);box-shadow:0 0 0 1px rgba(18,13,9,.5);pointer-events:none}
+.nmk svg{display:block;filter:drop-shadow(0 0 3px rgba(242,170,76,.5))}
+.ck{position:relative}
+.ck .nmk{top:7px;right:7px;background:none;box-shadow:none}
 /* 상세 시트 버튼 */
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .act{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;font-size:13px;white-space:nowrap}
@@ -250,7 +255,7 @@ a.act{display:inline-flex;align-items:center;text-decoration:none}
 .act.go{border-color:var(--amber);color:var(--amber)}
 /* 비슷한 병: 가로 스크롤 대신 접어서 */
 .sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--slot),1fr));justify-items:center;gap:14px 6px;overflow:visible}
-.sim .star{display:none}
+.sim .star,.sim .nmk{display:none}
 /* 비교 바구니 */
 .tray{position:fixed;z-index:35;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(720px,calc(100% - 24px));
   background:rgba(24,18,13,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line-2);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -1307,7 +1312,7 @@ function won(v){if(v>=10000){const m=v/10000;return (m>=10?Math.round(m):Math.ro
 function priceText(o){const p=priceOf(o);if(!p)return '';const lo=won(p[0]),hi=won(p[1]);return lo===hi?`약 ${lo} 원`:`약 ${lo}~${hi} 원`}
 // 실제 바처럼 병 높이를 조금씩 다르게(모양 기준)
 const SH_K = {std:1, tall:1.07, round:.94, square:.97, tri:1, flask:.9, block:.8, deca:.92, jug:.9};
-const state={style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,band:'all',fam:''};
+const state={style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,noteOnly:false,band:'all',fam:''};
 // 내 관심(★)·비교 목록: 이 기기 브라우저에만 저장
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const valid=a=>a.filter(id=>B.some(o=>o.id===id));
@@ -1331,10 +1336,12 @@ const glassTxt=g=>Number(g[0]).toLocaleString('ko-KR')+'원';
 let notes=(()=>{try{const v=JSON.parse(localStorage.getItem('bb-note'));return v&&typeof v==='object'&&!Array.isArray(v)?cleanNotes(v):{}}catch(_){return {}}})();
 function cleanNotes(v){const o={};for(const [k,n] of Object.entries(v||{})){if(!/^[bc]:[a-z0-9-]{1,80}$/.test(k)||!n||typeof n!=='object')continue;
   o[k]={r:Math.max(0,Math.min(5,parseInt(n.r)||0)),d:/^\d{4}-\d{2}-\d{2}$/.test(n.d)?n.d:'',w:String(n.w||'').slice(0,40),m:String(n.m||'').slice(0,500),u:+n.u||0}}return o}
+const noteSig=()=>Object.keys(notes).sort().join('|');let NOTE_SIG=noteSig();
 function saveNotes(){try{localStorage.setItem('bb-note',JSON.stringify(notes))}catch(_){}renderNoteBtn();syncSoon()}
 /* 오른쪽 위 계정 단추(2026-12-04 MOON 선택 A안): 로그인 여부 + 내 노트 수를 한곳에. 누르면 내 노트.
    로그인 도구는 그대로 필요할 때만 받고, 로그인한 기기는 bb-sync와 이름 첫 글자(bb-acct, 이 기기에만)로 바로 그린다. */
-function renderNoteBtn(){const n=noteItems().length;const b=document.getElementById('acct');if(!b)return;
+function renderNoteBtn(){const sig=noteSig();if(sig!==NOTE_SIG){NOTE_SIG=sig;if(state.noteOnly&&!sig)state.noteOnly=false;renderControls();renderShelves0()}
+  const n=noteItems().length;const b=document.getElementById('acct');if(!b)return;
   const on=SY.ready?!!SY.user:hadSync();let ini='';try{ini=localStorage.getItem('bb-acct')||''}catch(_){}
   b.classList.toggle('out',!on);b.classList.toggle('has-n',!!n);
   b.innerHTML=`<span class="av" aria-hidden="true">${on?esc(ini||'✓'):''}</span><span class="acct-t">${on||n?'내 노트':'로그인'}</span>${n?`<b>${n}</b>`:''}`;
@@ -1508,7 +1515,9 @@ function face(o, big){
   if(p) return `<img src="${p.f}" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async">`;
   return `<span class="svgb">${bottleSVG(o,1)}</span>`;
 }
-function btn(o,extra){const f=fav.has(o.id);return `<button class="bt${soldOut(o.id)?' out':''}" data-id="${o.id}" aria-label="${esc(o.n)} 자세히 보기${f?' (관심)':''}${extra?', '+esc(extra):''}"><span class="stand">${face(o)}${f?'<span class="star" aria-hidden="true">★</span>':''}</span><span class="nm">${esc(o.n)}</span>${extra?'':badge(o)}${extra?`<small class="why">${esc(extra)}</small>`:''}</button>`}
+// 내 노트가 있는 병·칵테일 표시(관심 별 아래, 글자 대신 그림이라 기기마다 모양이 같다)
+const NMK='<span class="nmk" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M11.2 1.6l3.2 3.2-8.3 8.3-4 .8.8-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 3.2l3.2 3.2" stroke="currentColor" stroke-width="1.6"/></svg></span>';
+function btn(o,extra){const f=fav.has(o.id);return `<button class="bt${soldOut(o.id)?' out':''}" data-id="${o.id}" aria-label="${esc(o.n)} 자세히 보기${f?' (관심)':''}${extra?', '+esc(extra):''}"><span class="stand">${face(o)}${f?'<span class="star" aria-hidden="true">★</span>':''}${notes['b:'+o.id]?NMK:''}</span><span class="nm">${esc(o.n)}</span>${extra?'':badge(o)}${extra?`<small class="why">${esc(extra)}</small>`:''}</button>`}
 
 function renderStats(){
   if(BAR){document.getElementById('stats').innerHTML=`<div><b>${B.filter(o=>!isSpirit(o)).length}</b><span>Whisky</span></div><div><b>${B.filter(isSpirit).length}</b><span>Spirits</span></div><div><b>${CK.length}</b><span>Cocktails</span></div>`;return}
@@ -1516,7 +1525,7 @@ function renderStats(){
   document.getElementById('stats').innerHTML=
     `<div><b>${B.length}</b><span>Bottles</span></div><div><b>${STYLES.length}</b><span>Styles</span></div><div><b>${NATIONS.length}</b><span>Countries</span></div><div><b>${photo}</b><span>Bottles drawn</span></div>`;
 }
-const FOCUS_KEYS=['view','style','nat','flav','band','favonly','fav','cmp','unset'];
+const FOCUS_KEYS=['view','style','nat','flav','band','favonly','noteonly','fav','cmp','unset'];
 function focusKey(){const a=document.activeElement;if(!a||!a.dataset)return null;for(const k of FOCUS_KEYS)if(k in a.dataset)return [k,a.dataset[k]];if(a.hasAttribute&&a.hasAttribute('data-reset'))return ['reset',''];return null}
 function restoreFocus(fk){if(!fk)return;const [k,v]=fk;const sel=k==='reset'?'[data-reset]':'[data-'+k+(v!==''?'="'+v+'"':'')+']';const el=document.querySelector('#sheet.on '+sel)||document.querySelector(sel);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}
 function renderControls(){
@@ -1535,10 +1544,11 @@ function renderControls(){
     .map(n=>`<button class="chip" data-nat="${n}" aria-pressed="${state.nat===n}">${n==='all'?'모든 나라':n}</button>`).join('');
   document.getElementById('flavs').innerHTML=flavsFor(v)
     .map(f=>`<button class="chip flav" data-flav="${f.id}" aria-pressed="${state.flav.has(f.id)}">${f.n}</button>`).join('')
-    +`<button class="chip fav" data-favonly aria-pressed="${state.favOnly}">★ 내 관심 ${[...fav].filter(id=>{const o=B.find(x=>x.id===id);return o&&isSpirit(o)===sv}).length}</button>`;
+    +`<button class="chip fav" data-favonly aria-pressed="${state.favOnly}">★ 내 관심 ${[...fav].filter(id=>{const o=B.find(x=>x.id===id);return o&&isSpirit(o)===sv}).length}</button>`
+    +`<button class="chip fav" data-noteonly aria-pressed="${state.noteOnly}">✎ 내 노트 ${B.filter(o=>notes['b:'+o.id]&&isSpirit(o)===sv).length}</button>`;
   document.getElementById('bands').innerHTML=`<span class="cg-label">병 가격</span>`+BANDS
     .map(b=>`<button class="chip" data-band="${b.id}" aria-pressed="${state.band===b.id}">${b.n}</button>`).join('');
-  const n=(state.nat!=='all'?1:0)+state.flav.size+(state.favOnly?1:0)+(state.band!=='all'?1:0);
+  const n=(state.nat!=='all'?1:0)+state.flav.size+(state.favOnly?1:0)+(state.noteOnly?1:0)+(state.band!=='all'?1:0);
   document.getElementById('fcount').textContent=n||'';
   document.querySelector('.bar').dataset.mode=v;
   const qi=document.getElementById('q');const ph=v==='cocktails'?'칵테일 이름·재료 찾기 (예: 라임)':v==='spirits'?'술 이름·맛 찾기 (예: 오렌지)':'이름·맛 찾기 (예: 셰리)';
@@ -1547,11 +1557,11 @@ function renderControls(){
   restoreFocus(fk);
 }
 // 걸려 있는 필터를 한 줄로(휴대폰에서 필터를 접어도 보이게) + 초기화
-function activeList(){const a=[];if(viewOf(state.style)==='cocktails'){if(state.q)a.push(['q','"'+state.q+'"']);return a}if(state.fam&&state.q)a.push(['fam',famBy(state.fam).n]);if(state.nat!=='all')a.push(['nat',state.nat]);for(const id of state.flav)a.push(['flav:'+id,FLAVS.find(x=>x.id===id).n]);if(state.band!=='all')a.push(['band',BANDS.find(b=>b.id===state.band).n]);if(state.favOnly)a.push(['fav','★ 내 관심']);if(state.q)a.push(['q','"'+state.q+'"']);return a}
+function activeList(){const a=[];if(viewOf(state.style)==='cocktails'){if(state.q)a.push(['q','"'+state.q+'"']);return a}if(state.fam&&state.q)a.push(['fam',famBy(state.fam).n]);if(state.nat!=='all')a.push(['nat',state.nat]);for(const id of state.flav)a.push(['flav:'+id,FLAVS.find(x=>x.id===id).n]);if(state.band!=='all')a.push(['band',BANDS.find(b=>b.id===state.band).n]);if(state.favOnly)a.push(['fav','★ 내 관심']);if(state.noteOnly)a.push(['note','✎ 내 노트']);if(state.q)a.push(['q','"'+state.q+'"']);return a}
 function renderActive(){const el=document.getElementById('active');const a=activeList();if(!a.length){el.hidden=true;el.innerHTML='';return}
   el.hidden=false;el.innerHTML=a.map(([k,n])=>`<button class="achip" data-unset="${esc(k)}" aria-label="${esc(n)} 조건 빼기">${esc(n)} <span aria-hidden="true">×</span></button>`).join('')+`<button class="areset" data-reset>필터 초기화</button>`}
-function unsetFilter(k){if(k==='fam')state.fam='';else if(k==='nat')state.nat='all';else if(k==='band')state.band='all';else if(k==='fav')state.favOnly=false;else if(k==='q'){state.q='';document.getElementById('q').value=''}else if(k.startsWith('flav:'))state.flav.delete(k.slice(5));renderControls();renderShelves()}
-function resetFilters(){state.fam='';state.nat='all';state.band='all';state.favOnly=false;state.flav.clear();state.q='';document.getElementById('q').value='';renderControls();renderShelves();document.getElementById('q').focus({preventScroll:true})}
+function unsetFilter(k){if(k==='fam')state.fam='';else if(k==='nat')state.nat='all';else if(k==='band')state.band='all';else if(k==='fav')state.favOnly=false;else if(k==='note')state.noteOnly=false;else if(k==='q'){state.q='';document.getElementById('q').value=''}else if(k.startsWith('flav:'))state.flav.delete(k.slice(5));renderControls();renderShelves()}
+function resetFilters(){state.fam='';state.nat='all';state.band='all';state.favOnly=false;state.noteOnly=false;state.flav.clear();state.q='';document.getElementById('q').value='';renderControls();renderShelves();document.getElementById('q').focus({preventScroll:true})}
 // 메뉴판 이름 그대로 찾기: 대소문자·띄어쓰기·기호 무시, 흔한 줄임말
 const norm=t=>String(t).toLowerCase().normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/(^|[^a-z])and(?![a-z])/g,'$1').replace(/[\s·\-'’‘.,()&*!/+:]/g,'')
   // 흔한 한글 표기 흔들림은 검색어·대상 양쪽에서 같은 꼴로 맞춘다(잉글랜드는 그대로)
@@ -1663,6 +1673,7 @@ function emptyBox(msg){
   return `<div class="empty"><p>${msg}</p>${tips.length?`<p class="empty-tip">"${esc(state.q)}"(으)로 다른 곳에서 찾았습니다.</p><div class="empty-go">${tips.join('')}</div>`:''}<button class="chip${tips.length?'':' go'}" data-reset>필터 초기화</button>${q&&reqOn()?`<button class="chip" data-reqadd>이 술 추가 요청</button>`:''}</div>`}
 function matches(o,skipFam){
   if(state.favOnly&&!fav.has(o.id))return false;
+  if(state.noteOnly&&!notes['b:'+o.id])return false;
   if(state.fam&&!skipFam){const f=famBy(state.fam);if(!!f.sp===isSpirit(o)&&!f.f(o))return false}
   if(state.band!=='all'&&bandOf(o)!==state.band)return false;
   if(state.nat!=='all'&&o.nat!==state.nat)return false;
@@ -1771,7 +1782,7 @@ function renderCocktails(el){
   const gOf=c=>{const b=c.base[0]||'';if(b==='mezcal')return 'tequila';if(['gin','vodka','rum','tequila'].includes(b))return b;if(['bourbon','rye','scotch','irish','japanese-whisky','any-whisky'].includes(b))return 'whisky';return 'etc'};
   let html='';
   for(const [gn,gid] of groups){const l=hit.filter(c=>gOf(c)===gid);if(!l.length)continue;
-    html+=`<div class="ck-group"><h3 class="ck-gh">${gn} 베이스 <span>${l.length}</span></h3><div class="ckgrid">${l.map(c=>`<button class="ck" data-ck="${c.id}">${ckPic(c)}${BAR&&BAR.pick.has(c.id)?'<span class="ck-pickb">바 추천</span>':''}<b>${esc(c.n)}</b><small>${esc(c.e)}</small><span class="ck-taste">${esc(c.taste)}</span><span class="ck-meta">${esc(c.base.map(b=>BASE_KO[b]||b).join('·'))} · ${esc(ckAbv(c))}${glassOf(c.id)?' · '+esc(glassTxt(glassOf(c.id))):''}</span></button>`).join('')}</div></div>`}
+    html+=`<div class="ck-group"><h3 class="ck-gh">${gn} 베이스 <span>${l.length}</span></h3><div class="ckgrid">${l.map(c=>`<button class="ck" data-ck="${c.id}">${notes['c:'+c.id]?NMK:''}${ckPic(c)}${BAR&&BAR.pick.has(c.id)?'<span class="ck-pickb">바 추천</span>':''}<b>${esc(c.n)}</b><small>${esc(c.e)}</small><span class="ck-taste">${esc(c.taste)}</span><span class="ck-meta">${esc(c.base.map(b=>BASE_KO[b]||b).join('·'))} · ${esc(ckAbv(c))}${glassOf(c.id)?' · '+esc(glassTxt(glassOf(c.id))):''}</span></button>`).join('')}</div></div>`}
   el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
   document.getElementById('count').textContent=`${hit.length} / ${CK.length}`;
 }
@@ -2032,6 +2043,7 @@ document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nat]'); if(n){state.nat=n.dataset.nat;renderControls();renderShelves();return}
   const bd=e.target.closest('[data-band]'); if(bd){state.band=state.band===bd.dataset.band?'all':bd.dataset.band;renderControls();renderShelves();return}
   const f=e.target.closest('[data-flav]'); if(f){const id=f.dataset.flav;state.flav.has(id)?state.flav.delete(id):state.flav.add(id);renderControls();renderShelves();return}
+  const no=e.target.closest('[data-noteonly]'); if(no){state.noteOnly=!state.noteOnly;renderControls();renderShelves();return}
   const fo=e.target.closest('[data-favonly]'); if(fo){state.favOnly=!state.favOnly;renderControls();renderShelves();return}
   const ft=e.target.closest('#ftoggle'); if(ft){const box=document.getElementById('chipbox');const open=box.classList.toggle('open');ft.setAttribute('aria-expanded',open);return}
   const fv=e.target.closest('[data-fav]'); if(fv){toggleFav(fv.dataset.fav);return}
