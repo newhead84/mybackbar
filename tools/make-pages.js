@@ -123,11 +123,14 @@ function aboutPage(l){const u=UI[l],a=AB[l],nums=[B.length,X.SP.length,X.CK.leng
 <footer>${u.foot}${orig(l,u,'',(x)=>aurl(x))}</footer></main></body></html>\n`}
 // 읽을거리 글(tools/reads.js): 병 페이지와 같은 틀로 /read/{slug}/ 를 만든다
 const READS=require('./reads.js'),LI={ko:0,en:1,ja:2};
-const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나는 낱말과 궁금한 점을 짧은 글로 정리했습니다.',shelf:'선반에서 찾아보기',next:'이어서 읽기',rel:'이 병과 이어지는 글',toc:'이 글의 차례',fig:'이 글에 나오는 병',min:n=>`읽는 데 ${n}분`,ym:d=>`${+d.slice(0,4)}년 ${+d.slice(5,7)}월`,cov:'직접 만든 삽화'},
-  en:{name:'Reading',listd:'Short articles on the words and questions that come up when choosing a whisky.',shelf:'On the shelf',next:'Read next',rel:'Read more about this bottle',toc:'In this article',fig:'Bottles in this article',min:n=>`${n} min read`,ym:d=>['January','February','March','April','May','June','July','August','September','October','November','December'][+d.slice(5,7)-1]+' '+d.slice(0,4),cov:'Original illustration'},
-  ja:{name:'読みもの',listd:'ウイスキーを選ぶときによく出会う言葉や疑問を、短い記事にまとめました。',shelf:'棚で探す',next:'続けて読む',rel:'このボトルにつながる記事',toc:'この記事の目次',fig:'この記事に出てくるボトル',min:n=>`${n}分で読めます`,ym:d=>`${+d.slice(0,4)}年${+d.slice(5,7)}月`,cov:'オリジナルのイラスト'}};
+const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나는 낱말과 궁금한 점을 짧은 글로 정리했습니다.',shelf:'선반에서 찾아보기',next:'이어서 읽기',rel:'이 병과 이어지는 글',toc:'이 글의 차례',fig:'이 글에 나오는 병',min:n=>`읽는 데 ${n}분`,ym:d=>`${+d.slice(0,4)}년 ${+d.slice(5,7)}월`,cov:'사진'},
+  en:{name:'Reading',listd:'Short articles on the words and questions that come up when choosing a whisky.',shelf:'On the shelf',next:'Read next',rel:'Read more about this bottle',toc:'In this article',fig:'Bottles in this article',min:n=>`${n} min read`,ym:d=>['January','February','March','April','May','June','July','August','September','October','November','December'][+d.slice(5,7)-1]+' '+d.slice(0,4),cov:'Photo'},
+  ja:{name:'読みもの',listd:'ウイスキーを選ぶときによく出会う言葉や疑問を、短い記事にまとめました。',shelf:'棚で探す',next:'続けて読む',rel:'このボトルにつながる記事',toc:'この記事の目次',fig:'この記事に出てくるボトル',min:n=>`${n}分で読めます`,ym:d=>`${+d.slice(0,4)}年${+d.slice(5,7)}月`,cov:'写真'}};
 const rurl=(l,slug)=>`${SITE}${pre(l)}/read/${slug?slug+'/':''}`;
 const rlangs=(l,slug)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/read/${slug?slug+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
+// 표지 사진 출처(자료 폴더 '사진 픽사베이 2026-12-06/출처.md'). 표지를 바꾸면 같이 고친다.
+const COVBY={'sherry-cask':'Pexels','order-at-bar':'Michelle-Maria',peat:'bernswaelz',types:'Hans'};
+const covCap=(l,slug)=>COVBY[slug]?`${RU[l].cov}: ${COVBY[slug]} · Pixabay`:{ko:'위스키 백바에서 직접 찍은 사진',en:'Photo taken by Whisky Back Bar',ja:'ウイスキー・バックバーのオリジナル写真'}[l];
 const cover=slug=>`/img/read/${slug}.webp`;   // 글 표지 삽화(1200×675, 직접 만든 그림)
 const relOf=o=>o.p>=2?'peat':o.sy>=2?'sherry-cask':/버번|라이|테네시|아메리칸/.test(o.t)?'types':'label';   // 병 페이지 아래 '관련 글'(앱의 relRead와 같은 판정)
 const card=(l,a,i)=>`<li><a href="${pre(l)}/read/${a.slug}/"><img src="${cover(a.slug)}" alt="" width="1200" height="675" loading="lazy"><b>${esc(a.t[i])}</b><small>${esc(a.k[i])} · ${RU[l].min(rmin(l,a))}</small></a></li>`;
@@ -146,7 +149,7 @@ function readPage(l,a){const u=UI[l],r=RU[l],i=LI[l],byId=Object.fromEntries(B.m
   return head(l,`${a.t[i]} | ${u.site}`,a.d[i],a.slug,[[u.site,SITE+u.home],[r.name,rurl(l,'')],[a.t[i],rurl(l,a.slug)]],rurl,ld,SITE+cover(a.slug))+`
 <nav>${rlangs(l,a.slug)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/read/">${r.name}</a> › ${esc(a.t[i])}</nav>
 <article><p class="kicker">${r.name} · ${esc(a.k[i])}</p><h1>${esc(a.t[i])}</h1>
-<figure class="cover"><img src="${cover(a.slug)}" alt="" width="1200" height="675"><figcaption class="cap">${r.cov}</figcaption></figure>
+<figure class="cover"><img src="${cover(a.slug)}" alt="" width="1200" height="675"><figcaption class="cap">${covCap(l,a.slug)}</figcaption></figure>
 <p class="rmeta">${r.min(rmin(l,a))} · ${r.ym(a.date)}</p><p class="lead">${esc(a.d[i])}</p>
 ${toc}
 ${secs}
