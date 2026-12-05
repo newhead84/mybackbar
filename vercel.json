@@ -21,6 +21,42 @@
       ],
       "destination": "https://whiskybackbar.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/bottles/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "https?://([^/]*\\.)?(whiskybackbar\\.com|whiskeybackbar\\.com|mybackbar[a-z0-9-]*\\.vercel\\.app|google\\.[a-z.]+|goog|naver\\.com|bing\\.com|daum\\.net|kakao\\.com|yahoo\\.[a-z.]+|duckduckgo\\.com|yandex\\.[a-z.]+|localhost)(:[0-9]+)?(/.*)?"
+        }
+      ],
+      "destination": "/icons/icon-32.png",
+      "permanent": false
+    },
+    {
+      "source": "/cocktails/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "https?://([^/]*\\.)?(whiskybackbar\\.com|whiskeybackbar\\.com|mybackbar[a-z0-9-]*\\.vercel\\.app|google\\.[a-z.]+|goog|naver\\.com|bing\\.com|daum\\.net|kakao\\.com|yahoo\\.[a-z.]+|duckduckgo\\.com|yandex\\.[a-z.]+|localhost)(:[0-9]+)?(/.*)?"
+        }
+      ],
+      "destination": "/icons/icon-32.png",
+      "permanent": false
     }
   ],
   "rewrites": [

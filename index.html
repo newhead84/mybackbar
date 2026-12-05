@@ -39,6 +39,8 @@
 <style>
 /* Layout: 스피크이지 라운지의 백바. 위쪽 고정 바(종류 탭·나라·맛·찾기) → 종류별 진열장(산지·세부 종류마다 유리 선반 한 칸) → 병을 누르면 오른쪽(휴대폰은 아래) 시트에 상세 */
 @font-face{font-family:'Pretendard';src:url('fonts/PretendardVariable-subset.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
+/* 일본어 화면에서만 쓰여 그때만 받는다(쓰는 글자만 자른 파일, 빠진 글자는 기기 글꼴) */
+@font-face{font-family:'Pretendard JP';src:url('fonts/PretendardJPVariable-subset.woff2') format('woff2-variations');font-weight:45 930;font-display:swap}
 :root{
   color-scheme: dark;
   --bg:#0a0807;            /* 바 뒷벽 */
@@ -615,7 +617,7 @@ header.top .eyebrow{max-width:calc(100% - 196px);white-space:nowrap;overflow:hid
 .adslot{margin:26px 0;min-height:100px}
 #agegate .langs{position:static;justify-content:center;gap:6px;margin-top:18px}
 #agegate .langs button{min-height:34px;padding:0 14px;font-size:13px;border:1px solid var(--line)}
-html:lang(ja){--f-body:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo','Noto Sans JP','Pretendard',sans-serif}
+html:lang(ja){--f-body:'Pretendard JP','Pretendard','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo','Noto Sans JP',sans-serif;--f-latin:'Space Grotesk','Pretendard','Pretendard JP',sans-serif}
 html:lang(ja) *{word-break:normal!important;line-break:strict}
 /* 많이 본 술(대시보드) */
 .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
@@ -1680,7 +1682,15 @@ const spellEx=t=>{const n=norm(t);let ex='';for(const [k,v] of Object.entries(SP
 /* 가격·도수로 찾기(2026-12-05). 검색 대상 끝에 가격(천 원)·도수(×10)를 글자로 바꾼 표를 붙인다(숫자 검색 '12'에 걸리지 않게 0~9를 a~j로).
    검색어의 '5만원대·10만원 이하·3만~5만원·50도 이상·46%·under 100k·10万ウォン以下'는 범위로 읽는다. 바 화면은 병 소매가가 없어 가격 표도 없다. */
 const numTok=(p,v)=>' '+p+String(Math.max(0,Math.round(v))).replace(/\d/g,d=>'abcdefghij'[d])+'z';
-const fHit=(x,h)=>{if(typeof x==='string')return h.includes(x);const m=x.re.exec(h);if(!m)return false;const v=+m[1].replace(/[a-j]/g,c=>c.charCodeAt(0)-97);return v>=x.lo&&v<=x.hi};
+/* 검색 대상은 '이름 칸 \u0002 설명 칸' 꼴이다(2026-12-06). 이름 칸은 띄어쓰기를 무시하고 어디서든 맞으면 되고,
+   설명 칸은 낱말마다 앞에 \u0001을 두고, 한 낱말 안에서 맞거나 낱말 첫머리에서 시작해 이어질 때만 맞는다('주라'가 '위주 라벨'에 걸리지 않게).
+   한글 한 글자는 낱말 끝(조사까지)에서만 맞고('진'은 '진한'에 안 걸리고 '차'는 '홍차'에 걸림), 영문 세 글자 이하는 낱말 전체와 맞아야 한다. 일본어 번역 글은 띄어쓰기가 없어 이름 칸처럼 다룬다. */
+const WSPLIT=/[\s·,\/()（）、。:;~「」『』"“”+&\-‐]+/;
+const dHay=a=>{let r='';for(const x of a){if(!x)continue;for(const w of String(x).split(WSPLIT)){const n=norm(w);if(n)r+='\u0001'+n}}return r};
+const DRX=new Map();
+const dRx=x=>{let r=DRX.get(x);if(!r){const e=[...x].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),ko1=e.length===1&&/[가-힣]/.test(x),la3=/^[a-z]{1,3}$/.test(x);
+  r=new RegExp(ko1?e[0]+'(?:[은는이가을를의에도와과로만향맛]|으로|이나|에서)?(?=[\u0001 ]|$)':la3?'\u0001'+x+'s?(?=[\u0001 ]|$)':e.join('')+'|\u0001'+e.join('\u0001?'));if(DRX.size>400)DRX.clear();DRX.set(x,r)}return r};
+const fHit=(x,h)=>{if(typeof x==='string'){const i=h.indexOf('\u0002');return i<0?h.includes(x):h.slice(0,i).includes(x)||dRx(x).test(h.slice(i))}const m=x.re.exec(h);if(!m)return false;const v=+m[1].replace(/[a-j]/g,c=>c.charCodeAt(0)-97);return v>=x.lo&&v<=x.hi};
 const QLO=/^(이상|넘는|초과|부터|위|以上|over|above|more than|from)$/,QHI=/^(이하|까지|이내|안쪽|아래|밑|以下|under|below|less than|up to)$/,QLT=/^(미만|未満)$/;
 const qSpan=(v,n,suf,big)=>{suf=suf||'';if(QLO.test(suf))return [v,1e9];if(QHI.test(suf))return [0,v];if(QLT.test(suf))return [0,v-1];
   const step=big&&n>=100&&n%100===0?100:n>=10&&n%10===0?10:1;return [v,v+step*(v/n)-1]};
@@ -1694,7 +1704,8 @@ function qRange(s){const ex=[];const P=/zp([a-j]+)z/,V=/zv([a-j]+)z/;const put=(
 const HAY=new Map();
 function hayOf(o){let h=HAY.get(o.id);if(h)return h;let ex='';for(const [k,v] of Object.entries(ALIAS))if(v&&(norm(o.n).includes(norm(v.split(' ')[0]))))ex+=' '+k;
   ex+=spellEx(o.n);
-  h=norm([o.n,o.e,o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ex,trHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,o.taste,o.kind==="spirit"?o.fact:""]),enHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.drink,o.taste])].join(' '))+(o.abv?numTok('zv',o.abv*10):'')+(priceMid(o)!=null?numTok('zp',priceMid(o)/1000):'');HAY.set(o.id,h);return h}
+  const tr=trHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,o.taste,o.kind==="spirit"?o.fact:""]),ja=LANG==='ja';
+  h=norm([o.n,o.e,ex,ja?tr:''].join(' '))+'\u0002'+dHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.design,o.drink,ja?'':tr,enHay([o.r,o.t,o.nose,o.pal,o.fin,o.cask,o.drink,o.taste])])+(o.abv?numTok('zv',o.abv*10):'')+(priceMid(o)!=null?numTok('zp',priceMid(o)/1000):'');HAY.set(o.id,h);return h}
 /* 영어·일본어 화면에서는 보이는 번역 글로도 찾는다(사전이 늦게 오면 i18nStart가 HAY·CKHAY를 비움) */
 function trHay(a){if(typeof I18N==='undefined'||!I18N.d)return '';const out=[];for(const x of a){if(!x)continue;const r=trS(String(x));if(r&&r!==x)out.push(r)}return out.join(' ')}
 /* 검색어 다듬기(2026-12-04). 지금처럼 한 덩어리로 맞는 것은 늘 그대로 찾히고, 아래는 결과를 더하기만 한다.
@@ -1825,7 +1836,7 @@ function renderShelves0(){
     if(state.style!=='all'&&state.style!==s.id)continue;
     let rows='';
     for(const [rid,rn,rhint] of s.rows){
-      const hit=B.filter(o=>o.st===s.id&&o.row===rid&&matches(o));
+      const hit=nameFirst(B.filter(o=>o.st===s.id&&o.row===rid&&matches(o)));
       if(!hit.length)continue;
       shown+=hit.length;
       rows+=`<div class="plate" role="heading" aria-level="3"><b>${rn}</b><span>${hit.length}</span><i>${rhint}</i></div>${hit.map(o=>btn(o)).join('')}`;
@@ -1862,10 +1873,15 @@ const ALG=[[/달걀|흰자/,'달걀'],[/^크림$|아이리시 크림|우유/,'�
 const ckAllergy=c=>ALG.filter(([re])=>c.ing.some(i=>re.test(i))).map(a=>a[1]);
 const CKHAY=new Map();let BYID=null;
 function ckHay(c){let h=CKHAY.get(c.id);if(h)return h;if(!BYID){BYID=new Map();for(const o of (typeof FULL_B!=='undefined'?FULL_B:B))BYID.set(o.id,o)}
-  h=norm([c.n,c.e,c.aka||'',c.taste,c.ing.join(' '),spellEx(c.ing.join(' ')),c.base.map(b=>(BASE_KO[b]||'')+' '+b).join(' '),(c.bottles||[]).map(id=>{const o=BYID.get(id);return o?o.n+' '+o.e+spellEx(o.n):''}).join(' '),trHay([c.taste,c.fact,c.glass,...c.ing,...c.base.map(b=>BASE_KO[b])]),enHay([c.taste,...c.ing,...c.base.map(b=>BASE_KO[b])])].join(' '));CKHAY.set(c.id,h);return h}
+  const tr=trHay([c.taste,c.fact,c.glass,...c.ing,...c.base.map(b=>BASE_KO[b])]),ja=LANG==='ja';
+  h=norm([c.n,c.e,c.aka||'',ja?tr:''].join(' '))+'\u0002'+dHay([c.taste,c.ing.join(' '),spellEx(c.ing.join(' ')),c.base.map(b=>(BASE_KO[b]||'')+' '+b).join(' '),(c.bottles||[]).map(id=>{const o=BYID.get(id);return o?o.n+' '+o.e+spellEx(o.n):''}).join(' '),ja?'':tr,enHay([c.taste,...c.ing,...c.base.map(b=>BASE_KO[b])])]);CKHAY.set(c.id,h);return h}
+// 이름(다른 표기 포함)에서 맞은 것을 줄 안에서 먼저 보인다
+const NMH=new Map();
+function nameHit(o){const P=qPlan();if(P.m!=='full')return 0;let n=NMH.get(o);if(n==null){n=norm([o.n,o.e,o.aka||'',spellEx(o.n)].join(' '));NMH.set(o,n)}return P.a.some(x=>typeof x==='string'&&n.includes(x))?1:0}
+const nameFirst=l=>state.q?l.slice().sort((a,b)=>nameHit(b)-nameHit(a)):l;
 function ckMatch(c){return qHit(ckHay(c),c.n)}
 function renderCocktails(el){
-  const hit=CK.filter(ckMatch);
+  const hit=nameFirst(CK.filter(ckMatch));
   const groups=[['진','gin'],['보드카','vodka'],['럼','rum'],['테킬라','tequila'],['위스키','whisky'],['브랜디·리큐르·와인 등','etc']];
   const gOf=c=>{const b=c.base[0]||'';if(b==='mezcal')return 'tequila';if(['gin','vodka','rum','tequila'].includes(b))return b;if(['bourbon','rye','scotch','irish','japanese-whisky','any-whisky'].includes(b))return 'whisky';return 'etc'};
   let html='';

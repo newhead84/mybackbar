@@ -50,8 +50,9 @@ const asofEn=s=>{const m=/(\d+)년 (\d+)월/.exec(s);return m?['January','Februa
 const num=n=>Number(n).toLocaleString('en-US');
 const CSS=`:root{--bg:#0a0807;--ink:#f5eee5;--ink-2:#c8bdb0;--ink-3:#8f8478;--line:rgba(255,236,210,.10);--amber:#f2aa4c}
 @font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable-subset.woff2) format('woff2');font-weight:45 920;font-display:swap}
+@font-face{font-family:'Pretendard JP';src:url(/fonts/PretendardJPVariable-subset.woff2) format('woff2');font-weight:45 930;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;overflow-wrap:anywhere}
-html[lang=ko] body{word-break:keep-all}html[lang=ja] body{font-family:system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI',sans-serif}
+html[lang=ko] body{word-break:keep-all}html[lang=ja] body{font-family:'Pretendard JP',Pretendard,'Hiragino Sans','Yu Gothic UI',system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:18px 20px 48px}a{color:var(--amber)}
 nav{font-size:13px;color:var(--ink-3);margin-bottom:14px}nav a{color:var(--ink-2);text-decoration:none}
 .hero{display:flex;gap:18px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px}
