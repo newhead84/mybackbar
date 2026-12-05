@@ -1542,7 +1542,7 @@ function clearLocalNotes(){notes={};gone={};saveGone();try{localStorage.setItem(
 function deleteNote(key){delete notes[key];gone[key]=Date.now();saveGone();saveNotes()}
 const SY={fb:null,user:null,ready:false,state:'',t:0,last:null,un:[],ft:0,flast:null,ferr:false};
 // 관심(★) 동기화는 처리방침 시행일부터 켠다(그 전에는 지금처럼 이 기기에만 저장)
-const FAV_SYNC_FROM='2026-12-12';
+const FAV_SYNC_FROM='2026-12-05';
 const favSyncOn=()=>new Date().toISOString().slice(0,10)>=FAV_SYNC_FROM;
 const favCanon=()=>JSON.stringify(Object.keys(favT).sort().map(k=>[k,favT[k]]));
 function clearLocalFavs(){fav.clear();favT={};saveFav();refreshActs();renderControls();renderShelves()}
