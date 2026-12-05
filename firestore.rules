@@ -44,6 +44,17 @@ service cloud.firestore {
         && request.resource.data.u == request.time;
     }
 
+    // 내 관심(★): favs/{uid} 문서 하나. 로그인한 본인만 읽고 쓰고 지운다.
+    // f 관심 시각표 {술 id: 표시한 시각(+) 또는 지운 시각(-)}, u 서버 저장 시각
+    match /favs/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['f', 'u'])
+        && request.resource.data.f is map
+        && request.resource.data.f.size() <= 3000
+        && request.resource.data.u == request.time;
+    }
+
     // 바 페이지 자료: 손님 화면이 읽으므로 누구나 읽기. 만들기·지우기는 운영자, 고치기는 운영자와 그 바 사장.
     match /bars/{slug} {
       allow read: if true;

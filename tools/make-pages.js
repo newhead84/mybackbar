@@ -29,19 +29,19 @@ const UI={
    price:'국내 병 소매가',bottle:ml=>`${ml}ml 한 병`,pnote:(asof,srcs)=>`${asof} 조사 · ${srcs} 기준.`,disc:'이 사이트는 술을 팔지 않습니다. 표시한 가격은 이 사이트의 판매 가격이 아니라 여러 판매처에서 모은 참고 정보입니다. 정확하지 않을 수 있고, 실제 가격은 판매처와 시기에 따라 다릅니다. 바에서 파는 한 잔 값은 그 바의 메뉴를 확인하세요.',noprice:'아직 믿을 만한 국내 판매가를 찾지 못했습니다.',
    go:'선반에서 보기: 비슷한 병·칵테일·내 노트',sib:'같은 증류소의 다른 병',near:'같은 지역의 다른 병',all:'위스키 전체 목록',lim:'한정판',dfx:'면세 전용',
    foot:'19세 미만 청소년에게 술을 판매·제공할 수 없습니다. 지나친 음주는 건강에 해롭습니다. 광고·협찬 없이 참고용으로 정리한 정보입니다.',
-   desc:o=>`${o.n}(${o.e}): ${o.r}, ${o.t}, ${o.abv}%. 향 ${o.nose}. 맛 ${o.pal}. 숙성 통, 병 디자인, 국내 병 소매가 범위.`,
+   desc:o=>`${o.n}(${o.e}): ${o.r}, ${o.t}, ${abvOf(o,x=>x)}. 향 ${o.nose}. 맛 ${o.pal}. 숙성 통, 병 디자인, 국내 병 소매가 범위.`,
    list:'위스키 전체 목록',listd:'위스키 백바에 진열한 위스키를 이름순으로 모았습니다. 병을 누르면 맛·숙성 통·이야기·국내 병 소매가를 볼 수 있습니다.'},
  en:{site:'Whisky Back Bar',home:'/?lang=en',title:o=>`${o.e}: tasting notes, casks and story | Whisky Back Bar`,taste:'Tasting notes',nose:'Nose',pal:'Palate',fin:'Finish',drink:'Serve',cask:'Casks',design:'Bottle design',story:'Good to know',maker:n=>`The story of ${n}`,
    price:'Retail price in Korea',bottle:ml=>`${ml}ml bottle`,pnote:(asof,srcs)=>`Surveyed ${asof}.`,disc:"This site does not sell alcohol. The prices shown are not our selling prices but reference information collected from several retailers. They may not be accurate, and actual prices vary by shop and over time. For the price of a glass at a bar, check that bar's menu.",noprice:'No reliable retail price in Korea has been found yet.',
    go:'See it on the shelf: similar bottles, cocktails, my notes',sib:'More from the same maker',near:'More from the same region',all:'All whiskies',lim:'Limited edition',dfx:'Travel retail',
    foot:'Alcohol may not be sold or served to minors. Excessive drinking is harmful to your health. Reference information with no advertising or sponsorship. The original text is Korean; this translation is for reference.',
-   desc:(o,t)=>`${o.e}: ${t(o.r)}, ${t(o.t)}, ${o.abv}%. Nose: ${t(o.nose)}. Palate: ${t(o.pal)}. Casks, bottle design and retail price range in Korea.`,
+   desc:(o,t)=>`${o.e}: ${t(o.r)}, ${t(o.t)}, ${abvOf(o,t)}. Nose: ${t(o.nose)}. Palate: ${t(o.pal)}. Casks, bottle design and retail price range in Korea.`,
    list:'All whiskies',listd:'Every whisky on the Whisky Back Bar shelf, in alphabetical order. Open a bottle for tasting notes, casks, its story and the retail price range in Korea.'},
  ja:{site:'ウイスキー・バックバー',home:'/?lang=ja',title:o=>`${o.e}：味わい・熟成樽・ストーリー | ウイスキー・バックバー`,taste:'テイスティングノート',nose:'香り',pal:'味わい',fin:'余韻',drink:'飲み方',cask:'熟成樽',design:'ボトルデザイン',story:'知っておきたい話',maker:n=>`${n}の物語`,
    price:'日本での小売価格',bottle:ml=>`${ml}ml 1本`,pnote:(asof,srcs)=>`${asof}調査 · ${srcs} 基準。最安値から掲載店の中央値までの範囲です。`,disc:'当サイトではお酒を販売していません。表示価格は当サイトの販売価格ではなく、複数の販売店から集めた参考情報です。正確でない場合があり、実際の価格は販売店や時期によって異なります。バーで提供される1杯の価格は、そのバーのメニューをご確認ください。',noprice:'日本の販売店で確認できた価格がまだありません。',
    kr:'韓国での小売価格（参考）',go:'棚で見る：似たボトル・カクテル・マイノート',sib:'同じ造り手のボトル',near:'同じ地域のボトル',all:'ウイスキー一覧',lim:'限定品',dfx:'免税店限定',
    foot:'20歳未満の飲酒は法律で禁じられています。飲みすぎは健康を害します。広告・協賛のない参考情報です。原文は韓国語で、翻訳は参考用です。',
-   desc:(o,t)=>`${o.e}：${t(o.r)}、${t(o.t)}、${o.abv}%。香り：${t(o.nose)}。味わい：${t(o.pal)}。熟成樽、ボトルデザイン、小売価格の目安。`,
+   desc:(o,t)=>`${o.e}：${t(o.r)}、${t(o.t)}、${abvOf(o,t)}。香り：${t(o.nose)}。味わい：${t(o.pal)}。熟成樽、ボトルデザイン、小売価格の目安。`,
    list:'ウイスキー一覧',listd:'ウイスキー・バックバーの棚に並ぶウイスキーをアルファベット順にまとめました。ボトルを開くと味わい・熟成樽・ストーリー・小売価格の目安を見られます。'}};
 const pre=l=>l==='ko'?'':'/'+l;                       // 주소 앞머리
 const url=(l,id)=>`${SITE}${pre(l)}/w/${id?id+'/':''}`;
@@ -66,6 +66,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;color:var(-
 .sib a{display:block;font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
 .lang{float:right;font-size:12px}.lang a{color:var(--ink-3);text-decoration:none;margin-left:8px}
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink-3)}`;
+// 도수: 숫자면 %, 글이면 본 사이트와 같은 규칙(약 ○○만 % 붙임)으로 쓰고 번역한다
+const abvOf=(o,t)=>typeof o.abv==='number'?o.abv+'%':t(o.abv+(String(o.abv).startsWith('약')?'%':''));
 const crumbs=c=>c?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:c.map((x,i)=>({'@type':'ListItem',position:i+1,name:x[0],item:x[1]}))}).replace(/</g,'\\u003c')}</script>`:'';
 const head=(l,title,desc,id,crumb)=>`<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
@@ -87,13 +89,13 @@ function priceHTML(l,o,u){const p=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[
 
 function page(l,o){const u=UI[l],t=s=>T(l,s),name=l==='ko'?o.n:o.e,d=X.distOf(o);
   const sibs=(d?B.filter(x=>x.id!==o.id&&X.distOf(x)===d):B.filter(x=>x.id!==o.id&&x.r===o.r)).slice(0,8);
-  const tags=[t(o.t),t(o.r),o.abv+'%',t(o.age)].concat(X.LIM[o.id]?[u.lim]:[],X.DFX.has(o.id)?[u.dfx]:[]).filter(Boolean);
+  const tags=[t(o.t),t(o.r),abvOf(o,t),t(o.age)].concat(X.LIM[o.id]?[u.lim]:[],X.DFX.has(o.id)?[u.dfx]:[]).filter(Boolean);
   const pk=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[o.id]:null;
   const dko=l==='ko'?u.desc(o)+(pk?` 참고 가격 ${X.won(pk[0])}~${X.won(pk[1])} 원(판매 가격 아님).`:''):'';
   return head(l,u.title(o),l==='ko'?dko:u.desc(o,t),o.id,[[u.site,SITE+u.home],[u.all,url(l,'')],[name,url(l,o.id)]])+`
 <nav>${langs(l,o.id)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/w/">${u.all}</a> › ${esc(name)}</nav>
 <div class="hero"><img src="/bottles/${o.id}.webp" alt="${esc(name)}" height="200" loading="eager">
-<div><h1>${esc(name)}</h1><p class="en">${esc(l==='ko'?o.e:o.n)}</p><ul class="meta">${tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+<div><h1>${esc(name)}</h1>${l==='ko'?`<p class="en">${esc(o.e)}</p>`:''}<ul class="meta">${tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
 <h2>${u.taste}</h2><dl><dt>${u.nose}</dt><dd>${esc(t(o.nose))}</dd><dt>${u.pal}</dt><dd>${esc(t(o.pal))}</dd><dt>${u.fin}</dt><dd>${esc(t(o.fin))}</dd><dt>${u.drink}</dt><dd>${esc(t(o.drink))}</dd></dl>
 <h2>${u.cask}</h2><p>${esc(t(o.cask))}</p>
 <h2>${u.design}</h2><p>${esc(t(o.design))}</p>
