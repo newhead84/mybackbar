@@ -130,9 +130,9 @@ const RU={ko:{name:'읽을거리',listd:'위스키를 고를 때 자주 만나�
 const rurl=(l,slug)=>`${SITE}${pre(l)}/read/${slug?slug+'/':''}`;
 const rlangs=(l,slug)=>`<span class="lang">${['ko','en','ja'].filter(x=>x!==l).map(x=>`<a href="${pre(x)}/read/${slug?slug+'/':''}" hreflang="${x}">${x.toUpperCase()}</a>`).join('')}</span>`;
 // 표지 사진 출처(자료 폴더 '사진 픽사베이 2026-12-06/출처.md'). 표지를 바꾸면 같이 고친다.
-const COVBY={'sherry-cask':'Pexels','order-at-bar':'Michelle-Maria',peat:'bernswaelz',types:'Hans','japanese-whisky':'saxonrider','highball-mizuwari':'miguelbarrera3',glossary:'Broesis','how-whisky-is-made':'eitamasui','how-to-drink':'StockSnap'};
+const COVBY={glen:'Scozzy','sherry-cask':'Pexels','order-at-bar':'Michelle-Maria',peat:'bernswaelz',types:'Hans','japanese-whisky':'saxonrider','highball-mizuwari':'miguelbarrera3',glossary:'Broesis','how-whisky-is-made':'eitamasui','how-to-drink':'StockSnap'};
 // 읽을거리 묶음(목록·'이어서 읽기' 순서). 새 글은 꼭 한 묶음에 넣는다.
-const RG=[['start',['처음 읽기','Start here','はじめに'],['glossary','how-whisky-is-made','types','label']],['taste',['맛과 통','Taste and casks','味と樽'],['sherry-cask','peat']],['bar',['바에서','At the bar','バーで'],['order-at-bar','how-to-drink','highball-mizuwari']],['japan',['일본 위스키','Japanese whisky','日本のウイスキー'],['japanese-whisky']]];
+const RG=[['start',['처음 읽기','Start here','はじめに'],['glossary','how-whisky-is-made','types','label']],['taste',['맛과 통','Taste and casks','味と樽'],['sherry-cask','peat']],['bar',['바에서','At the bar','バーで'],['order-at-bar','how-to-drink','highball-mizuwari']],['japan',['일본 위스키','Japanese whisky','日本のウイスキー'],['japanese-whisky']],['place',['증류소와 지역','Distilleries and regions','蒸溜所と産地'],['glen']]];
 {const all=RG.flatMap(g=>g[2]);for(const a of READS)if(!all.includes(a.slug))throw new Error('묶음에 없는 글: '+a.slug);for(const x of all)if(!READS.find(a=>a.slug===x))throw new Error('없는 글: '+x)}
 const rgOf=slug=>RG.find(g=>g[2].includes(slug));
 const NEXT1={'how-to-drink':'highball-mizuwari'};   // 글 안에서 '따로 정리한 글'이라고 가리킨 글을 맨 앞에
