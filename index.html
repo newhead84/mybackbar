@@ -419,6 +419,7 @@ header.top .lede,header.top .stats{display:none}
 .mn-del{justify-self:start;background:none;border:0;padding:6px 0;color:var(--ink-3);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .sec p.mn-tip{margin-top:8px;font-size:12.5px;color:var(--ink-3)}
 .nsort{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ckfam{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.ckfam small{color:var(--ink-3);margin-left:2px}.ckfam-d{color:var(--ink-2);font-size:13px;margin:4px 0 8px;word-break:keep-all}button.ckf-l{cursor:pointer;color:var(--ink)}
 .nlist{display:grid;gap:8px;margin-top:12px}
 .nsort.nkind+.nsort{margin-top:8px}.pills.nsum{margin-top:0}
 .nrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);cursor:pointer}
@@ -1390,7 +1391,7 @@ const PDISC=()=>LANG==='ja'?'<p class="price-disc" data-noi18n>当サイトで�
 function priceText(o){const p=priceOf(o);if(!p)return '';const lo=won(p[0]),hi=won(p[1]);return lo===hi?`약 ${lo} 원`:`약 ${lo}~${hi} 원`}
 // 실제 바처럼 병 높이를 조금씩 다르게(모양 기준)
 const SH_K = {std:1, tall:1.07, round:.94, square:.97, tri:1, flask:.9, block:.8, deca:.92, jug:.9};
-const state={style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,noteOnly:false,band:'all',fam:''};
+const state={ckf:'',style:'all',nat:'all',flav:new Set(),q:'',favOnly:false,noteOnly:false,band:'all',fam:''};
 // 내 관심(★)·비교 목록: 이 기기 브라우저에만 저장
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const valid=a=>a.filter(id=>B.some(o=>o.id===id));
@@ -1999,14 +2000,30 @@ const NMH=new Map();
 function nameHit(o){const P=qPlan();if(P.m!=='full')return 0;let n=NMH.get(o);if(n==null){n=norm([o.n,o.e,o.aka||'',spellEx(o.n)].join(' '));NMH.set(o,n)}return P.a.some(x=>typeof x==='string'&&n.includes(x))?1:0}
 const nameFirst=l=>state.q?l.slice().sort((a,b)=>nameHit(b)-nameHit(a)):l;
 function ckMatch(c){return qHit(ckHay(c),c.n)}
+// 칵테일 가족(서적 벤치마킹 1순위, 2026-12-06): 만드는 틀이 같은 칵테일끼리 묶는다. 칵테일마다 한 가족에만 들어간다(새 칵테일을 넣으면 여기에도).
+// MOON 확인 전이라 CKFAM_ON=false(화면에 안 보임). 확인 뒤 true로.
+const CKFAM_ON=false;
+const CKFAM=[
+ {id:'oldfashioned',n:'올드 패션드 계열',d:'술에 설탕·비터스나 리큐르를 더해 짧고 진하게 마십니다.',ids:['old-fashioned','sazerac','mint-julep','godfather','rusty-nail','french-connection','black-russian','stinger','angel-face']},
+ {id:'martini',n:'마티니·맨해튼 계열',d:'술에 베르무트 같은 향 와인을 섞어 저어 만듭니다. 네그로니도 여기에 듭니다.',ids:['dry-martini','dirty-martini','vesper','manhattan','rob-roy','martinez','hanky-panky','bamboo','vieux-carre','negroni','boulevardier','white-negroni']},
+ {id:'sour',n:'사워 계열',d:'술에 레몬·라임 같은 신맛과 단맛을 맞춰 흔들어 만듭니다.',ids:['whiskey-sour','new-york-sour','gold-rush','penicillin','daiquiri','hemingway-special','gimlet','tommys-margarita','bees-knees','clover-club','pisco-sour','amaretto-sour','midori-sour','gin-basil-smash','bramble','caipirinha','paper-plane','last-word','naked-and-famous','aviation']},
+ {id:'sidecar',n:'사이드카·코스모 계열',d:'신맛에 오렌지나 과일 리큐르로 단맛을 더합니다. 마가리타, 코스모폴리탄이 대표적입니다.',ids:['sidecar','margarita','cosmopolitan','white-lady','between-the-sheets','corpse-reviver-2','french-martini','lychee-martini']},
+ {id:'highball',n:'하이볼·롱 드링크 계열',d:'술에 탄산수나 주스를 더해 긴 잔에 길게 마십니다.',ids:['whisky-highball','gin-tonic','tom-collins','gin-fizz','ramos-gin-fizz','mojito','cuba-libre','moscow-mule','dark-n-stormy','paloma','americano','screwdriver','tequila-sunrise','sea-breeze','sex-on-the-beach','harvey-wallbanger','fuzzy-navel','cassis-orange','garibaldi','bloody-mary','long-island-iced-tea','amf','blue-lagoon','donghae']},
+ {id:'cream',n:'크림·커피 계열',d:'크림, 우유, 커피로 부드럽고 달게 만듭니다.',ids:['white-russian','brandy-alexander','grasshopper','kahlua-milk','espresso-martini','irish-coffee','b-52']},
+ {id:'wine',n:'와인·스프리츠 계열',d:'스파클링 와인이나 와인을 바탕으로 가볍게 만듭니다.',ids:['aperol-spritz','french-75','mimosa','bellini','kir','champagne-cocktail']},
+ {id:'tiki',n:'티키·트로피컬 계열',d:'럼과 열대 과일 주스, 시럽을 겹겹이 써서 화려하게 만듭니다.',ids:['mai-tai','pina-colada','zombie','jungle-bird','singapore-sling','blue-hawaii','june-bug','mary-pickford']}];
+const ckFamOf=id=>CKFAM.find(f=>f.ids.includes(id));
+function ckFamSec(c){if(!CKFAM_ON)return '';const f=ckFamOf(c.id);if(!f)return '';const l=f.ids.filter(i=>i!==c.id).map(i=>CK.find(x=>x.id===i)).filter(Boolean);
+  return `<div class="sec"><h3>Family <span>같은 가족</span></h3><p><b>${esc(f.n)}</b>: ${esc(f.d)}</p>${l.length?`<div class="ingr">${l.map(x=>`<button class="pill ckf-l" data-ck="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}</div>`}
 function renderCocktails(el){
-  const hit=nameFirst(CK.filter(ckMatch));
+  const hit0=nameFirst(CK.filter(ckMatch));const fam=CKFAM_ON&&state.ckf?CKFAM.find(f=>f.id===state.ckf)||null:null;const hit=fam?hit0.filter(c=>fam.ids.includes(c.id)):hit0;
+  const famChips=CKFAM_ON?`<div class="ckfam" role="group" aria-label="칵테일 가족"><button class="chip" data-ckf="" aria-pressed="${!fam}">모든 가족</button>${CKFAM.map(f=>{const n=hit0.filter(c=>f.ids.includes(c.id)).length;return n?`<button class="chip" data-ckf="${f.id}" aria-pressed="${!!fam&&fam.id===f.id}">${esc(f.n)} <small>${n}</small></button>`:''}).join('')}</div>${fam?`<p class="ckfam-d">${esc(fam.d)}</p>`:''}`:'';
   const groups=[['진','gin'],['보드카','vodka'],['럼','rum'],['테킬라','tequila'],['위스키','whisky'],['브랜디·리큐르·와인 등','etc']];
   const gOf=c=>{const b=c.base[0]||'';if(b==='mezcal')return 'tequila';if(['gin','vodka','rum','tequila'].includes(b))return b;if(['bourbon','rye','scotch','irish','japanese-whisky','any-whisky'].includes(b))return 'whisky';return 'etc'};
   let html='';
   for(const [gn,gid] of groups){const l=hit.filter(c=>gOf(c)===gid);if(!l.length)continue;
     html+=`<div class="ck-group"><h3 class="ck-gh">${gn} 베이스 <span>${l.length}</span></h3><div class="ckgrid">${l.map(c=>`<button class="ck" data-ck="${c.id}">${notes['c:'+c.id]?NMK:''}${ckPic(c)}${BAR&&BAR.pick.has(c.id)?'<span class="ck-pickb">바 추천</span>':''}<b>${esc(c.n)}</b><small>${esc(c.e)}</small><span class="ck-taste">${esc(c.taste)}</span><span class="ck-meta">${esc(c.base.map(b=>BASE_KO[b]||b).join('·'))} · ${esc(ckAbv(c))}${glassOf(c.id)?' · '+esc(glassTxt(glassOf(c.id))):''}</span></button>`).join('')}</div></div>`}
-  el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
+  el.innerHTML=`<section class="style" id="s-cocktails" aria-label="칵테일"><div class="style-head"><div class="style-no">${String(STYLES.length+1).padStart(2,'0')}</div><div class="style-en">Cocktails</div><h2>칵테일</h2><p>바에서 자주 주문하는 칵테일입니다. 누르면 들어가는 재료와 이 선반에서 쓰는 병이 나옵니다.</p></div>${famChips}${qFixHTML()}${html||emptyBox('찾는 칵테일이 없습니다.')}</section>`;
   document.getElementById('count').textContent=`${hit.length} / ${CK.length}`;
 }
 function openCocktail(id,push){statHit(id);
@@ -2022,6 +2039,7 @@ function openCocktail(id,push){statHit(id);
     <div class="d-key"><b>${esc(c.taste)}</b><span>${esc(c.method)} · ${esc(c.glass)}</span></div>
     <div class="sec"><h3>Ingredients <span>들어가는 것</span></h3><div class="ingr">${c.ing.map(i=>`<span class="pill">${esc(i)}</span>`).join('')}</div>${ckAllergy(c).length?`<p class="alg">알레르기 주의 재료: ${esc(ckAllergy(c).join(', '))}. 바에서 쓰는 재료와 제품을 확인하세요.</p>`:''}</div>
     <div class="sec"><h3>Story <span>알아 두면 좋은 이야기</span></h3><p>${esc(c.fact)}</p></div>
+    ${ckFamSec(c)}
     ${orderSec(c,true)}
     ${noteSec('c:'+c.id)}
     ${show.length?`<div class="sec"><h3>Bottles <span>이 선반에서 쓰는 병</span></h3>${roleSec(c,show)}</div>`:''}
@@ -2269,6 +2287,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-kreload]')){MK.uid=null;MK.items=null;MK.msg='';mkPaint();return}
   const kl=e.target.closest('[data-kleave]'); if(kl){mkLeave(kl.dataset.kleave);return}
   if(e.target.closest('[data-nimport]')){document.getElementById('nfile')?.click();return}
+  const ckf=e.target.closest('[data-ckf]'); if(ckf){state.ckf=ckf.dataset.ckf;renderShelves();return}
   const ck=e.target.closest('[data-ck]'); if(ck){openCocktail(ck.dataset.ck);return}
   const vw=e.target.closest('[data-view]'); if(vw){const v=vw.dataset.view;state.style=v==='whisky'?(viewOf(state.style)==='whisky'?state.style:'all'):v;fitFiltersToView();renderControls();renderShelves();try{sessionStorage.setItem('bb-style',state.style)}catch(_){};toListTop();return}
   const t=e.target.closest('[data-style]'); if(t){state.style=t.dataset.style;fitFiltersToView();renderControls();renderShelves();try{sessionStorage.setItem('bb-style',state.style)}catch(_){};toListTop();return}
