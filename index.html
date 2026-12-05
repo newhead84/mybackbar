@@ -604,10 +604,18 @@ header.top .langs{padding:2px;border:1px solid var(--line-2);border-radius:999px
 .acct.out .av{background:none;border:1.5px dashed var(--ink-3)}
 .acct:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @media (max-width:360px){.acct.has-n .acct-t{display:none}}
+.acct.fv{padding:0 10px;gap:4px;border-color:var(--line-2);background:var(--bg-2);color:var(--ink-2)}
+.acct.fv i{font-style:normal;color:var(--ink-3)}.acct.fv b{color:var(--ink-2)}
+.acct.fv.has{border-color:rgba(242,170,76,.55);background:var(--amber-soft)}.acct.fv.has i,.acct.fv.has b{color:var(--amber)}
+.fgrp{margin:20px 0 0;font:600 11px var(--f-latin);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}.fgrp span{font:700 13.5px var(--f-body);letter-spacing:0;color:var(--ink);margin-left:6px}
+.frow{display:flex;gap:6px;align-items:stretch}.frow .nrow{flex:1;min-width:0}
+.fcmp{flex:none;min-width:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);font:600 12px var(--f-body);cursor:pointer}
+.fcmp[aria-pressed="true"]{border-color:rgba(242,170,76,.55);background:var(--amber-soft);color:var(--amber)}.fcmp:disabled{opacity:.4;cursor:default}
 @media (min-width:1024px){header.top .topbar{position:fixed;top:12px;right:18px;z-index:40;padding:4px;border-radius:999px;background:rgba(10,8,7,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}main#shelves{padding-top:34px}}
 header.top .langs button{min-height:22px;padding:0 7px}
 /* 오른쪽 위 언어·계정 단추 자리만큼 비움(넘치는 글은 잘림). 넓은 화면은 단추가 따로 떠 있어 비우지 않는다 */
 header.top .eyebrow{max-width:calc(100% - 196px);white-space:nowrap;overflow:hidden}
+@media (max-width:1023px){header.top .eyebrow .eb-t{display:none}}
 @media (min-width:1024px){header.top .eyebrow{max-width:none}}
 @media (max-width:400px),(min-width:1024px){.eb-x{display:none}}
 /* 좁은 휴대폰: 로고가 들어간 만큼 글자 사이를 좁혀 'BACK BAR'가 잘리지 않게 */
@@ -715,7 +723,7 @@ if(document.documentElement.classList.contains('agegate'))y.focus()})();</script
 <aside class="side" id="side">
 <div class="wrap side-head">
   <header class="top">
-    <div class="eyebrow">Back Bar<span class="eb-x"> · Whisky Selection</span></div>
+    <div class="eyebrow"><span class="eb-t">Back Bar<span class="eb-x"> · Whisky Selection</span></span></div>
     <h1>오늘은 어떤 <em>결</em>의 위스키를 마실까요</h1>
     <p class="lede">스모키, 셰리, 달콤함, 가벼움. 원하는 맛을 고르면 선반에서 그 병들만 남습니다. 병을 누르면 도수와 숙성 통, 국내 병 소매가, 맛이 비슷한 병이 나옵니다.</p>
     <div class="stats" id="stats"></div>
@@ -1392,7 +1400,7 @@ function cleanFav(v){const o={};if(v&&typeof v==='object'&&!Array.isArray(v))for
 let favT=(()=>{try{return cleanFav(JSON.parse(localStorage.getItem('bb-fav-t')))}catch(_){return {}}})();
 for(const id of fav)if(!(favT[id]>0))favT[id]=favT[id]?Date.now():1;
 for(const id in favT)if(favT[id]>0&&!fav.has(id))favT[id]=-Date.now();
-function saveFav(){store.set('bb-fav',[...fav]);try{localStorage.setItem('bb-fav-t',JSON.stringify(favT))}catch(_){}}
+function saveFav(){store.set('bb-fav',[...fav]);try{localStorage.setItem('bb-fav-t',JSON.stringify(favT))}catch(_){};renderFavBtn()}
 let cmp=valid(store.get('bb-cmp',[])).slice(0,3);
 const CMP_MAX=3;
 // 바 전용 페이지(?bar=)일 때만 채워짐
@@ -1589,6 +1597,29 @@ function openNotes(push){
       <p class="nmsg" id="nmsg" role="status">${esc(noteMsg)}</p></div>
     <p class="foot">불러온 노트는 지금 노트와 합칩니다. 같은 병에 두 기록이 있으면 더 나중에 고친 쪽을 남깁니다.</p>
   </div>`,'#notes',push);noteMsg='';syncLoad().catch(()=>{});
+}
+// 오른쪽 위 ★ 관심 목록(#fav). 바 화면에서도 전체 목록에서 찾고, 이 바 메뉴에 없는 병은 흐리게 둔다
+let favSort='t';
+function favItems(){const all=typeof FULL_B!=='undefined'?FULL_B:B;return [...fav].map(id=>{const o=all.find(x=>x.id===id);return o?{id,o,t:favT[id]>0?favT[id]:0,here:B.includes(o)}:null}).filter(Boolean)}
+function renderFavBtn(){const b=document.getElementById('favbtn');if(!b)return;let n=0;try{n=favItems().length}catch(_){n=fav.size}
+  b.classList.toggle('has',n>0);b.innerHTML=`<i aria-hidden="true">★</i><b>${n}</b>`;b.setAttribute('aria-label','내 관심 '+n+'병')}
+function openFavs(push){
+  const all=favItems();const ws=all.filter(x=>!isSpirit(x.o)),ss=all.filter(x=>isSpirit(x.o));
+  const srt=favSort==='n'?(a,b)=>a.o.n.localeCompare(b.o.n,'ko'):(a,b)=>b.t-a.t;ws.sort(srt);ss.sort(srt);
+  const abv=o=>typeof o.abv==='number'?o.abv+'%':String(o.abv||'')+(String(o.abv).startsWith('약')?'%':'');
+  const pic=o=>{const p=PH[o.id];return p?`<img src="${p.f}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">`:''};
+  const rowIn=x=>`<span class="nr-img">${pic(x.o)}</span><span class="nr-t"><b>${esc(x.o.n)}</b><span class="nr-s">${esc(String(x.o.r||'').split(' · ').slice(0,2).join(' · '))}${x.o.abv!=null&&x.o.abv!==''?' · '+esc(abv(x.o)):''}</span></span>`;
+  const row=x=>x.here?`<div class="frow"><button class="nrow" data-open="${x.id}">${rowIn(x)}</button><button class="fcmp" data-cmp="${x.id}" aria-pressed="${cmp.includes(x.id)}" aria-label="${esc(x.o.n)} 비교에 담기"${!cmp.includes(x.id)&&cmp.length>=CMP_MAX?' disabled':''}>비교</button></div>`:`<div class="frow"><div class="nrow nr-off">${rowIn(x)}<span class="nr-x">이 바 메뉴에 없음</span></div></div>`;
+  const grp=(l,en,ko)=>l.length?`<h3 class="fgrp">${en} <span>${ko}</span></h3><div class="nlist">${l.map(row).join('')}</div>`:'';
+  const inBar=all.filter(x=>x.here);const wk=ws.some(x=>x.here),sk=ss.some(x=>x.here);
+  openSheet(`<div class="sheet-in">${CLOSE_BTN}
+    <div><div class="d-kicker">Favorites</div><h2 id="d-name">내 관심</h2><div class="d-en">${all.length?`위스키 ${ws.length}병 · 칵테일 술 ${ss.length}병`:'아직 담은 병이 없습니다'}</div></div>
+    ${all.length?`<div class="nsort" role="group" aria-label="정렬"><button class="chip" data-fsort="t" aria-pressed="${favSort==='t'}">최근 담은 순</button><button class="chip" data-fsort="n" aria-pressed="${favSort==='n'}">이름순</button></div>
+    ${grp(ws,'Whisky','위스키')}${grp(ss,'Spirits','칵테일 술')}
+    <div class="sec"><h3>Next <span>이어서 보기</span></h3><div class="acts">${wk?'<button class="act" data-favshelf="w">선반에서 관심 위스키만 보기</button>':''}${sk?'<button class="act" data-favshelf="s">선반에서 관심 칵테일 술만 보기</button>':''}<button class="act" data-favcmp ${cmp.length>=2?'':'disabled'}>고른 병 비교하기 (${cmp.length}/${CMP_MAX})</button></div>
+    <p class="foot">병 옆 '비교'로 최대 ${CMP_MAX}병까지 골라 나란히 볼 수 있습니다.</p></div>`:`<p class="nempty">병을 열고 '★ 관심'을 누르면 여기에 모입니다. 마셔 보고 싶은 병, 다시 찾고 싶은 병을 담아 두세요.</p>`}
+    <p class="foot">관심 병은 이 기기에 저장되고, 내 노트에서 구글로 로그인하면 다른 기기와 함께 맞춰집니다.</p>
+  </div>`,'#fav',push);
 }
 function mergeNotes(inc){inc=cleanNotes(inc);let n=0;for(const [k,v] of Object.entries(inc)){if(gone[k]>=v.u)continue;if(!notes[k]||v.u>notes[k].u){notes[k]=v;n++}}saveNotes();return n}
 function nmsg(t){const el=document.getElementById('nmsg');if(el)el.textContent=t}
@@ -2196,18 +2227,22 @@ function closeDetail(fromHash){
 }
 function toListTop(){const top=matchMedia('(min-width:1024px)').matches?0:document.getElementById('bar-anchor').getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 let routed=null;
-function isSheetHash(h){return h.startsWith('#b-')||h.startsWith('#c-')||h==='#cmp'||h==='#notes'||h==='#quiz'||h==='#flight'||h==='#map'||h==='#dash'||h==='#req'}
+function isSheetHash(h){return h.startsWith('#b-')||h.startsWith('#c-')||h==='#cmp'||h==='#notes'||h==='#fav'||h==='#quiz'||h==='#flight'||h==='#map'||h==='#dash'||h==='#req'}
 // 상세 주소로 바로 들어온 경우: 아래에 목록 기록을 깔아 두어 뒤로가기가 페이지를 떠나지 않고 시트를 닫게 한다
 if(isSheetHash(location.hash)&&!(history.state&&history.state.bb)){try{const h=location.hash;history.replaceState(null,'',location.pathname+location.search);history.pushState({bb:1},'',h)}catch(_){}}
 function route(){
   const sheetOn=document.getElementById('sheet').classList.contains('on');
   if(location.hash===routed&&(sheetOn||!location.hash))return; routed=location.hash;
   const h=location.hash;
-  const h2=h; if(h2.startsWith('#b-')) openDetail(h.slice(3),false); else if(h.startsWith('#c-')) openCocktail(h.slice(3),false); else if(h==='#cmp') openCompare(false); else if(h==='#notes') openNotes(false); else if(h==='#quiz') openQuiz(false); else if(h==='#flight') openFlights(false); else if(h==='#map') openMap(false); else if(h==='#dash') openDash(false); else if(h==='#req') openReq(null,false); else closeDetail(true);
+  const h2=h; if(h2.startsWith('#b-')) openDetail(h.slice(3),false); else if(h.startsWith('#c-')) openCocktail(h.slice(3),false); else if(h==='#cmp') openCompare(false); else if(h==='#notes') openNotes(false); else if(h==='#fav') openFavs(false); else if(h==='#quiz') openQuiz(false); else if(h==='#flight') openFlights(false); else if(h==='#map') openMap(false); else if(h==='#dash') openDash(false); else if(h==='#req') openReq(null,false); else closeDetail(true);
 }
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-notes]')){openNotes();return}
+  if(e.target.closest('[data-favlist]')){openFavs();return}
+  const fso=e.target.closest('[data-fsort]'); if(fso){favSort=fso.dataset.fsort;openFavs(false);return}
+  const fsh=e.target.closest('[data-favshelf]'); if(fsh){state.style=fsh.dataset.favshelf==='s'?'spirits':'all';state.favOnly=true;fitFiltersToView();closeDetail();renderControls();renderShelves();try{sessionStorage.setItem('bb-style',state.style)}catch(_){};toListTop();return}
+  if(e.target.closest('[data-favcmp]')){if(cmp.length>=2)openCompare();return}
   const rq=e.target.closest('[data-req]');if(rq){openReq({k:'fix',id:rq.dataset.req.slice(2),c:rq.dataset.req[0]});return}
   if(e.target.closest('[data-reqadd]')){openReq({k:'add',q:state.q});return}
   const rk=e.target.closest('[data-rk]');if(rk){document.querySelectorAll('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',x===rk));return}
@@ -2244,7 +2279,7 @@ document.addEventListener('click',e=>{
   const fo=e.target.closest('[data-favonly]'); if(fo){state.favOnly=!state.favOnly;renderControls();renderShelves();return}
   const ft=e.target.closest('#ftoggle'); if(ft){const box=document.getElementById('chipbox');const open=box.classList.toggle('open');ft.setAttribute('aria-expanded',open);return}
   const fv=e.target.closest('[data-fav]'); if(fv){toggleFav(fv.dataset.fav);return}
-  const cm=e.target.closest('[data-cmp]'); if(cm){toggleCmp(cm.dataset.cmp);return}
+  const cm=e.target.closest('[data-cmp]'); if(cm){toggleCmp(cm.dataset.cmp);if(location.hash==='#fav')openFavs(false);return}
   const cx=e.target.closest('[data-cmpx]'); if(cx){toggleCmp(cx.dataset.cmpx);if(location.hash==='#cmp')openCompare(false);return}
   const sq=e.target.closest('[data-sq]'); if(sq){const qi=document.getElementById('q');qi.value=sq.dataset.sq;qi.dispatchEvent(new Event('input'));return}
   if(e.target.closest('[data-reset]')){resetFilters();return}
@@ -2664,7 +2699,7 @@ function applyBar(b){
   NATIONS.splice(0,NATIONS.length,...nationsFor(false));SP_NATIONS.splice(0,SP_NATIONS.length,...nationsFor(true));
   BAR={name:String(b.name||'바'),pick:new Set(b.pick||[]),out:new Set(b.soldout||[]),fresh:new Set(b.new||[]),glass:b.glass&&typeof b.glass==='object'?b.glass:{}};
   document.documentElement.classList.add('barmode');document.title=BAR.name+' · 백바';
-  const top=document.querySelector('header.top');top.querySelector('.eyebrow').textContent='Back Bar · '+(b.area||'');top.querySelector('h1').textContent=BAR.name;top.querySelector('.lede').textContent=b.intro||'';top.querySelectorAll('.eyebrow,h1,.lede').forEach(x=>x.setAttribute('data-noi18n',''));
+  const top=document.querySelector('header.top');top.querySelector('.eyebrow').innerHTML='<span class="eb-t">'+esc('Back Bar · '+(b.area||''))+'</span>';top.querySelector('h1').textContent=BAR.name;top.querySelector('.lede').textContent=b.intro||'';top.querySelectorAll('.eyebrow,h1,.lede').forEach(x=>x.setAttribute('data-noi18n',''));
   if(b.notice){const f=document.createElement('div');f.className='barflag';f.setAttribute('data-noi18n','');f.textContent=b.notice;top.querySelector('.lede').after(f)}
   if(b.event){const e=document.createElement('div');e.className='barevent';e.innerHTML='<b>알림</b>';const ev=document.createElement('span');ev.setAttribute('data-noi18n','');ev.textContent=String(b.event);e.append(ev);(top.querySelector('.barflag')||top.querySelector('.lede')).after(e)}
   const cta=document.createElement('div');cta.className='barcta';cta.innerHTML='<p><b>오늘 마신 잔을 기록해 두세요.</b> 병을 눌러 별점이나 메모를 남기면 장소에 이 바 이름이 들어갑니다. 구글로 로그인해 두면 나중에 다른 기기에서도 볼 수 있고, 노트는 나만 봅니다.</p><button class="act go" data-notes>내 노트</button>';
@@ -2715,7 +2750,7 @@ function i18nStart(){if(LANG==='ko')return Promise.resolve();document.documentEl
     .catch(()=>{document.documentElement.lang='ko'})}
 function langHTML(short){const full={ko:'한국어',en:'English',ja:'日本語'};return `<div class="langs" data-noi18n role="group" aria-label="Language · 언어 · 言語">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}" lang="${k}" title="${full[k]}">${short?k.toUpperCase():v}</button>`).join('')}</div>`}
 const LANGNOTE={en:'Korean is the original text. Translations are for reference.',ja:'原文は韓国語です。翻訳は参考用です。'};
-document.querySelector('header.top').insertAdjacentHTML('afterbegin',`<div class="topbar">${langHTML(1)}<button type="button" class="acct out" id="acct" data-notes></button></div>`);renderNoteBtn();
+document.querySelector('header.top').insertAdjacentHTML('afterbegin',`<div class="topbar">${langHTML(1)}<button type="button" class="acct fv" id="favbtn" data-favlist></button><button type="button" class="acct out" id="acct" data-notes></button></div>`);renderNoteBtn();renderFavBtn();
 document.querySelector('#agegate .box').insertAdjacentHTML('beforeend',langHTML());
 function setLang(l){if(!LANGS[l]||l===LANG)return;try{localStorage.setItem('bb-lang',l)}catch(_){}const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.href)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
