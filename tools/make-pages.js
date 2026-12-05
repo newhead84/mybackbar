@@ -19,12 +19,16 @@ const block=(from,to)=>{const i=src.indexOf(from);if(i<0)throw new Error('없음
 const code=[block('const B = [','\n];'),one('SP'),one('CK'),one('PRICE'),one('PRICE_ASOF'),one('JPY_ASOF'),one('JPY'),one('USD_ASOF'),one('USD'),one('DF'),one('LIM'),one('DISC'),one('DFX'),
   block('const DIST={','}};'),one('distOf'),'function won(v)'+block('function won(v)','\n').slice('function won(v)'.length),one('yen'),
   'const I18N={d:null,pat:[],names:new Map(),cache:new Map()},HAN=/[가-힣]/;',block('function splitTop','\n  return null}'),
-  one('RD'),one('relRead'),one('relRead2'),one('relReads'),
-  'globalThis.X={B,SP,CK,PRICE,PRICE_ASOF,JPY_ASOF,JPY,USD_ASOF,USD,DF,LIM,DISC,DFX,DIST,distOf,won,yen,I18N,trS,relReads};'].join('\n');
+  one('PH'),one('RD'),one('relRead'),one('relRead2'),one('relReads'),
+  'globalThis.X={B,SP,CK,PRICE,PRICE_ASOF,JPY_ASOF,JPY,USD_ASOF,USD,DF,LIM,DISC,DFX,DIST,distOf,won,yen,I18N,trS,relReads,PH};'].join('\n');
 const ctx={};vm.createContext(ctx);vm.runInContext(code,ctx);const X=ctx.X;
 const B=X.B;if(B.length<300)throw new Error('병 수가 이상함: '+B.length);
 {const ids=new Set(B.map(o=>o.id)),cks=new Set(X.CK.map(c=>c.id));for(const a of READS){for(const id of (a.picks||[]).map(p=>p[0]).concat(a.also||[]))if(!ids.has(id))throw new Error(`글 ${a.slug}에 없는 병: ${id}`);for(const c of a.cocktails||[])if(!cks.has(c))throw new Error(`글 ${a.slug}에 없는 칵테일: ${c}`)}}
 
+// 병 그림 주소: 앱과 같이 PH의 파일을 쓴다(한정판은 원래 병 그림을 같이 쓰는 경우가 있음)
+const bimg=id=>'/'+((X.PH[id]&&X.PH[id].f)||'bottles/'+id+'.webp');
+// 병 공유 그림: tools/make-og.js가 만든 og/w/{id}.jpg가 있으면 그것, 없으면 사이트 공유 그림
+const ogImg=id=>fs.existsSync(path.join(root,'og','w',id+'.jpg'))?SITE+'/og/w/'+id+'.jpg':SITE+'/og.jpg';
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dict={};for(const l of ['en','ja'])dict[l]=JSON.parse(fs.readFileSync(path.join(root,'i18n',l+'.json'),'utf8'));
 const miss={en:new Set(),ja:new Set()};
@@ -175,10 +179,10 @@ function rmin(l,a){const i=LI[l],txt=[a.d[i]].concat(...a.s.map(s=>[s.h[i]].conc
 function readPage(l,a){const u=UI[l],r=RU[l],i=LI[l],byId=Object.fromEntries(B.map(o=>[o.id,o]));
   const ld=`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:a.t[i],description:a.d[i],inLanguage:l,datePublished:a.date,dateModified:a.date,mainEntityOfPage:rurl(l,a.slug),image:SITE+cover(a.slug),author:{'@type':'Organization',name:u.site,url:SITE+'/'},publisher:{'@type':'Organization',name:u.site,url:SITE+'/'}}).replace(/</g,'\\u003c')}</script>`;
   const mid=Math.ceil(a.s.length/2),figIds=a.picks.slice(0,4).map(p=>p[0]);
-  const fig=`<figure class="fig"><div>${figIds.map(id=>{const o=byId[id];if(!o)throw new Error('글에 없는 병: '+id);return `<img src="/bottles/${id}.webp" alt="${esc(l==='ko'?o.n:o.e)}" height="130" loading="lazy">`}).join('')}</div><figcaption class="cap">${r.fig}</figcaption></figure>`;
+  const fig=`<figure class="fig"><div>${figIds.map(id=>{const o=byId[id];if(!o)throw new Error('글에 없는 병: '+id);return `<img src="${bimg(id)}" alt="${esc(l==='ko'?o.n:o.e)}" height="130" loading="lazy">`}).join('')}</div><figcaption class="cap">${r.fig}</figcaption></figure>`;
   const secs=a.s.map((s,k)=>(k===mid?fig:'')+`<h2 id="s${k+1}">${esc(s.h[i])}</h2>${s.box?`<div class="box"><dl>${s.box.map(b=>`<dt>${esc(b[0][i])}</dt><dd>${esc(b[1][i])}</dd>`).join('')}</dl></div>`:''}${(s.p||[]).map(p=>`<p>${esc(p[i])}</p>`).join('')}`).join('\n');
   const toc=`<nav class="toc"><b>${r.toc}</b><ol>${a.s.map((s,k)=>`<li><a href="#s${k+1}">${esc(s.h[i])}</a></li>`).join('')}<li><a href="#pick">${r.shelf}</a></li></ol></nav>`;
-  const picks=a.picks.map(([id,n])=>{const o=byId[id];if(!o)throw new Error('글에 없는 병: '+id);const nm=l==='ko'?o.n:o.e;return `<li><a href="${pre(l)}/w/${id}/"><img src="/bottles/${id}.webp" alt="${esc(nm)}" height="110" loading="lazy">${esc(nm)}<small>${esc(n[i])}</small></a></li>`}).join('');
+  const picks=a.picks.map(([id,n])=>{const o=byId[id];if(!o)throw new Error('글에 없는 병: '+id);const nm=l==='ko'?o.n:o.e;return `<li><a href="${pre(l)}/w/${id}/"><img src="${bimg(id)}" alt="${esc(nm)}" height="110" loading="lazy">${esc(nm)}<small>${esc(n[i])}</small></a></li>`}).join('');
   const home=u.home+(a.go[1]?(u.home.includes('?')?'&':'?')+'fam='+a.go[1]:'')+a.go[2];
   return head(l,`${a.t[i]} | ${u.site}`,a.d[i],a.slug,[[u.site,SITE+u.home],[r.name,rurl(l,'')],[a.t[i],rurl(l,a.slug)]],rurl,ld,SITE+cover(a.slug))+`
 <nav>${rlangs(l,a.slug)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/read/">${r.name}</a> › <a href="${pre(l)}/read/#${a.cat}">${catName(a,i)}</a></nav>
@@ -235,9 +239,9 @@ function page(l,o){const u=UI[l],t=s=>T(l,s),name=l==='ko'?o.n:o.e,d=X.distOf(o)
   const tags=[t(o.t),t(o.r),abvOf(o,t),t(o.age)].concat(X.LIM[o.id]?[u.lim]:[],X.DFX.has(o.id)?[u.dfx]:[]).filter(Boolean);
   const pk=X.PRICE[o.id]&&X.PRICE[o.id][0]!=null?X.PRICE[o.id]:null;
   const dko=l==='ko'?u.desc(o)+(pk?` 참고 가격 ${X.won(pk[0])}~${X.won(pk[1])} 원(판매 가격 아님).`:''):'';
-  return head(l,u.title(o),l==='ko'?dko:u.desc(o,t),o.id,[[u.site,SITE+u.home],[u.all,url(l,'')],[name,url(l,o.id)]])+`
+  return head(l,u.title(o),l==='ko'?dko:u.desc(o,t),o.id,[[u.site,SITE+u.home],[u.all,url(l,'')],[name,url(l,o.id)]],url,'',ogImg(o.id))+`
 <nav>${langs(l,o.id)}<a href="${u.home}">${u.site}</a> › <a href="${pre(l)}/w/">${u.all}</a> › ${esc(name)}</nav>
-<div class="hero"><img src="/bottles/${o.id}.webp" alt="${esc(name)}" height="200" loading="eager">
+<div class="hero"><img src="${bimg(o.id)}" alt="${esc(name)}" height="200" loading="eager">
 <div><h1>${esc(name)}</h1>${l==='ko'?`<p class="en">${esc(o.e)}</p>`:''}<ul class="meta">${tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
 <h2>${u.taste}</h2><dl><dt>${u.nose}</dt><dd>${esc(t(o.nose))}</dd><dt>${u.pal}</dt><dd>${esc(t(o.pal))}</dd><dt>${u.fin}</dt><dd>${esc(t(o.fin))}</dd><dt>${u.drink}</dt><dd>${esc(t(o.drink))}</dd></dl>
 <h2>${u.cask}</h2><p>${esc(t(o.cask))}</p>
@@ -279,15 +283,18 @@ fs.writeFileSync(LM,JSON.stringify(lmNew,null,0).replace(/\],/g,'],\n')+'\n');
 
 // 4) sitemap.xml: 표시 사이 구간만 다시 쓴다
 const sm=path.join(root,'sitemap.xml');let xml=fs.readFileSync(sm,'utf8');const A='<!-- W:START -->',Z='<!-- W:END -->';
-const ent=id=>['ko','en','ja'].map(l=>`  <url><loc>${url(l,id)}</loc><lastmod>${lmNew[l+'/'+id][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${url(x,id)}"/>`).join('')}</url>`).join('\n');
+// 이미지 사이트맵(구글 이미지 검색): 병 페이지는 병 그림, 글은 표지, 소개는 소개 그림을 <image:image>로 함께 적는다
+const imgTag=src=>src?`<image:image><image:loc>${SITE}${src}</image:loc></image:image>`:'';
+if(!xml.includes('xmlns:image='))xml=xml.replace('<urlset ','<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ');
+const ent=id=>['ko','en','ja'].map(l=>`  <url><loc>${url(l,id)}</loc><lastmod>${lmNew[l+'/'+id][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${url(x,id)}"/>`).join('')}${imgTag(id&&bimg(id))}</url>`).join('\n');
 const body=A+'\n'+[''].concat(B.map(o=>o.id)).map(ent).join('\n')+'\n'+Z;
 xml=xml.includes(A)?xml.slice(0,xml.indexOf(A))+body+xml.slice(xml.indexOf(Z)+Z.length):xml.replace('</urlset>',body+'\n</urlset>');
 const RA='<!-- R:START -->',RZ='<!-- R:END -->';
-const rent=slug=>['ko','en','ja'].map(l=>`  <url><loc>${rurl(l,slug)}</loc><lastmod>${lmNew[l+'/read/'+slug][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${rurl(x,slug)}"/>`).join('')}</url>`).join('\n');
+const rent=slug=>['ko','en','ja'].map(l=>`  <url><loc>${rurl(l,slug)}</loc><lastmod>${lmNew[l+'/read/'+slug][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${rurl(x,slug)}"/>`).join('')}${imgTag(slug&&cover(slug))}</url>`).join('\n');
 const rbody=RA+'\n'+[''].concat(READS.map(a=>a.slug)).map(rent).join('\n')+'\n'+RZ;
 xml=xml.includes(RA)?xml.slice(0,xml.indexOf(RA))+rbody+xml.slice(xml.indexOf(RZ)+RZ.length):xml.replace('</urlset>',rbody+'\n</urlset>');
 const AA='<!-- A:START -->',AZ='<!-- A:END -->';
-const abody=AA+'\n'+['ko','en','ja'].map(l=>`  <url><loc>${aurl(l)}</loc><lastmod>${lmNew[l+'/about/'][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${aurl(x)}"/>`).join('')}</url>`).join('\n')+'\n'+AZ;
+const abody=AA+'\n'+['ko','en','ja'].map(l=>`  <url><loc>${aurl(l)}</loc><lastmod>${lmNew[l+'/about/'][1]}</lastmod>${['ko','en','ja'].map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${aurl(x)}"/>`).join('')}${imgTag('/img/read/about.webp')}</url>`).join('\n')+'\n'+AZ;
 xml=xml.includes(AA)?xml.slice(0,xml.indexOf(AA))+abody+xml.slice(xml.indexOf(AZ)+AZ.length):xml.replace('</urlset>',abody+'\n</urlset>');
 fs.writeFileSync(sm,xml);
 console.log(`병 ${B.length}개 · 페이지 ${n+3}장 · 읽을거리 ${rn}장 · 번역 빠짐 en ${miss.en.size} · ja ${miss.ja.size}`);
