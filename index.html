@@ -302,7 +302,12 @@ body.tray-up.has-tray .sheet::after{content:"";display:block;height:84px}
 @media (min-width:641px){body.tray-up .tray{left:auto;right:12px;transform:none;width:min(556px,calc(100% - 24px))}}
 /* 병 길게 누르기 빠른 메뉴 */
 .bt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.qm{position:fixed;inset:0;z-index:70}
+/* 덮개(오버레이) 규칙: 열린 동안 배경 스크롤 잠금(html.lock), 덮개는 터치를 먹고 바깥 누름은 닫기만 한다 */
+html{scrollbar-gutter:stable}
+html.lock,html.lock body{overflow:hidden}
+.scrim,.qm-dim{touch-action:none}
+.menuview{overscroll-behavior:contain}
+.qm{position:fixed;inset:0;z-index:70;overscroll-behavior:contain;touch-action:none}
 .qm-dim{position:absolute;inset:0;background:rgba(5,3,2,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .qm-box{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(440px,100%);background:#17110d;border:1px solid var(--line-2);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 16px max(16px,env(safe-area-inset-bottom,0px));box-shadow:0 -20px 50px rgba(0,0,0,.5);animation:qmUp .22s cubic-bezier(.16,1,.3,1)}
 @media (min-width:641px){.qm-box{bottom:auto;top:50%;transform:translateY(-50%);border-bottom:1px solid var(--line-2);border-radius:20px;animation:none}}
@@ -2454,7 +2459,7 @@ function openSheet(html,hash,push){
   const sheet=document.getElementById('sheet');
   if(!sheet.classList.contains('on')){const a=document.activeElement;lastFocus=a&&a!==document.body?a:null}
   document.body.classList.toggle('tray-up',/^#b-/.test(hash||''));document.getElementById('tray').removeAttribute('inert');
-  setBackgroundInert(true);
+  setBackgroundInert(true);scrollLock('sheet',true);
   sheet.innerHTML=html; sheet.hidden=false; sheet.scrollTop=0;
   sheet.classList.remove('fresh');void sheet.offsetWidth;sheet.classList.add('fresh');clearTimeout(openSheet.t);openSheet.t=setTimeout(()=>sheet.classList.remove('fresh'),1200);
   requestAnimationFrame(()=>{sheet.classList.add('on');document.getElementById('scrim').classList.add('on')});
@@ -2490,7 +2495,7 @@ function closeDetail(fromHash){
   const sheet=document.getElementById('sheet');
   const wasOn=sheet.classList.contains('on');
   sheet.classList.remove('on');document.getElementById('scrim').classList.remove('on');
-  setBackgroundInert(false);document.body.classList.remove('tray-up');
+  setBackgroundInert(false);scrollLock('sheet',false);document.body.classList.remove('tray-up');
   setTimeout(()=>{if(!sheet.classList.contains('on'))sheet.hidden=true},300);
   if(wasOn){const d=lastFocus&&lastFocus.dataset||{};const back=lastFocus&&document.contains(lastFocus)?lastFocus:(d.id?document.querySelector('#shelves .bt[data-id="'+d.id+'"]'):d.ck?document.querySelector('#shelves .ck[data-ck="'+d.ck+'"]'):null);if(back)back.focus({preventScroll:true});lastFocus=null}
   // X·바깥·Esc로 닫을 때: 우리가 쌓은 기록이면 되돌려 지우고, 아니면 주소만 바꿔 쓴다(기록이 늘지 않게)
@@ -2513,14 +2518,17 @@ function route(){
 document.addEventListener('contextmenu',e=>{const t=e.target;if(!t||!t.closest)return;const bq=t.closest('.bt[data-id]');if(bq){e.preventDefault();openQM(bq.dataset.id,bq);return}const h=t.closest('button,a');if(t.tagName==='IMG'||(h&&h.querySelector('img')))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
 // 병 길게 누르기 → 빠른 메뉴(관심·비교·노트·링크 복사·자세히). 누른 채 움직이거나 스크롤하면 취소, 손가락은 480ms, 마우스는 오른쪽 단추
-let lpT=null,lpAt=0,qmBack=null;
+const LOCKS=new Set();function scrollLock(k,on){if(on)LOCKS.add(k);else LOCKS.delete(k);document.documentElement.classList.toggle('lock',LOCKS.size>0)}
+let lpT=null,lpAt=0,qmBack=null,qmEat=0,qmSkipPop=false;
 const lpStop=()=>{if(lpT){clearTimeout(lpT.t);lpT=null}};
 document.addEventListener('pointerdown',e=>{lpStop();if(e.pointerType==='mouse'||!e.isPrimary)return;const b=e.target.closest&&e.target.closest('.bt[data-id]');if(!b)return;lpT={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpT=null;openQM(b.dataset.id,b)},480)}},{passive:true});
 document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpT.x,e.clientY-lpT.y)>10)lpStop()},{passive:true});
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,lpStop,{passive:true}));
 document.addEventListener('scroll',lpStop,{passive:true,capture:true});
 // 길게 누른 뒤 손을 뗄 때 생기는 누름은 상세를 열지 않게
-document.addEventListener('click',e=>{if(Date.now()-lpAt<700&&e.target.closest&&e.target.closest('.bt')){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{if(Date.now()<qmEat||(Date.now()-lpAt<700&&e.target.closest&&e.target.closest('.bt'))){e.preventDefault();e.stopImmediatePropagation()}},true);
+// 뒤로가기: 빠른 메뉴가 열려 있으면 메뉴만 닫는다
+window.addEventListener('popstate',e=>{if(qmSkipPop){qmSkipPop=false;e.stopImmediatePropagation();return}const q=document.getElementById('qm');if(q&&!q.hidden){closeQM(true);e.stopImmediatePropagation()}});
 const QI={"plus":"<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3v10M3 8h10\"/></svg>","minus":"<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h10\"/></svg>","pen":"<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11.2 1.6l3.2 3.2-8.3 8.3-4 .8.8-4z\"/><path d=\"M9.6 3.2l3.2 3.2\"/></svg>","link":"<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 9.5l3-3\"/><path d=\"M7 4.5l1.2-1.2a2.6 2.6 0 013.7 3.7L10.7 8.2\"/><path d=\"M9 11.5l-1.2 1.2a2.6 2.6 0 01-3.7-3.7L5.3 7.8\"/></svg>","info":"<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 7.2v4\"/><path d=\"M8 4.8v.1\"/></svg>"};
 function qmRows(id){
   const f=fav.has(id),c=cmp.includes(id),full=!c&&cmp.length>=CMP_MAX,nt=!!notes['b:'+id];
@@ -2535,13 +2543,19 @@ function openQM(id,from){
   lpAt=Date.now();
   let q=document.getElementById('qm');
   if(q&&!q.hidden&&q.dataset.id===id)return;
-  if(!q){q=document.createElement('div');q.id='qm';q.className='qm';document.body.appendChild(q);q.addEventListener('click',qmClick)}
+  if(!q){q=document.createElement('div');q.id='qm';q.className='qm';document.body.appendChild(q);q.addEventListener('click',qmClick);
+    q.addEventListener('pointerdown',e=>{if(e.target.closest('[data-qmx]')){e.preventDefault();qmEat=Date.now()+600;closeQM()}});
+    q.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+  const wasOpen=!q.hidden&&q.dataset.id;
   qmBack=from||document.activeElement;q.dataset.id=id;q.removeAttribute('inert');
   q.innerHTML=`<div class="qm-dim" data-qmx></div><div class="qm-box" role="dialog" aria-modal="true" aria-labelledby="qm-t"><div class="qm-head"><span class="qm-img">${face(o,true)}</span><div><b id="qm-t">${esc(o.n)}</b><small>${esc(o.t)}</small></div></div><div class="qm-list">${qmRows(id)}</div></div>`;
-  q.hidden=false;
+  q.hidden=false;scrollLock('qm',true);
+  if(!wasOpen)try{history.pushState(Object.assign({},history.state,{bb:1,bbqm:1}),'',location.href)}catch(_){}
   setTimeout(()=>q.querySelector('.qm-row')?.focus({preventScroll:true}),30);
 }
-function closeQM(){const q=document.getElementById('qm');if(!q||q.hidden)return;q.hidden=true;q.innerHTML='';if(qmBack&&document.contains(qmBack))qmBack.focus({preventScroll:true});qmBack=null}
+function closeQM(fromPop,keepHist){const q=document.getElementById('qm');if(!q||q.hidden)return;q.hidden=true;q.innerHTML='';scrollLock('qm',false);
+  if(!fromPop&&!keepHist&&history.state&&history.state.bbqm){qmSkipPop=true;history.back()}
+  if(qmBack&&document.contains(qmBack))qmBack.focus({preventScroll:true});qmBack=null}
 function qmToast(t){let el=document.getElementById('qtoast');if(!el){el=document.createElement('div');el.id='qtoast';el.className='qtoast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(qmToast.t);qmToast.t=setTimeout(()=>{el.hidden=true},1800)}
 function qmClick(e){
   const q=document.getElementById('qm'),id=q.dataset.id;
@@ -2551,7 +2565,7 @@ function qmClick(e){
   if(k==='fav'){toggleFav(id);q.querySelector('.qm-list').innerHTML=qmRows(id);q.querySelector('[data-qm="fav"]')?.focus({preventScroll:true});return}
   if(k==='cmp'){toggleCmp(id);closeQM();return}
   if(k==='link'){const u=location.origin+location.pathname+location.search+'#b-'+id;closeQM();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>qmToast('링크를 복사했어요'),()=>{prompt('아래 내용을 복사해 주세요.',u)});return}
-  qmBack=null;closeQM();openDetail(id);
+  qmBack=null;closeQM(false,true);openDetail(id);
   if(k==='note')setTimeout(()=>{const m=document.getElementById('mynote');if(m){m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});m.querySelector('[data-ntried]')?.focus({preventScroll:true})}},380);
 }
 document.addEventListener('keydown',e=>{const q=document.getElementById('qm');if(e.key==='Escape'&&q&&!q.hidden){e.stopImmediatePropagation();e.preventDefault();closeQM()}},true);
@@ -3027,10 +3041,10 @@ function menuHTML(d,qr){const ids=new Set(d.bottles),pick=new Set(d.pick);
       <p>가격은 한 잔 기준이며 바 사정에 따라 바뀔 수 있습니다. 19세 미만 청소년에게는 술을 팔지 않습니다. 지나친 음주는 건강을 해칩니다.</p></footer>`}
 async function openMenu(){const d=DASH.d;if(!d)return;let qr='';
   try{await loadQR();const q=qrcode(0,'M');q.addData(barURL(DASH.slug));q.make();qr=q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(_){}
-  closeMenu();const v=document.createElement('div');v.id='menuview';v.className='menuview';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','메뉴판 미리보기');
+  closeMenu();const v=document.createElement('div');v.id='menuview';v.className='menuview';scrollLock('menu',true);v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','메뉴판 미리보기');
   v.innerHTML=`<div class="mv-bar"><button class="act go" data-mprint>인쇄 · PDF로 저장</button><button class="act" data-mclose>닫기</button><p>인쇄 창의 '대상'에서 'PDF로 저장'을 고르면 파일로 받습니다. A4 세로 기준입니다.</p></div><div class="mv-paper">${menuHTML(d,qr)}</div>`;
   document.body.appendChild(v);document.documentElement.classList.add('menu-on');v.querySelector('[data-mprint]').focus()}
-function closeMenu(){const v=document.getElementById('menuview');if(v)v.remove();document.getElementById('pgsz')?.remove();document.documentElement.classList.remove('menu-on')}
+function closeMenu(){const v=document.getElementById('menuview');if(v)v.remove();scrollLock('menu',false);document.getElementById('pgsz')?.remove();document.documentElement.classList.remove('menu-on')}
 // 테이블 텐트(A4 가로, 가운데를 접어 세움: 윗면은 거꾸로 인쇄)와 작은 QR 카드 10장(A4 세로, 85×53mm). 병 소매가는 넣지 않는다.
 async function openPrint(kind){const d=DASH.d;if(!d)return;let qr='';
   try{await loadQR();const q=qrcode(0,'M');q.addData(barURL(DASH.slug));q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){return dmsg('QR 만들기 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')}
@@ -3043,7 +3057,7 @@ async function openPrint(kind){const d=DASH.d;if(!d)return;let qr='';
   else{const card=`<div class="pc-card"><div class="pt-qr">${qr}</div><div><p class="pt-eye">Back Bar</p><b>${name}</b><span>메뉴 · 한 잔 가격</span><small>${url}</small></div></div>`;
     body=`<div class="pc-sheet">${card.repeat(10)}</div>`;tip='A4 세로 한 장에 85×53mm 카드 10장입니다. 점선을 따라 잘라 주세요.'}
   closeMenu();if(kind==='tent'){const st=document.createElement('style');st.id='pgsz';st.textContent='@media print{@page{size:A4 landscape;margin:12mm}}';document.head.appendChild(st)}
-  const v=document.createElement('div');v.id='menuview';v.className='menuview';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',kind==='tent'?'테이블 텐트 미리보기':'QR 카드 미리보기');
+  const v=document.createElement('div');v.id='menuview';v.className='menuview';scrollLock('menu',true);v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',kind==='tent'?'테이블 텐트 미리보기':'QR 카드 미리보기');
   v.innerHTML=`<div class="mv-bar"><button class="act go" data-mprint>인쇄 · PDF로 저장</button><button class="act" data-mclose>닫기</button><p>${tip}</p></div><div class="mv-paper pt-paper${kind==='tent'?' land':''}">${body}</div>`;
   document.body.appendChild(v);document.documentElement.classList.add('menu-on');v.querySelector('[data-mprint]').focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-mprint]')){window.print();return}if(e.target.closest('[data-mclose]'))closeMenu()});
